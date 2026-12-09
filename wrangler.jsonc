@@ -2,7 +2,7 @@
   "name": "workers-docs-qa",
   "main": "src/worker.ts",
   "compatibility_date": "2026-12-09",
-  "assets": { "directory": "public" },
+  "assets": { "directory": "public", "binding": "ASSETS" },
   "ai": { "binding": "AI" },
   "vectorize": [
     { "binding": "VECTORIZE", "index_name": "workers-docs-qa", "remote": true }
@@ -11,7 +11,8 @@
     {
       "binding": "DB",
       "database_name": "workers-docs-qa",
-      "database_id": "TO_BE_FILLED_IN_TASK_5",
+      "migrations_dir": "migrations",
+      "database_id": "a9567944-a2a2-45e2-9fa1-a28066569ed0",
       "remote": true
     }
   ],
