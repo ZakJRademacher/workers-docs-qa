@@ -173,6 +173,23 @@ function flattenText(text: string, readPartial: ReadPartial, depth: number): str
       continue;
     }
 
+    // MDX comments are dropped; {props.x} placeholders are dropped but the text around them stays.
+    if (c === "{") {
+      if (text.startsWith("{/*", i)) {
+        const close = text.indexOf("*/}", i + 3);
+        if (close >= 0) {
+          i = close + 3;
+          continue;
+        }
+      }
+      const ph = text.slice(i).match(/^\{props\.[\w.]+\}/);
+      if (ph) {
+        i += ph[0].length;
+        if (/\s$/.test(out)) while (text[i] === " " || text[i] === "	") i++;
+        continue;
+      }
+    }
+
     const prev = i > 0 ? text[i - 1] : "";
     const looksLikeTag =
       c === "<" &&
@@ -214,5 +231,5 @@ function flattenText(text: string, readPartial: ReadPartial, depth: number): str
       i = tag.end;
     }
   }
-  return out;
+  return out.replace(/<code>\s*<\/code>/g, "");
 }

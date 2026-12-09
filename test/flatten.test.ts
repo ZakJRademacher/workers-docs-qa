@@ -160,4 +160,27 @@ After`;
   it("returns an empty title when there is no frontmatter", () => {
     expect(flattenMdx("Just text", none)).toEqual({ title: "", body: "Just text" });
   });
+
+  it("drops MDX comments, including multi-line ones", () => {
+    const body = flattenMdx("Before.\n\n{/* <!-- hidden\nstuff --> */}\n\nAfter {/* inline */}here.", none).body;
+    expect(body).not.toContain("{/*");
+    expect(body).not.toContain("hidden");
+    expect(body).toContain("Before.");
+    expect(body).toContain("After here.");
+  });
+
+  it("strips {props.x} placeholders but keeps the surrounding text", () => {
+    const body = flattenMdx("choose <code>{props.type}</code>. Use {props.filetype} values.", none).body;
+    expect(body).not.toContain("{props.");
+    expect(body).not.toContain("<code></code>");
+    expect(body).toContain("choose");
+    expect(body).toContain("values.");
+  });
+
+  it("leaves comments and props placeholders inside code untouched", () => {
+    const src = "Run `{props.x}` and:\n\n```js\n{/* keep */} {props.y}\n```";
+    const body = flattenMdx(src, none).body;
+    expect(body).toContain("`{props.x}`");
+    expect(body).toContain("{/* keep */} {props.y}");
+  });
 });
