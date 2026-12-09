@@ -1,0 +1,22 @@
+{
+  "name": "workers-docs-qa",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-09",
+  "assets": { "directory": "public" },
+  "ai": { "binding": "AI" },
+  "vectorize": [
+    { "binding": "VECTORIZE", "index_name": "workers-docs-qa", "remote": true }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "workers-docs-qa",
+      "database_id": "TO_BE_FILLED_IN_TASK_5",
+      "remote": true
+    }
+  ],
+  "vars": {
+    "ANSWER_MODEL": "claude-opus-5-5",
+    "ANSWER_EFFORT": "low"
+  }
+}
