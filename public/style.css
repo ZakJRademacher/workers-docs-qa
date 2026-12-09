@@ -1,0 +1,17 @@
+body { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: #222; margin: 0; background: #fff; }
+main, footer { max-width: 42rem; margin: 0 auto; padding: 1rem; }
+h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
+h2 { font-size: 1.1rem; margin-top: 1.5rem; }
+.lede { color: #555; margin-top: 0; }
+label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 0.5rem; border: 1px solid #999; border-radius: 4px; }
+button { margin-top: 0.5rem; font: inherit; padding: 0.4rem 1rem; border: 1px solid #333; background: #333; color: #fff; border-radius: 4px; cursor: pointer; }
+button:disabled { opacity: 0.5; cursor: wait; }
+#answer { white-space: pre-wrap; margin-top: 1rem; }
+sup a { text-decoration: none; margin-left: 1px; }
+.muted { color: #666; font-size: 0.85rem; }
+.error { margin-top: 1rem; padding: 0.6rem 0.8rem; border: 1px solid #b00020; background: #fdecee; color: #8a0018; border-radius: 4px; }
+.source { margin: 0 0 0.75rem; }
+.source q, .source blockquote { display: block; margin: 0.2rem 0 0; color: #555; font-size: 0.9rem; }
+footer { color: #666; font-size: 0.85rem; border-top: 1px solid #ddd; margin-top: 2rem; }
+footer a { color: inherit; }

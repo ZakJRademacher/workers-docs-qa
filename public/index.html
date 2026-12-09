@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workers docs Q&amp;A</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main>
+    <h1>Workers docs Q&amp;A</h1>
+    <p class="lede">Ask a question about Cloudflare Workers and get an answer with links to the docs.</p>
+    <form id="form">
+      <label for="question">Your question</label>
+      <textarea id="question" rows="3" maxlength="500" required></textarea>
+      <button id="ask" type="submit">Ask</button>
+    </form>
+    <div id="error" class="error" role="alert" hidden></div>
+    <section id="result" hidden>
+      <div id="answer"></div>
+      <p id="meta" class="muted"></p>
+      <h2>Sources</h2>
+      <div id="sources"></div>
+    </section>
+  </main>
+  <footer>
+    <p>Unofficial demo, built on Cloudflare's open documentation.</p>
+    <p>
+      Documentation text by Cloudflare and the
+      <a href="https://github.com/cloudflare/cloudflare-docs/graphs/contributors" target="_blank" rel="noopener">docs contributors</a>,
+      licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>;
+      the docs code is <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT</a> licensed.
+      Pinned to
+      <a href="https://github.com/cloudflare/cloudflare-docs/tree/ae1044c99e65fb32bd1c3d7f32dd8aacb1013ced" target="_blank" rel="noopener">commit ae1044c</a>.
+      Text split into chunks for search.
+    </p>
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>
