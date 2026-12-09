@@ -58,7 +58,7 @@ if (!flag("yes")) {
   if (ans !== "y") { console.log("Cancelled."); process.exit(0); }
 }
 
-const client = new Anthropic({ apiKey: readKey() });
+const client = new Anthropic({ apiKey: readKey(), timeout: 60_000, maxRetries: 2 });
 let measured = 0;
 let okCount = 0, errCount = 0;
 
