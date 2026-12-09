@@ -1,0 +1,17 @@
+[
+  {
+    "role": "user",
+    "content": "Can I raise my Worker's CPU time limit above the default, and which config key sets it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Yes, on the Workers Paid plan. Set `limits.cpu_ms` in your Wrangler config; the default is 30,000 ms (30 seconds) and the maximum is 300,000 ms (5 minutes)."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/"
+    ]
+  }
+]

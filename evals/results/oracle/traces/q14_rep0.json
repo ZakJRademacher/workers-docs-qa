@@ -1,0 +1,16 @@
+[
+  {
+    "role": "user",
+    "content": "What happens if a client sends my Worker a really large WebSocket message?"
+  },
+  {
+    "role": "assistant",
+    "content": "WebSocket messages received by a Worker are limited to 32 MiB. A larger message makes the WebSocket close automatically with a 1009 \"Message is too large\" response."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/websockets/"
+    ]
+  }
+]

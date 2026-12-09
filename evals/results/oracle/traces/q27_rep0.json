@@ -1,0 +1,17 @@
+[
+  {
+    "role": "user",
+    "content": "Date shows a different timezone in wrangler dev than on my laptop. Is that expected?"
+  },
+  {
+    "role": "assistant",
+    "content": "Yes. wrangler dev runs the local workerd runtime with `TZ=UTC` to match production, so Date and Intl APIs observe UTC regardless of your machine's timezone."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/",
+      "https://developers.cloudflare.com/workers/local-development/"
+    ]
+  }
+]

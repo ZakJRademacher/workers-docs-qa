@@ -1,0 +1,16 @@
+[
+  {
+    "role": "user",
+    "content": "I deployed a Worker with --env staging. What do I put in the service field of another Worker's service binding to reach it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Use `<WORKER_NAME>-<ENVIRONMENT_NAME>` as the `service` value, for example `my-worker-staging`."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/"
+    ]
+  }
+]

@@ -1,0 +1,17 @@
+[
+  {
+    "role": "user",
+    "content": "How many environment variables and secrets can a Worker have on the free plan, and where do I put secrets for local development?"
+  },
+  {
+    "role": "assistant",
+    "content": "Workers Free allows 64 variables (secrets plus text) per Worker, 5 KB each (Paid: 128). For local development, put secrets in a `.dev.vars` or `.env` file in the same directory as the Wrangler config."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/",
+      "https://developers.cloudflare.com/workers/local-development/environment-variables/"
+    ]
+  }
+]

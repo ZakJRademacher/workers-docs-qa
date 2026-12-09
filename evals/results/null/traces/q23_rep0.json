@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "Why isn't my response with a Set-Cookie header being stored by cache.put(), and how can I work around it?"
+  },
+  {
+    "role": "assistant",
+    "content": ""
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

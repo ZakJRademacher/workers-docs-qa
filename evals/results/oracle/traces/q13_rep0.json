@@ -1,0 +1,16 @@
+[
+  {
+    "role": "user",
+    "content": "Which keys do I have to set in my Wrangler config to deploy a Worker?"
+  },
+  {
+    "role": "assistant",
+    "content": "At a minimum `name`, `main` and `compatibility_date`. `main` is optional for assets-only Workers."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/configuration/"
+    ]
+  }
+]

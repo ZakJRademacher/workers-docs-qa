@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "I deployed a Worker with --env staging. What do I put in the service field of another Worker's service binding to reach it?"
+  },
+  {
+    "role": "assistant",
+    "content": ""
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

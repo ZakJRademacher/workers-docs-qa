@@ -1,0 +1,17 @@
+[
+  {
+    "role": "user",
+    "content": "If I use ctx.waitUntil() for background work, how long can it keep running after the response is sent?"
+  },
+  {
+    "role": "assistant",
+    "content": "For HTTP-triggered Workers, waitUntil can extend execution for up to 30 seconds after the response is sent or the client disconnects. The limit is shared across all waitUntil calls in the request, and unfinished promises are cancelled."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/context/",
+      "https://developers.cloudflare.com/workers/platform/limits/"
+    ]
+  }
+]

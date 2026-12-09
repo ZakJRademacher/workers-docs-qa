@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "I want to label each deploy and read that label inside the Worker for analytics. How?"
+  },
+  {
+    "role": "assistant",
+    "content": ""
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

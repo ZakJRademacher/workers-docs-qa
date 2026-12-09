@@ -1,0 +1,17 @@
+[
+  {
+    "role": "user",
+    "content": "I want to label each deploy and read that label inside the Worker for analytics. How?"
+  },
+  {
+    "role": "assistant",
+    "content": "Deploy with `wrangler deploy --tag <tag>` (the same as `wrangler versions upload --tag`), then add a `version_metadata` binding; the binding exposes the version `id`, `tag` and `timestamp`."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/"
+    ]
+  }
+]

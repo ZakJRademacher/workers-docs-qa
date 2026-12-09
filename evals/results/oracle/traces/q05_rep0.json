@@ -1,0 +1,18 @@
+[
+  {
+    "role": "user",
+    "content": "How can I trigger my scheduled() handler locally while running wrangler dev?"
+  },
+  {
+    "role": "assistant",
+    "content": "Start wrangler dev with the `--test-scheduled` flag, then send an HTTP request to the `/cdn-cgi/local/scheduled` route. Pass a `cron` query parameter to simulate a particular cron pattern."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/",
+      "https://developers.cloudflare.com/workers/examples/cron-trigger/",
+      "https://developers.cloudflare.com/workers/examples/multiple-cron-triggers/"
+    ]
+  }
+]

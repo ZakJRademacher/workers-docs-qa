@@ -1,0 +1,113 @@
+{
+  "counts": {
+    "cases": 30,
+    "rows": 30,
+    "truncated": 0,
+    "errors_unresolved": 0,
+    "errors_by_class": {}
+  },
+  "metrics": {
+    "correct": 0.9833333333333333,
+    "correct_strict": 0.9666666666666667,
+    "retrieval_hit": 1,
+    "cited_expected": 1,
+    "declined_ok": 1
+  },
+  "correct_strict": {
+    "value": 0.9666666666666667,
+    "ci": [
+      0.8332924860304112,
+      0.9940915620051425
+    ]
+  },
+  "cost": {
+    "answer_per_question": 0,
+    "judge_per_question": 0.0030632000000000003,
+    "answer_total": 0,
+    "judge_total": 0.091896
+  },
+  "first_token_s": {
+    "p50": 0,
+    "p90": 0
+  },
+  "latency_s": {
+    "p50": 0,
+    "p90": 0
+  },
+  "by_tag": {
+    "limits": {
+      "n": 5,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "runtime-api": {
+      "n": 4,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "bindings": {
+      "n": 4,
+      "correct": 0.875,
+      "correct_strict": 0.75,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "config": {
+      "n": 4,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "dev-workflow": {
+      "n": 5,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "decline": {
+      "n": 4,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": null,
+      "cited_expected": null,
+      "declined_ok": 1
+    },
+    "multi-page": {
+      "n": 4,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    }
+  },
+  "by_split": {
+    "dev": {
+      "n": 20,
+      "correct": 0.975,
+      "correct_strict": 0.95,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "holdout": {
+      "n": 10,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    }
+  }
+}

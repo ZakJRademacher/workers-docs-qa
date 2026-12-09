@@ -1,0 +1,16 @@
+[
+  {
+    "role": "user",
+    "content": "How do I make my Worker present a client certificate when it calls a backend that requires mTLS?"
+  },
+  {
+    "role": "assistant",
+    "content": "Upload the certificate with `wrangler mtls-certificate upload`, then add an `mtls_certificates` binding (with `binding` and `certificate_id`) to your Wrangler config. Calling `env.<BINDING>.fetch()` then presents the certificate."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/mTLS/"
+    ]
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "role": "user",
+    "content": "Why does performance.now() return 0 when I time a CPU-heavy loop in my deployed Worker?"
+  },
+  {
+    "role": "assistant",
+    "content": "Deployed Workers freeze timers as a Spectre mitigation: performance.now() and Date.now() only advance after I/O (such as a fetch) occurs. In local development timers do advance without I/O."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/performance/"
+    ]
+  }
+]

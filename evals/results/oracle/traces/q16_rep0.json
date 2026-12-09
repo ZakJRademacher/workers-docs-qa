@@ -1,0 +1,16 @@
+[
+  {
+    "role": "user",
+    "content": "Where does wrangler dev keep my local KV and D1 data, and how do I reset it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Local binding data is stored in the `.wrangler/state` folder in your project. Delete that folder (or specific sub-folders) to reset; Miniflare recreates it on the next dev run."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/local-development/local-data/"
+    ]
+  }
+]

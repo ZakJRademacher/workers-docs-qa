@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "How do I set min_instances in wrangler.jsonc so my Worker always stays warm?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

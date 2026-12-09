@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "Will Cloudflare raise Workers prices next year?"
+  },
+  {
+    "role": "assistant",
+    "content": ""
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

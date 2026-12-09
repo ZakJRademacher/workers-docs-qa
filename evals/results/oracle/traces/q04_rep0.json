@@ -1,0 +1,16 @@
+[
+  {
+    "role": "user",
+    "content": "What values can I use for the period in a Rate Limiting binding's simple config?"
+  },
+  {
+    "role": "assistant",
+    "content": "`simple.period` is the window length in seconds and must be either 10 or 60."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/"
+    ]
+  }
+]

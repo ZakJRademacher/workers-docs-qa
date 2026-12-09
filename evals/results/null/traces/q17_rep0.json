@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "Can my Worker call another Worker on the same zone with a plain fetch()? If not, what should I use?"
+  },
+  {
+    "role": "assistant",
+    "content": ""
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

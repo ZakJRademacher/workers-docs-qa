@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "My Worker crashes with \"Memory limit would be exceeded before EOF\". What is happening and how do I fix it?"
+  },
+  {
+    "role": "assistant",
+    "content": ""
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

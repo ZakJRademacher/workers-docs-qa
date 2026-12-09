@@ -1,0 +1,16 @@
+[
+  {
+    "role": "user",
+    "content": "How do I turn on automatic failure grouping (Issues) in my Wrangler config, and which Wrangler version do I need?"
+  },
+  {
+    "role": "assistant",
+    "content": "Set `observability.issues.enabled` to true. It requires Wrangler 4.134.0 or later."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/configuration/"
+    ]
+  }
+]

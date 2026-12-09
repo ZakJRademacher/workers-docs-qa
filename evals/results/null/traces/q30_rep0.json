@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "What's the best way to start a sourdough starter from scratch?"
+  },
+  {
+    "role": "assistant",
+    "content": ""
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

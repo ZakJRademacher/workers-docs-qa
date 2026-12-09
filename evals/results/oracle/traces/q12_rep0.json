@@ -1,0 +1,16 @@
+[
+  {
+    "role": "user",
+    "content": "My Worker crashes with \"Memory limit would be exceeded before EOF\". What is happening and how do I fix it?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Worker is buffering a response body larger than the 128 MB per-isolate memory limit. Stream request and response bodies (for example with TransformStream) instead of buffering them."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/"
+    ]
+  }
+]

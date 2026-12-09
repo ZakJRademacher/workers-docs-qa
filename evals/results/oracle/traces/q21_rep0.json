@@ -1,0 +1,16 @@
+[
+  {
+    "role": "user",
+    "content": "How many Workers can I have in one account on the free plan versus paid?"
+  },
+  {
+    "role": "assistant",
+    "content": "Workers Free allows 100 Workers per account and Workers Paid allows 500. For more, Workers for Platforms is the suggested route."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/"
+    ]
+  }
+]

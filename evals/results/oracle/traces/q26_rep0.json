@@ -1,0 +1,16 @@
+[
+  {
+    "role": "user",
+    "content": "How many outbound connections can a Worker have open at once, and what happens to extra ones?"
+  },
+  {
+    "role": "assistant",
+    "content": "Up to six connections can be simultaneously waiting for response headers per invocation. A seventh is queued until one of the six receives its response headers."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/"
+    ]
+  }
+]
