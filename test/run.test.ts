@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { costUsd } from "../evals/prices";
+import { checkBudget, estimateCost, modelMatches, rowKey, selectPending, SseParser } from "../evals/run-lib";
+
+describe("SseParser", () => {
+  it("parses delta, done and error events", () => {
+    const p = new SseParser();
+    const ev = p.feed('event: delta\ndata: {"text":"Hi"}\n\nevent: done\ndata: {"model":"m"}\n\nevent: error\ndata: {"message":"boom"}\n\n');
+    expect(ev).toEqual([
+      { event: "delta", data: { text: "Hi" } },
+      { event: "done", data: { model: "m" } },
+      { event: "error", data: { message: "boom" } },
+    ]);
+  });
+  it("handles chunks split mid-event and CRLF", () => {
+    const p = new SseParser();
+    expect(p.feed('event: del')).toEqual([]);
+    expect(p.feed('ta\r\ndata: {"te')).toEqual([]);
+    expect(p.feed('xt":"A"}\r\n\r\nevent: done\r\ndata: {"x":1}\r\n')).toEqual([{ event: "delta", data: { text: "A" } }]);
+    expect(p.feed("\r\n")).toEqual([{ event: "done", data: { x: 1 } }]);
+  });
+});
+
+describe("selectPending", () => {
+  const cases = [{ id: "q01" }, { id: "q02" }] as { id: string }[];
+  it("keeps file order, reps 0..R-1, skipping rows already in results", () => {
+    const done = new Set([rowKey("q01", 0)]);
+    expect(selectPending(cases as never, 2, done).map((t) => rowKey(t.case.id, t.rep))).toEqual(["q01:1", "q02:0", "q02:1"]);
+  });
+  it("retries a pair that is only in errors (it is not in the done set)", () => {
+    expect(selectPending(cases as never, 1, new Set([rowKey("q01", 0)])).map((t) => t.case.id)).toEqual(["q02"]);
+    expect(selectPending(cases as never, 1, new Set()).map((t) => t.case.id)).toEqual(["q01", "q02"]);
+  });
+});
+
+describe("budget", () => {
+  it("estimateCost matches the hand-worked value", () => {
+    expect(estimateCost(10, 2, "claude-opus-5-5")).toBeCloseTo(0.882, 9);
+  });
+  it("costUsd uses per-million prices and throws on unknown models", () => {
+    expect(costUsd("claude-sonnet-5-5", { input_tokens: 1_000_000, output_tokens: 1_000_000 })).toBeCloseTo(12, 9);
+    expect(costUsd("claude-opus-5-5-20261201", { input_tokens: 1000, output_tokens: 0 })).toBeCloseTo(0.004, 9);
+    expect(() => costUsd("gpt-x", { input_tokens: 1, output_tokens: 1 })).toThrow();
+  });
+  it("refuses when projection plus spent exceeds 30", () => {
+    expect(checkBudget(10, 20).ok).toBe(true);
+    expect(checkBudget(10.01, 20).ok).toBe(false);
+    expect(checkBudget(5, 29).ok).toBe(false);
+  });
+});
+
+describe("modelMatches", () => {
+  it("accepts exact ids and dated snapshots only", () => {
+    expect(modelMatches("claude-opus-5-5", "claude-opus-5-5")).toBe(true);
+    expect(modelMatches("claude-opus-5-5-20261201", "claude-opus-5-5")).toBe(true);
+    expect(modelMatches("claude-haiku-5-5", "claude-opus-5-5")).toBe(false);
+    expect(modelMatches("claude-opus-5-50", "claude-opus-5-5")).toBe(false);
+  });
+});
