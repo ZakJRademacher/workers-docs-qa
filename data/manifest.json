@@ -1,0 +1,9 @@
+{
+  "commit": "ae1044c99e65fb32bd1c3d7f32dd8aacb1013ced",
+  "pages": 453,
+  "chunks": 4110,
+  "maxChars": 1600,
+  "longestChunk": 11502,
+  "embeddingModel": "@cf/baai/bge-base-en-v1.5",
+  "builtAt": "2026-12-09T22:29:43.450Z"
+}
