@@ -18,6 +18,9 @@ function text(t: string, citations: Anthropic.TextCitation[] | null): Anthropic.
 }
 
 describe("buildAnswerParams", () => {
+  it("falls back to low for an unknown effort", () => {
+    expect(buildAnswerParams("Q", [c0], "m", "turbo").output_config).toEqual({ effort: "low" });
+  });
   it("sends chunks as citation-enabled documents then the question", () => {
     const p = buildAnswerParams("Q", [c0, c1], "claude-haiku-5-5", "low");
     expect(p.model).toBe("claude-haiku-5-5");

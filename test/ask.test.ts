@@ -88,4 +88,42 @@ describe("handleAsk", () => {
     expect(ev.map((e) => e.event)).toEqual(["error"]);
     expect(ev[0].data.message).toBe("Claude declined to answer this one.");
   });
+
+  it("aborts the Claude request when the client disconnects, and still closes", async () => {
+    const ac = new AbortController();
+    let seen: AbortSignal | undefined;
+    const res = await handleAsk(
+      new Request("https://x/api/ask", { method: "POST", body: JSON.stringify({ question: "q" }), signal: ac.signal }),
+      env,
+      {
+        retrieve: async () => [chunk],
+        streamAnswer: async (_p, _t, signal) => {
+          seen = signal;
+          ac.abort();
+          await new Promise((r) => setTimeout(r, 0));
+          return message();
+        },
+      },
+    );
+    await events(res).catch(() => {});
+    expect(seen?.aborted).toBe(true);
+  });
+
+  it("treats a failed delta write as a disconnect without unhandled rejections", async () => {
+    let seen: AbortSignal | undefined;
+    const res = await handleAsk(req({ question: "q" }), env, {
+      retrieve: async () => [chunk],
+      streamAnswer: async (_p, onText, signal) => {
+        seen = signal;
+        await new Promise((r) => setTimeout(r, 5));
+        await res.body!.cancel();
+        onText("a");
+        onText("b");
+        await new Promise((r) => setTimeout(r, 10));
+        return message();
+      },
+    });
+    await new Promise((r) => setTimeout(r, 50));
+    expect(seen?.aborted).toBe(true);
+  });
 });

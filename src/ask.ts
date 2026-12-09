@@ -4,7 +4,7 @@ import { retrieve as defaultRetrieve } from "./retrieve";
 import type { Answer } from "./types";
 import type { Env } from "./worker";
 
-type StreamAnswer = (params: Anthropic.MessageStreamParams, onText: (t: string) => void) => Promise<Anthropic.Message>;
+type StreamAnswer = (params: Anthropic.MessageStreamParams, onText: (t: string) => void, signal: AbortSignal) => Promise<Anthropic.Message>;
 export interface AskDeps { retrieve: typeof defaultRetrieve; streamAnswer: StreamAnswer }
 
 const GENERIC_ERROR = "Something went wrong answering that. Please try again.";
@@ -18,8 +18,8 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps): Pro
   const retrieve = deps?.retrieve ?? defaultRetrieve;
   const streamAnswer: StreamAnswer =
     deps?.streamAnswer ??
-    ((params, onText) =>
-      new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }).messages.stream(params).on("text", onText).finalMessage());
+    ((params, onText, signal) =>
+      new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }).messages.stream(params, { signal }).on("text", onText).finalMessage());
 
   let body: unknown;
   try {
@@ -35,9 +35,17 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps): Pro
 
   const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
   const writer = writable.getWriter();
+  const controller = new AbortController();
+  if (request.signal) {
+    if (request.signal.aborted) controller.abort();
+    else request.signal.addEventListener("abort", () => controller.abort(), { once: true });
+  }
   const enc = new TextEncoder();
-  const send = (event: string, data: unknown) =>
-    writer.write(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+  const send = (event: string, data: unknown) => {
+    const p = writer.write(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+    p.catch(() => controller.abort()); // a failed write means the client is gone
+    return p;
+  };
 
   const run = async () => {
     try {
@@ -47,8 +55,10 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps): Pro
       const pending: Promise<void>[] = [];
       const message = await streamAnswer(params, (text) => {
         firstTokenAt ??= Date.now();
-        pending.push(send("delta", { text }));
-      });
+        const p = send("delta", { text });
+        p.catch(() => {});
+        pending.push(p);
+      }, controller.signal);
       await Promise.all(pending);
       if (message.stop_reason === "refusal") {
         await send("error", { message: "Claude declined to answer this one." });
