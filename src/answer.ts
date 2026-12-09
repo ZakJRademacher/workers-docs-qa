@@ -7,7 +7,7 @@ export const SYSTEM_PROMPT =
 type Effort = NonNullable<NonNullable<Anthropic.MessageStreamParams["output_config"]>["effort"]>;
 const EFFORTS: readonly Effort[] = ["low", "medium", "high", "xhigh", "max"];
 
-function titleOf(c: Chunk): string {
+export function titleOf(c: Chunk): string {
   return [c.pageTitle, ...c.headingPath].join(" › ");
 }
 

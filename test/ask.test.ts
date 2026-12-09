@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { handleAsk } from "../src/ask";
+import { handleAsk, parseK } from "../src/ask";
 import type { Chunk } from "../src/types";
 
 const chunk: Chunk = { id: "c1", url: "https://x/a/", pageTitle: "Page", headingPath: ["H"], anchor: "h", text: "Ten ms" };
@@ -23,6 +23,11 @@ async function events(res: Response) {
     return { event: e.replace("event: ", ""), data: JSON.parse(d.replace("data: ", "")) };
   });
 }
+
+describe("parseK", () => {
+  it.each([["0", 0], ["8", 8], ["20", 20], ["3", 3], [undefined, 8], ["", 8], ["3.5", 8], ["-1", 8], ["21", 8], ["abc", 8], [" 5", 8]])(
+    "parseK(%j) = %s", (raw, k) => expect(parseK(raw as string | undefined)).toBe(k));
+});
 
 describe("handleAsk", () => {
   it.each([[{ question: "   " }, "Please enter a question."], [{ question: "x".repeat(501) }, "Questions are limited to 500 characters."],
@@ -52,6 +57,39 @@ describe("handleAsk", () => {
     expect(done.usage).toEqual({ input_tokens: 5, output_tokens: 7 });
     expect(done.sources).toHaveLength(1);
     expect(done.firstTokenMs).toBeLessThanOrEqual(done.totalMs);
+  });
+
+  it("reports every retrieved chunk, in rank order, in done", async () => {
+    const c2: Chunk = { id: "c2", url: "https://x/b/#s", pageTitle: "Other", headingPath: ["A", "B"], anchor: "s", text: "More" };
+    const res = await handleAsk(req({ question: "q" }), env, {
+      retrieve: async () => [chunk, c2],
+      streamAnswer: async () => message(),
+    });
+    const done = (await events(res)).at(-1)!.data;
+    expect(done.retrieved).toEqual([
+      { url: "https://x/a/", title: "Page › H" },
+      { url: "https://x/b/#s", title: "Other › A › B" },
+    ]);
+  });
+
+  it("RETRIEVAL_K=0 skips retrieve and sends Claude no documents", async () => {
+    const retrieve = vi.fn();
+    let params: any;
+    const res = await handleAsk(req({ question: "q" }), { ...env, RETRIEVAL_K: "0" }, {
+      retrieve,
+      streamAnswer: async (p) => { params = p; return message({ content: [{ type: "text", text: "no" }] }); },
+    });
+    const done = (await events(res)).at(-1)!.data;
+    expect(retrieve).not.toHaveBeenCalled();
+    expect(done.retrieved).toEqual([]);
+    expect(params.messages[0].content).toEqual([{ type: "text", text: "q" }]);
+  });
+
+  it.each([["5", 5], ["abc", 8], [undefined, 8]])("RETRIEVAL_K=%s calls retrieve with k=%s", async (raw, k) => {
+    const retrieve = vi.fn(async () => [chunk]);
+    const res = await handleAsk(req({ question: "q" }), { ...env, RETRIEVAL_K: raw }, { retrieve, streamAnswer: async () => message() });
+    await events(res);
+    expect(retrieve).toHaveBeenCalledWith(expect.anything(), "q", k);
   });
 
   it("emits error after a throw mid-stream", async () => {

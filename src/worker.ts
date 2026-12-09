@@ -9,6 +9,7 @@ export interface Env {
   ANTHROPIC_API_KEY: string;
   ANSWER_MODEL: string;
   ANSWER_EFFORT: string;
+  RETRIEVAL_K?: string;
   INGEST_ENABLED?: string;
 }
 

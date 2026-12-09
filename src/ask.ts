@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { buildAnswerParams, toAnswer } from "./answer";
+import { buildAnswerParams, titleOf, toAnswer } from "./answer";
 import { retrieve as defaultRetrieve } from "./retrieve";
 import type { Answer } from "./types";
 import type { Env } from "./worker";
@@ -8,6 +8,13 @@ type StreamAnswer = (params: Anthropic.MessageStreamParams, onText: (t: string) 
 export interface AskDeps { retrieve: typeof defaultRetrieve; streamAnswer: StreamAnswer }
 
 const GENERIC_ERROR = "Something went wrong answering that. Please try again.";
+
+/** Integer string 0-20 -> that number; anything else -> 8. */
+export function parseK(raw: string | undefined): number {
+  if (raw === undefined || !/^\d{1,2}$/.test(raw)) return 8;
+  const n = Number(raw);
+  return n <= 20 ? n : 8;
+}
 
 function badRequest(error: string): Response {
   return Response.json({ error }, { status: 400 });
@@ -49,7 +56,8 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps): Pro
 
   const run = async () => {
     try {
-      const chunks = await retrieve(env, question);
+      const k = parseK(env.RETRIEVAL_K);
+      const chunks = k === 0 ? [] : await retrieve(env, question, k);
       const params = buildAnswerParams(question, chunks, env.ANSWER_MODEL || "claude-opus-5-5", env.ANSWER_EFFORT || "low");
       let firstTokenAt: number | undefined;
       const pending: Promise<void>[] = [];
@@ -67,6 +75,7 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps): Pro
       const totalMs = Date.now() - start;
       const answer: Answer = {
         ...toAnswer(message, chunks),
+        retrieved: chunks.map((c) => ({ url: c.url, title: titleOf(c) })),
         model: message.model,
         stopReason: message.stop_reason ?? "",
         usage: { input_tokens: message.usage.input_tokens, output_tokens: message.usage.output_tokens },
