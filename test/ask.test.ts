@@ -1,0 +1,91 @@
+import { describe, expect, it, vi } from "vitest";
+import { handleAsk } from "../src/ask";
+import type { Chunk } from "../src/types";
+
+const chunk: Chunk = { id: "c1", url: "https://x/a/", pageTitle: "Page", headingPath: ["H"], anchor: "h", text: "Ten ms" };
+const env: any = { ANTHROPIC_API_KEY: "test", ANSWER_MODEL: "m", ANSWER_EFFORT: "low" };
+
+const req = (body: unknown) =>
+  new Request("https://x/api/ask", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) });
+
+function message(over: any = {}): any {
+  return {
+    model: "claude-test", stop_reason: "end_turn", usage: { input_tokens: 5, output_tokens: 7 },
+    content: [{ type: "text", text: "Ten ms", citations: [{ type: "char_location", document_index: 0, cited_text: "Ten ms" }] }],
+    ...over,
+  };
+}
+
+async function events(res: Response) {
+  const text = await new Response(res.body).text();
+  return text.split("\n\n").filter(Boolean).map((block) => {
+    const [e, d] = block.split("\n");
+    return { event: e.replace("event: ", ""), data: JSON.parse(d.replace("data: ", "")) };
+  });
+}
+
+describe("handleAsk", () => {
+  it.each([[{ question: "   " }, "Please enter a question."], [{ question: "x".repeat(501) }, "Questions are limited to 500 characters."],
+    [{ question: 5 }, undefined], ["not json", undefined]])("rejects invalid input %#", async (body, msg) => {
+    const retrieve = vi.fn();
+    const res = await handleAsk(req(body), env, { retrieve, streamAnswer: vi.fn() });
+    expect(res.status).toBe(400);
+    const j: any = await res.json();
+    expect(typeof j.error).toBe("string");
+    if (msg) expect(j.error).toBe(msg);
+    expect(retrieve).not.toHaveBeenCalled();
+  });
+
+  it("streams deltas then done", async () => {
+    const res = await handleAsk(req({ question: "How fast?" }), env, {
+      retrieve: async () => [chunk],
+      streamAnswer: async (_p, onText) => { onText("Ten "); onText("ms"); return message(); },
+    });
+    expect(res.headers.get("content-type")).toContain("text/event-stream");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    const ev = await events(res);
+    expect(ev.map((e) => e.event)).toEqual(["delta", "delta", "done"]);
+    expect(ev[0].data).toEqual({ text: "Ten " });
+    const done = ev[2].data;
+    expect(done.model).toBe("claude-test");
+    expect(done.stopReason).toBe("end_turn");
+    expect(done.usage).toEqual({ input_tokens: 5, output_tokens: 7 });
+    expect(done.sources).toHaveLength(1);
+    expect(done.firstTokenMs).toBeLessThanOrEqual(done.totalMs);
+  });
+
+  it("emits error after a throw mid-stream", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await handleAsk(req({ question: "q" }), env, {
+      retrieve: async () => [chunk],
+      streamAnswer: async (_p, onText) => { onText("Ten "); throw new Error("secret internals"); },
+    });
+    const ev = await events(res);
+    expect(ev.map((e) => e.event)).toEqual(["delta", "error"]);
+    expect(ev[1].data.message).toBe("Something went wrong answering that. Please try again.");
+    spy.mockRestore();
+  });
+
+  it("emits error when retrieve throws", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const res = await handleAsk(req({ question: "q" }), env, {
+      retrieve: async () => { throw new Error("vectorize down"); },
+      streamAnswer: vi.fn(),
+    });
+    expect(res.status).toBe(200);
+    const ev = await events(res);
+    expect(ev.map((e) => e.event)).toEqual(["error"]);
+    expect(JSON.stringify(ev)).not.toContain("vectorize");
+    spy.mockRestore();
+  });
+
+  it("emits error on refusal", async () => {
+    const res = await handleAsk(req({ question: "q" }), env, {
+      retrieve: async () => [chunk],
+      streamAnswer: async () => message({ stop_reason: "refusal" }),
+    });
+    const ev = await events(res);
+    expect(ev.map((e) => e.event)).toEqual(["error"]);
+    expect(ev[0].data.message).toBe("Claude declined to answer this one.");
+  });
+});

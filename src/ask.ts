@@ -1,0 +1,79 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { buildAnswerParams, toAnswer } from "./answer";
+import { retrieve as defaultRetrieve } from "./retrieve";
+import type { Answer } from "./types";
+import type { Env } from "./worker";
+
+type StreamAnswer = (params: Anthropic.MessageStreamParams, onText: (t: string) => void) => Promise<Anthropic.Message>;
+export interface AskDeps { retrieve: typeof defaultRetrieve; streamAnswer: StreamAnswer }
+
+const GENERIC_ERROR = "Something went wrong answering that. Please try again.";
+
+function badRequest(error: string): Response {
+  return Response.json({ error }, { status: 400 });
+}
+
+export async function handleAsk(request: Request, env: Env, deps?: AskDeps): Promise<Response> {
+  const start = Date.now();
+  const retrieve = deps?.retrieve ?? defaultRetrieve;
+  const streamAnswer: StreamAnswer =
+    deps?.streamAnswer ??
+    ((params, onText) =>
+      new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }).messages.stream(params).on("text", onText).finalMessage());
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return badRequest("Please send a JSON body with a question.");
+  }
+  const raw = (body as { question?: unknown } | null)?.question;
+  if (typeof raw !== "string") return badRequest("Please enter a question.");
+  const question = raw.trim();
+  if (question.length === 0) return badRequest("Please enter a question.");
+  if (question.length > 500) return badRequest("Questions are limited to 500 characters.");
+
+  const { readable, writable } = new TransformStream<Uint8Array, Uint8Array>();
+  const writer = writable.getWriter();
+  const enc = new TextEncoder();
+  const send = (event: string, data: unknown) =>
+    writer.write(enc.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`));
+
+  const run = async () => {
+    try {
+      const chunks = await retrieve(env, question);
+      const params = buildAnswerParams(question, chunks, env.ANSWER_MODEL || "claude-opus-5-5", env.ANSWER_EFFORT || "low");
+      let firstTokenAt: number | undefined;
+      const pending: Promise<void>[] = [];
+      const message = await streamAnswer(params, (text) => {
+        firstTokenAt ??= Date.now();
+        pending.push(send("delta", { text }));
+      });
+      await Promise.all(pending);
+      if (message.stop_reason === "refusal") {
+        await send("error", { message: "Claude declined to answer this one." });
+        return;
+      }
+      const totalMs = Date.now() - start;
+      const answer: Answer = {
+        ...toAnswer(message, chunks),
+        model: message.model,
+        stopReason: message.stop_reason ?? "",
+        usage: { input_tokens: message.usage.input_tokens, output_tokens: message.usage.output_tokens },
+        firstTokenMs: firstTokenAt === undefined ? totalMs : firstTokenAt - start,
+        totalMs,
+      };
+      await send("done", answer);
+    } catch (err) {
+      console.error(err);
+      try { await send("error", { message: GENERIC_ERROR }); } catch { /* client gone */ }
+    } finally {
+      try { await writer.close(); } catch { /* already closed */ }
+    }
+  };
+  void run();
+
+  return new Response(readable, {
+    headers: { "content-type": "text/event-stream", "cache-control": "no-store" },
+  });
+}
