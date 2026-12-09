@@ -1,5 +1,5 @@
 {
-  "total_usd": 0.482524,
+  "total_usd": 0.48611,
   "entries": [
     {
       "what": "judge known-negatives checks",
@@ -12,6 +12,10 @@
     {
       "what": "run null (30 rows, 0 errors)",
       "usd": 0.090628
+    },
+    {
+      "what": "run oracle (1 rows, 0 errors)",
+      "usd": 0.003586
     }
   ]
 }

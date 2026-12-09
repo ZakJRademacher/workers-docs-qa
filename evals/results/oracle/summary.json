@@ -7,24 +7,24 @@
     "errors_by_class": {}
   },
   "metrics": {
-    "correct": 0.9833333333333333,
-    "correct_strict": 0.9666666666666667,
+    "correct": 1,
+    "correct_strict": 1,
     "retrieval_hit": 1,
     "cited_expected": 1,
     "declined_ok": 1
   },
   "correct_strict": {
-    "value": 0.9666666666666667,
+    "value": 1,
     "ci": [
-      0.8332924860304112,
-      0.9940915620051425
+      0.8864829086095221,
+      1
     ]
   },
   "cost": {
     "answer_per_question": 0,
-    "judge_per_question": 0.0030632000000000003,
+    "judge_per_question": 0.0030624000000000003,
     "answer_total": 0,
-    "judge_total": 0.091896
+    "judge_total": 0.09187200000000001
   },
   "first_token_s": {
     "p50": 0,
@@ -53,8 +53,8 @@
     },
     "bindings": {
       "n": 4,
-      "correct": 0.875,
-      "correct_strict": 0.75,
+      "correct": 1,
+      "correct_strict": 1,
       "retrieval_hit": 1,
       "cited_expected": 1,
       "declined_ok": 1
@@ -95,8 +95,8 @@
   "by_split": {
     "dev": {
       "n": 20,
-      "correct": 0.975,
-      "correct_strict": 0.95,
+      "correct": 1,
+      "correct_strict": 1,
       "retrieval_hit": 1,
       "cited_expected": 1,
       "declined_ok": 1

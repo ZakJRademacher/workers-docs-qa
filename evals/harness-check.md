@@ -85,3 +85,7 @@ With about 30 cases and 2 repeats, differences inside the interval are noise.
 Null declined_ok is 87% because the 4 decline cases get an empty answer, which the judge does not count as a decline; the 26 answerable cases score 1 on it as expected.
 
 Result: oracle 98% (pass), null 0% (pass).
+
+## Follow-up: q10 answer key
+
+The first oracle pass graded q10 partial: its expected answer left out one of its own key facts (mTLS bindings don't work for Cloudflare-proxied services; they return a 520). The expected answer now includes it, and the q10 oracle row was rerun: oracle is 100% correct (30/30). Null stays at 0% correct. Its declined_ok is 87% because an empty answer is not a decline, which is intended.
