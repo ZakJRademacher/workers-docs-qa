@@ -1,13 +1,13 @@
 // Eval runner. Costs real money: prints a projection first and refuses past the $30 budget.
-// npx tsx evals/run.ts --variant <name> --expect-model <id> [--split dev|holdout|all] [--reps 2]
-//   [--url http://localhost:8787] [--concurrency 3] [--timeout-s 120] [--cases q01,q02] [--dry-run] [--yes]
+// npx tsx evals/run.ts --variant <name> (--expect-model <id> | --oracle | --null) [--split dev|holdout|all] [--reps 2]
+//   [--oracle|--null: grade synthetic answers, no app call] [--url http://localhost:8787] [--concurrency 3] [--timeout-s 120] [--cases q01,q02] [--dry-run] [--yes]
 import Anthropic from "@anthropic-ai/sdk";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { loadCases } from "./cases";
 import { answerText, grade, judge } from "./grade";
 import { costUsd } from "./prices";
-import { AskError, askStream, checkBudget, estimateCost, modelMatches, rowKey, selectPending, type Task } from "./run-lib";
+import { AskError, askStream, checkBudget, estimateCost, modelMatches, rowKey, selectPending, syntheticAnswer, type SyntheticMode, type Task } from "./run-lib";
 import { BUDGET_USD, recordSpend, spentSoFar } from "./spend";
 
 function readKey(): string {
@@ -24,8 +24,10 @@ const opt = (name: string, dflt?: string): string | undefined => {
 const flag = (name: string) => args.includes(`--${name}`);
 
 const variant = opt("variant");
-const expectModel = opt("expect-model");
-if (!variant || !expectModel) { console.error("--variant and --expect-model are required"); process.exit(2); }
+const synthetic: SyntheticMode | undefined = flag("oracle") ? "oracle" : flag("null") ? "null" : undefined;
+if (flag("oracle") && flag("null")) { console.error("use only one of --oracle and --null"); process.exit(2); }
+const expectModel = synthetic ? "none" : opt("expect-model");
+if (!variant || !expectModel) { console.error("--variant and --expect-model (or --oracle / --null) are required"); process.exit(2); }
 const split = opt("split", "all")!;
 const reps = Number(opt("reps", "2"));
 const url = opt("url", "http://localhost:8787")!;
@@ -47,7 +49,7 @@ const pending = selectPending(cases, reps, done);
 
 const projection = estimateCost(pending.length, 1, expectModel);
 const spent = spentSoFar();
-console.log(`${cases.length} cases \u00d7 ${reps} reps on ${expectModel} (${pending.length} left to run) \u2248 $${projection.toFixed(2)} (spent so far $${spent.toFixed(2)} of $${BUDGET_USD})`);
+console.log(`${cases.length} cases \u00d7 ${reps} reps on ${synthetic ? `${synthetic} (judge cost only)` : expectModel} (${pending.length} left to run) \u2248 $${projection.toFixed(2)} (spent so far $${spent.toFixed(2)} of $${BUDGET_USD})`);
 const budget = checkBudget(projection, spent);
 if (!budget.ok) { console.error(budget.message); process.exit(1); }
 if (flag("dry-run") || pending.length === 0) process.exit(0);
@@ -71,13 +73,18 @@ const logError = (t: Task, cls: string, message: string, retries: number) => {
 async function runTask(t: Task): Promise<void> {
   const c = t.case;
   let answer, retries;
-  try {
-    ({ answer, retries } = await askStream(url, c.question, AbortSignal.timeout(timeoutS * 1000)));
-  } catch (err) {
-    if (err instanceof AskError) return logError(t, err.cls, err.message, err.retries);
-    return logError(t, "http", (err as Error).message, 0);
+  if (synthetic) {
+    answer = syntheticAnswer(c, synthetic);
+    retries = 0;
+  } else {
+    try {
+      ({ answer, retries } = await askStream(url, c.question, AbortSignal.timeout(timeoutS * 1000)));
+    } catch (err) {
+      if (err instanceof AskError) return logError(t, err.cls, err.message, err.retries);
+      return logError(t, "http", (err as Error).message, 0);
+    }
   }
-  if (!modelMatches(answer.model, expectModel!)) {
+  if (!synthetic && !modelMatches(answer.model, expectModel!)) {
     try { measured += costUsd(answer.model, answer.usage); } catch { /* unknown model: not priced */ }
     return logError(t, "model_mismatch", `expected ${expectModel}, got ${answer.model}`, retries);
   }

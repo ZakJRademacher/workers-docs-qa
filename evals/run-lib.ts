@@ -107,3 +107,21 @@ export async function askStream(
     }
   }
 }
+
+// ---- harness-check modes ----
+export type SyntheticMode = "oracle" | "null";
+export const DECLINE_PHRASE = "The Workers docs I searched don't cover that.";
+
+/** A made-up answer for --oracle (the expected answer, with the expected sources) or --null (nothing). No app call. */
+export function syntheticAnswer(c: EvalCase, mode: SyntheticMode): Answer {
+  const base = { model: "none", stopReason: "end_turn", usage: { input_tokens: 0, output_tokens: 0 }, firstTokenMs: 0, totalMs: 0 };
+  if (mode === "null") return { parts: [], sources: [], retrieved: [], ...base };
+  const text = c.should_decline ? DECLINE_PHRASE : c.expected_answer;
+  const sources = c.expected_sources.map((url, i) => ({ n: i + 1, url, title: url, quotes: [] as string[] }));
+  return {
+    parts: [{ text, sources: sources.map((s) => s.n) }],
+    sources,
+    retrieved: c.expected_sources.map((url) => ({ url, title: url })),
+    ...base,
+  };
+}
