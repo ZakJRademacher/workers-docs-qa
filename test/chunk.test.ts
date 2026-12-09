@@ -73,4 +73,32 @@ describe("chunkPage", () => {
     const c = chunkPage(page("## Limits\nPartial text inlined here."));
     expect(c[0].url.startsWith(U)).toBe(true);
   });
+
+  it("splits an oversize non-code block at single line breaks", () => {
+    const lines = Array.from({ length: 10 }, (_, i) => `line ${i} ` + "w".repeat(300));
+    const c = chunkPage(page(`## A\n${lines.join("\n")}`), 1600);
+    expect(c.length).toBeGreaterThan(1);
+    for (const x of c) expect(x.text.length).toBeLessThanOrEqual(1600);
+    expect(c.map((x) => x.text).join("\n")).toBe(lines.join("\n"));
+  });
+
+  it("repeats the table header and separator in each piece of a long table", () => {
+    const head = "| Name | Value |\n| --- | --- |";
+    const rows = Array.from({ length: 30 }, (_, i) => `| row${i} | ${"v".repeat(100)} |`);
+    const c = chunkPage(page(`## T\n${head}\n${rows.join("\n")}`), 1600);
+    expect(c.length).toBeGreaterThan(1);
+    for (const x of c) {
+      expect(x.text.length).toBeLessThanOrEqual(1600);
+      expect(x.text.startsWith(head)).toBe(true);
+    }
+    const all = c.map((x) => x.text).join("\n");
+    for (const r of rows) expect(all).toContain(r);
+  });
+
+  it("still keeps a long code fence whole", () => {
+    const code = Array.from({ length: 50 }, () => "y".repeat(80)).join("\n");
+    const c = chunkPage(page(`## A\n\`\`\`js\n${code}\n\`\`\``), 1600);
+    expect(c).toHaveLength(1);
+    expect(c[0].text).toContain(code);
+  });
 });

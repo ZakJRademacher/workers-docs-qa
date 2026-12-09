@@ -7,7 +7,7 @@ const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 
 interface Section { headingPath: string[]; anchor: string; lines: string[] }
 
-/** Split a page into chunks at ##-#### headings; long sections split at blank lines outside code fences. */
+/** Split a page into chunks at ##-#### headings; long sections split at blank lines outside code fences, then at line breaks. */
 export function chunkPage(page: { url: string; title: string; body: string }, maxChars = 1600): Chunk[] {
   const slugger = new GithubSlugger();
   const sections: Section[] = [{ headingPath: [], anchor: "", lines: [] }];
@@ -81,14 +81,37 @@ function splitBlocks(lines: string[]): string[] {
   return blocks;
 }
 
-/** Greedily join blocks up to maxChars; a block longer than maxChars stays whole in its own chunk. */
+/** Split an oversize non-code block at single line breaks; tables repeat their header and separator. */
+function splitLongBlock(block: string, maxChars: number): string[] {
+  if (FENCE.test(block)) return [block];
+  const lines = block.split("\n");
+  const isTable = lines.length > 2 && lines[0].trim().startsWith("|") && /^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(lines[1]) && lines[1].includes("-");
+  const header = isTable ? lines.slice(0, 2).join("\n") : "";
+  const body = isTable ? lines.slice(2) : lines;
+  const pieces: string[] = [];
+  let cur = header;
+  let hasRow = false;
+  for (const line of body) {
+    if (hasRow && cur.length + 1 + line.length > maxChars) {
+      pieces.push(cur);
+      cur = header;
+      hasRow = false;
+    }
+    cur = cur ? cur + "\n" + line : line;
+    hasRow = true;
+  }
+  if (hasRow) pieces.push(cur);
+  return pieces;
+}
+
+/** Greedily join blocks up to maxChars; a code block longer than maxChars stays whole in its own chunk. */
 function packBlocks(blocks: string[], maxChars: number): string[] {
   const out: string[] = [];
   let cur = "";
   for (const b of blocks) {
     if (b.length > maxChars) {
       if (cur) out.push(cur);
-      out.push(b);
+      out.push(...splitLongBlock(b, maxChars));
       cur = "";
     } else if (!cur) {
       cur = b;
