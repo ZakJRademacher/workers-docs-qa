@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "How do I disable a Cron Trigger from my Wrangler config without deleting the whole triggers block?"
+  },
+  {
+    "role": "assistant",
+    "content": "Keep the `triggers` block and change what's in its `crons` array. When deploying a Worker with Wrangler any previous Cron Triggers are replaced with those specified in the `triggers` array.\n\n- **To disable one cron:** delete that expression from the `crons` array and redeploy. Only the expressions left in the array will remain active.\n- **To disable all crons:** If the `crons` property is an empty array then all the Cron Triggers are removed.\n\n```jsonc\n{\n\t\"triggers\": {\n\t\t// Remove all cron triggers:\n\t\t\"crons\": []\n\t}\n}\n```\n\nDon't just delete the `crons` key or the whole `triggers` block. If the `triggers` or `crons` property are `undefined` then the currently deploy Cron Triggers are left in-place. Also, if a Worker is managed with Wrangler, Cron Triggers should be exclusively managed through the Wrangler configuration file, not through the dashboard."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration-1",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration",
+      "https://developers.cloudflare.com/workers/examples/cron-trigger/#set-cron-triggers-in-wrangler",
+      "https://developers.cloudflare.com/workers/examples/cron-trigger/#test-cron-triggers-using-wrangler",
+      "https://developers.cloudflare.com/workers/examples/multiple-cron-triggers/#test-cron-triggers-using-wrangler",
+      "https://developers.cloudflare.com/workers/local-development/local-explorer/#test-cron-triggers",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#related-resources",
+      "https://developers.cloudflare.com/workers/framework-guides/web-apps/emdash/#cloudflare-products-emdash-uses"
+    ]
+  }
+]

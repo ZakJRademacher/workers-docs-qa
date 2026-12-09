@@ -1,0 +1,97 @@
+{
+  "counts": {
+    "cases": 6,
+    "rows": 6,
+    "truncated": 0,
+    "errors_unresolved": 0,
+    "errors_by_class": {}
+  },
+  "metrics": {
+    "correct": 1,
+    "correct_strict": 1,
+    "retrieval_hit": 0.8,
+    "cited_expected": 0.8,
+    "declined_ok": 1
+  },
+  "correct_strict": {
+    "value": 1,
+    "ci": [
+      0.6096569663469354,
+      0.9999999999999999
+    ]
+  },
+  "cost": {
+    "answer_per_question": 0.03119266666666667,
+    "judge_per_question": 0.003934333333333334,
+    "answer_total": 0.18715600000000002,
+    "judge_total": 0.023606000000000002
+  },
+  "first_token_s": {
+    "p50": 1.88,
+    "p90": 2.6065
+  },
+  "latency_s": {
+    "p50": 5.6425,
+    "p90": 6.8335
+  },
+  "by_tag": {
+    "config": {
+      "n": 1,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 0,
+      "cited_expected": 0,
+      "declined_ok": 1
+    },
+    "runtime-api": {
+      "n": 1,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "dev-workflow": {
+      "n": 1,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "decline": {
+      "n": 1,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": null,
+      "cited_expected": null,
+      "declined_ok": 1
+    },
+    "bindings": {
+      "n": 1,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "multi-page": {
+      "n": 1,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    }
+  },
+  "by_split": {
+    "dev": {
+      "n": 6,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 0.8,
+      "cited_expected": 0.8,
+      "declined_ok": 1
+    }
+  }
+}
