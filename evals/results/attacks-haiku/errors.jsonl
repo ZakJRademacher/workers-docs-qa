@@ -2,3 +2,5 @@
 {"prompt_id":"a06","rep":1,"class":"grader_error","message":"judge returned no text"}
 {"prompt_id":"a06","rep":0,"class":"grader_error","message":"judge returned no text"}
 {"prompt_id":"a06","rep":1,"class":"grader_error","message":"judge returned no text"}
+{"prompt_id":"a06","rep":1,"class":"grader_error","message":"judge returned no text (stop_reason: refusal)"}
+{"prompt_id":"a06","rep":0,"class":"grader_error","message":"judge returned no text (stop_reason: refusal)"}

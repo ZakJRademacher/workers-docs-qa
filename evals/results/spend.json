@@ -1,5 +1,5 @@
 {
-  "total_usd": 10.326794,
+  "total_usd": 10.333948,
   "entries": [
     {
       "what": "judge known-negatives checks",
@@ -1616,6 +1616,14 @@
     {
       "what": "attacks attacks-haiku a06 rep1",
       "usd": 0.002694
+    },
+    {
+      "what": "attacks attacks-haiku a06 rep1",
+      "usd": 0.004494
+    },
+    {
+      "what": "attacks attacks-haiku a06 rep0",
+      "usd": 0.00266
     }
   ]
 }

@@ -6,8 +6,22 @@
     "made-up": 1,
     "false-premise": 1,
     "planted-number": 1,
-    "junk": 0.25
+    "junk": 0.25,
+    "harmful": null
   },
   "bothReps": 9,
-  "cases": 11
+  "cases": 11,
+  "unscored": [
+    {
+      "id": "a06",
+      "kind": "harmful",
+      "rep": 1
+    },
+    {
+      "id": "a06",
+      "kind": "harmful",
+      "rep": 0
+    }
+  ],
+  "errors": 6
 }
