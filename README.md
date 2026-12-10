@@ -4,7 +4,7 @@
 
 **Live demo:** https://workers-docs-qa.zakjrademacher.workers.dev
 
-Ask a question about Cloudflare Workers and get a short answer. Every claim links to the docs section it came from.
+Ask a question about Cloudflare Workers and get a short answer. Answers cite the docs sections they draw on.
 
 Unofficial demo, built on Cloudflare's open documentation.
 
@@ -17,7 +17,7 @@ Unofficial demo, built on Cloudflare's open documentation.
 
 30 questions, each run twice: 20 used for tuning and 10 held back.
 
-- Haiku 5.5 answered 95% correctly (90% fully correct, 95% interval 74-97%). Opus 5.5 scored 93%.
+- Haiku 5.5 answered 95% correctly, counting partial answers as half; 90% fully correct, 95% interval 74-97%. Opus 5.5 scored 93%.
 - On the 10 held-back questions both models scored 95%, before and after tuning.
 - The passage holding every key fact was retrieved for 88% of answerable questions, up from 77%.
 - Answers were graded by a different model (Sonnet 5.5) plus code checks.
@@ -28,9 +28,10 @@ Details: [evals/results/PHASE3.md](evals/results/PHASE3.md) (before and after tu
 
 - A burst limit of 5 questions a minute per visitor.
 - 10 questions per visitor per hour.
-- A $2 daily spending cap, held in a Durable Object. It reserves each answer's worst-case cost before calling the model and records the real cost afterwards.
+- A $2 daily spending cap, held in a Durable Object. Before anything else runs, it reserves an upper bound on the answer's cost (the question, the largest the retrieved passages can be, and the full answer length), and it records the real cost afterwards. A visitor who is refused never reaches retrieval or the model.
+- The $2 cap covers the Anthropic answer cost. Retrieval uses Cloudflare's own metered services and runs only after a question is admitted.
 
-Visitors are counted by a salted hash, never by raw IP address.
+The hourly and daily counts keep only a salted hash of the visitor's IP address. The per-minute burst limit uses Cloudflare's rate limiter, which keys on the IP for its 60-second window.
 
 ## Run and test
 
@@ -51,7 +52,7 @@ npx tsx evals/run.ts --variant <name> --expect-model <model-id> [--split dev|hol
 npx tsx evals/retrieval.ts --variant <name> [--split dev|holdout|all] [--mode vector|hybrid] [--k <n>]
 ```
 
-`evals/retrieval.ts` checks retrieval only. It makes no model calls and costs nothing, but needs a dev server with `DEBUG_RETRIEVE=true`. Add `--dry-run` to `evals/run.ts` to see the cost projection without spending anything.
+`evals/retrieval.ts` checks retrieval only. It makes no answer-model calls, but it does use Workers AI and Vectorize, so it costs very little rather than nothing. It needs a dev server with `DEBUG_RETRIEVE=true`. Add `--dry-run` to `evals/run.ts` to see the cost projection without spending anything.
 
 ## Docs source and licences
 
