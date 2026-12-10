@@ -1,5 +1,5 @@
 {
-  "total_usd": 3.173902,
+  "total_usd": 3.355978,
   "entries": [
     {
       "what": "judge known-negatives checks",
@@ -32,6 +32,10 @@
     {
       "what": "run haiku-k8 (60 rows, 0 errors)",
       "usd": 0.260116
+    },
+    {
+      "what": "run haiku-hybrid-k10 (40 rows, 0 errors)",
+      "usd": 0.182076
     }
   ]
 }

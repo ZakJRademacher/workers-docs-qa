@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How much does AWS Lambda charge per GB-second of compute?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/pricing/#containers",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workflows",
+      "https://developers.cloudflare.com/workers/platform/pricing/#d1",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workers",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workers",
+      "https://developers.cloudflare.com/workers/platform/pricing/#network-egress",
+      "https://developers.cloudflare.com/workers/platform/pricing/#r2",
+      "https://developers.cloudflare.com/workers/cache/#pricing",
+      "https://developers.cloudflare.com/workers/platform/pricing/#queues",
+      "https://developers.cloudflare.com/workers/configuration/placement/#list-supported-regions"
+    ]
+  }
+]

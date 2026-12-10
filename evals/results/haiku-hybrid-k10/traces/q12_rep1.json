@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "My Worker crashes with \"Memory limit would be exceeded before EOF\". What is happening and how do I fix it?"
+  },
+  {
+    "role": "assistant",
+    "content": "The error means your Worker tried to read a stream or buffer that would push it over its memory limit. Trying to read a stream or buffer that would take you over the memory limit triggers it. It typically appears when attempting to buffer a response body that exceeds the limit. The limit itself is 128 MB per isolate, including the JavaScript heap and WebAssembly allocations.\n\nTo fix it:\n\n- **Stream instead of buffering.** Buffering an entire body with `await response.text()` or `await request.arrayBuffer()` will crash your Worker on large payloads. Instead, stream data through your Worker using `TransformStream` to pipe from a source to a destination without holding it all in memory. For a simple pass-through, you can return `new Response(response.body, response)`.\n- **Avoid large in-memory objects.** Store large data in KV, R2, or D1 instead of holding it in Worker memory.\n- **Update Zod if you use it.** If your Worker uses Zod, use version 4.5.0 or later. Earlier versions use substantially more memory per schema.\n- **Profile memory usage.** Use memory profiling with DevTools locally to identify leaks and high-memory allocations."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/#error-exceeded-memory-limit",
+      "https://developers.cloudflare.com/workers/observability/errors/#script-startup-exceeded-memory-limit",
+      "https://developers.cloudflare.com/workers/observability/errors/#error-pages-generated-by-workers",
+      "https://developers.cloudflare.com/workers/observability/errors/#runtime-errors",
+      "https://developers.cloudflare.com/workers/best-practices/#stream-request-and-response-bodies",
+      "https://developers.cloudflare.com/workers/observability/dev-tools/memory-usage/",
+      "https://developers.cloudflare.com/workers/observability/errors/#error-pages-generated-by-workers",
+      "https://developers.cloudflare.com/workers/observability/errors/#script-startup-exceeded-cpu-time-limit",
+      "https://developers.cloudflare.com/workers/runtime-apis/rpc/#limitations",
+      "https://developers.cloudflare.com/workers/platform/limits/#memory"
+    ]
+  }
+]

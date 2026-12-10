@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "I deployed a Worker with --env staging. What do I put in the service field of another Worker's service binding to reach it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Put the target Worker's name with the environment name appended, in the format `<worker-name>-<environment-name>`. For example, to bind to a Worker called `worker-name` in its `staging` environment, `service` should be set to `worker-name-staging`. So if your Worker is named `worker-a` and you deployed it with `--env staging`, the `service` field should be `worker-a-staging`.\n\nHere's how that looks in the binding-side config:\n\n```jsonc\n{\n\t\"name\": \"worker-b\",\n\t\"services\": [\n\t\t{\n\t\t\t\"binding\": \"<BINDING_NAME>\",\n\t\t\t\"service\": \"worker-a\",\n\t\t},\n\t],\n\t// Note how `service = \"worker-a-staging\"`\n\t\"env\": {\n\t\t\"staging\": {\n\t\t\t\"services\": [\n\t\t\t\t{\n\t\t\t\t\t\"binding\": \"<BINDING_NAME>\",\n\t\t\t\t\t\"service\": \"worker-a-staging\",\n\t\t\t\t},\n\t\t\t],\n\t\t},\n\t},\n}\n```\n\nNote how the `service` field in the `staging` environment points to `worker-a-staging`, whereas the top-level service binding points to `worker-a`.\n\nOne caveat: if the calling Worker is in a Preview, a service binding in a Preview always calls a deployed Worker."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/environments/#service-bindings",
+      "https://developers.cloudflare.com/workers/previews/resources/#service-bindings",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings",
+      "https://developers.cloudflare.com/workers/platform/infrastructure-as-code/#service-binding",
+      "https://developers.cloudflare.com/workers/best-practices/#configure-environments-deliberately",
+      "https://developers.cloudflare.com/workers/wrangler/migration/v1-to-v2/wrangler-legacy/configuration/#example",
+      "https://developers.cloudflare.com/workers/best-practices/#use-service-bindings-for-worker-to-worker-communication",
+      "https://developers.cloudflare.com/workers/previews/examples/#monorepo-with-multiple-workers",
+      "https://developers.cloudflare.com/workers/wrangler/environments/#staging-environment-with-workersdev",
+      "https://developers.cloudflare.com/workers/local-development/#integration-with-environments"
+    ]
+  }
+]

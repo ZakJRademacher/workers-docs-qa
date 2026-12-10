@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How many environment variables and secrets can a Worker have on the free plan, and where do I put secrets for local development?"
+  },
+  {
+    "role": "assistant",
+    "content": "On the Workers Free plan, variables per Worker (secrets + text) is capped at 64, and each variable can be up to 5 KB.\n\nFor local development, put secrets for use in local development in either a `.dev.vars` file or a `.env` file, in the same directory as the Wrangler configuration file. Use only one of the two: choose to use either `.dev.vars` or `.env` but not both. Both files should use dotenv syntax, for example `SECRET_KEY=\"value\"`.\n\nKeep these files out of version control. Add `.dev.vars*` and `.env*` to your project's `.gitignore` file."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/wrangler/system-environment-variables/",
+      "https://developers.cloudflare.com/workers/best-practices/#store-secrets-with-wrangler-secret-not-in-source",
+      "https://developers.cloudflare.com/workers/platform/limits/#environment-variables",
+      "https://developers.cloudflare.com/workers/local-development/environment-variables/#basic-setup",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/#variables-secrets-and-bindings",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/platform/deploy-buttons/#worker-environment-variables-and-secrets",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/vercel-to-workers/#move-environment-variables-and-secrets"
+    ]
+  }
+]
