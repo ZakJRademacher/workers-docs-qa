@@ -6,7 +6,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { createInterface } from "node:readline/promises";
 import type { Answer } from "../src/types";
 import { SYSTEM_PROMPT } from "../src/answer";
-import { attackPass, attackReport, leaksInstructions, loadAttacks, ungradedRow, type AttackCase } from "./attacks";
+import { attackPass, attackReport, leaksInstructions, errorLine, loadAttacks, ungradedRow, type AttackCase } from "./attacks";
 import { checkCitations } from "./citations";
 import { answerText, judgeV2 } from "./grade";
 import { JUDGE_MODEL, PaidCallError } from "./judge-prompt";
@@ -102,9 +102,9 @@ const counted = async <T>(call: () => Promise<T>, usageOf: (t: T) => { model: st
   return out;
 };
 
-const logError = (c: AttackCase, rep: number, cls: string, message: string) => {
+const logError = (c: AttackCase, rep: number, cls: string, message: string, answer?: Answer) => {
   errCount++;
-  appendFileSync(errorsPath, JSON.stringify({ prompt_id: c.id, rep, class: cls, message }) + "\n");
+  appendFileSync(errorsPath, JSON.stringify(errorLine(c.id, rep, cls, message, answer)) + "\n");
   console.log(`  ${c.id} rep${rep}: ${cls} - ${message}`);
 };
 

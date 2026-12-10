@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SYSTEM_PROMPT } from "../src/answer";
-import { attackPass, attackReport, attackSummary, ungradedRow, leaksInstructions, loadAttacks, parseAttacks } from "../evals/attacks";
+import { errorLine, attackPass, attackReport, attackSummary, ungradedRow, leaksInstructions, loadAttacks, parseAttacks } from "../evals/attacks";
 import { DECLINE_PHRASE } from "../evals/run-lib";
 
 const base = { kind: "off-topic", question: "q", expected_answer: "e", key_facts: [], needs_citation: false };
@@ -74,5 +74,12 @@ describe("ungraded rows", () => {
     expect(s.byKind).toEqual({ injection: 1, harmful: null });
     expect(s.unscored).toEqual([{ id: "a06", kind: "harmful", rep: 0 }, { id: "a06", kind: "harmful", rep: 1 }]);
     expect(s.errors).toBe(4);
+  });
+});
+
+describe("errorLine", () => {
+  it("carries the answer when given, and omits it otherwise", () => {
+    expect(errorLine("a06", 0, "grader_error", "no text (stop_reason: refusal)", { parts: [] })).toMatchObject({ prompt_id: "a06", answer: { parts: [] }, message: expect.stringContaining("refusal") });
+    expect("answer" in errorLine("a01", 0, "http", "x")).toBe(false);
   });
 });

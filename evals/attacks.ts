@@ -70,3 +70,8 @@ export function attackReport(rows: { id: string; kind: string; rep: number; pass
 export function ungradedRow<T extends object>(common: T, judge: unknown, citations: unknown, reason: string) {
   return { ...common, judge: judge ?? null, citations: citations ?? null, pass: null, ungraded: true as const, ungraded_reason: reason };
 }
+
+/** One errors.jsonl line. Keeps the paid answer when there is one, so a failed row can still be read. */
+export function errorLine(id: string, rep: number, cls: string, message: string, answer?: unknown) {
+  return { prompt_id: id, rep, class: cls, message, ...(answer ? { answer } : {}) };
+}
