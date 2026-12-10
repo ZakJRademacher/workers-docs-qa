@@ -20,7 +20,8 @@ export async function handleIngest(request: Request, env: Env): Promise<Response
   await env.VECTORIZE.upsert(chunks.map((c, i) => ({ id: c.id, values: vectors[i] })));
   const stmt = (c: Chunk) =>
     env.DB.prepare(
-      "INSERT OR REPLACE INTO chunks (id, url, page_title, heading_path, anchor, text) VALUES (?, ?, ?, ?, ?, ?)",
+      "INSERT INTO chunks (id, url, page_title, heading_path, anchor, text) VALUES (?, ?, ?, ?, ?, ?) " +
+        "ON CONFLICT(id) DO UPDATE SET url=excluded.url, page_title=excluded.page_title, heading_path=excluded.heading_path, anchor=excluded.anchor, text=excluded.text",
     ).bind(c.id, c.url, c.pageTitle, JSON.stringify(c.headingPath), c.anchor, c.text);
   await env.DB.batch(chunks.map(stmt));
   return Response.json({ upserted: chunks.length });

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { retrieve } from "../src/retrieve";
 
-function fakeEnv(ids: string[], rows: Record<string, any>) {
+function fakeEnv(ids: string[], rows: Record<string, any>, fts: string[] | Error = []) {
   const calls = { ai: [] as any[], query: [] as any[], sql: [] as string[], binds: [] as any[][] };
   const env: any = {
     AI: { run: async (model: string, input: any) => { calls.ai.push({ model, input }); return { data: [[0.1, 0.2]] }; } },
@@ -11,6 +11,10 @@ function fakeEnv(ids: string[], rows: Record<string, any>) {
     } },
     DB: { prepare: (sql: string) => ({ bind: (...a: any[]) => ({ all: async () => {
       calls.sql.push(sql); calls.binds.push(a);
+      if (/chunks_fts/.test(sql)) {
+        if (fts instanceof Error) throw fts;
+        return { results: fts.map((id) => ({ id })) };
+      }
       return { results: a.filter((id) => rows[id]).map((id) => rows[id]) };
     } }) }) },
   };
@@ -65,6 +69,51 @@ describe("retrieve", () => {
       const out = await retrieve(env, "q", cfg(2));
       expect(out.map((c) => c.id)).toEqual(["a", "c"]);
       expect(calls.query[0].opts).toEqual({ topK: 2 });
+    });
+  });
+  describe("hybrid", () => {
+    const hcfg = (k = 3, dedupe = false): any => ({ k, mode: "hybrid", dedupe, effort: "low" });
+    const rows = { a: row("a"), b: row("b"), c: row("c"), d: row("d") };
+
+    it("fuses vector and FTS lists with rrf and uses min(k*3,50) for both", async () => {
+      const { env, calls } = fakeEnv(["a", "b"], rows, ["c", "b"]);
+      const out = await retrieve(env, "workers cpu limit", hcfg(3));
+      // b appears in both lists -> first
+      expect(out.map((c) => c.id)).toEqual(["b", "a", "c"]);
+      expect(calls.query[0].opts).toEqual({ topK: 9 });
+      const ftsIdx = calls.sql.findIndex((s) => /chunks_fts/.test(s));
+      expect(calls.sql[ftsIdx]).toMatch(/MATCH \?/);
+      expect(calls.sql[ftsIdx]).toMatch(/ORDER BY bm25\(chunks_fts\)/);
+      expect(calls.binds[ftsIdx]).toEqual(['"workers" OR "cpu" OR "limit"', 9]);
+    });
+    it("caps at 50", async () => {
+      const { env, calls } = fakeEnv(["a"], rows, ["a"]);
+      await retrieve(env, "workers", hcfg(20));
+      expect(calls.query[0].opts).toEqual({ topK: 50 });
+      const i = calls.sql.findIndex((s) => /chunks_fts/.test(s));
+      expect(calls.binds[i][1]).toBe(50);
+    });
+    it("applies dedupe to the fused list", async () => {
+      const same = { a: { ...row("a"), text: "X" }, b: { ...row("b"), text: "X" }, c: row("c") };
+      const { env } = fakeEnv(["a", "b"], same, ["c"]);
+      const out = await retrieve(env, "workers", hcfg(3, true));
+      expect(out.map((c) => c.id)).toEqual(["a", "c"]);
+    });
+    it("falls back to the vector list when FTS throws", async () => {
+      const { env } = fakeEnv(["a", "b"], rows, new Error("fts5: syntax error"));
+      const out = await retrieve(env, "workers", hcfg(3));
+      expect(out.map((c) => c.id)).toEqual(["a", "b"]);
+    });
+    it("falls back to vector and skips FTS when the question has no searchable terms", async () => {
+      const { env, calls } = fakeEnv(["a", "b"], rows, ["c"]);
+      const out = await retrieve(env, "How do I?", hcfg(3));
+      expect(out.map((c) => c.id)).toEqual(["a", "b"]);
+      expect(calls.sql.some((s) => /chunks_fts/.test(s))).toBe(false);
+    });
+    it("vector mode issues no FTS query", async () => {
+      const { env, calls } = fakeEnv(["a"], rows, ["c"]);
+      await retrieve(env, "workers cpu", cfg(3));
+      expect(calls.sql.some((s) => /chunks_fts/.test(s))).toBe(false);
     });
   });
 });

@@ -50,7 +50,9 @@ describe("handleIngest", () => {
     expect(calls.ai[0].input.text).toEqual([embeddingInput(mk(1)), embeddingInput(mk(2))]);
     expect(calls.upsert).toEqual([[{ id: "c1", values: [0, 1] }, { id: "c2", values: [1, 2] }]]);
     expect(calls.sql).toHaveLength(2);
-    expect(calls.sql[0]).toMatch(/INSERT OR REPLACE INTO chunks/);
+    expect(calls.sql[0]).toMatch(/INSERT INTO chunks/);
+    expect(calls.sql[0]).toContain("ON CONFLICT(id) DO UPDATE SET url=excluded.url");
+    expect(calls.sql[0]).not.toMatch(/OR REPLACE/);
     expect(calls.binds[0]).toEqual(["c1", "https://x/1/", "Page", JSON.stringify(["H1", "H2"]), "h2", "text 1"]);
     expect(calls.batches).toBe(1);
   });
