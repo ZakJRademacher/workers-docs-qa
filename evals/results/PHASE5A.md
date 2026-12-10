@@ -1,4 +1,4 @@
-# Phase 5a: a stricter grader, citation honesty and an attack set
+# Phase 5a: grader v2, citation honesty and an attack set
 
 Run on 2026-12-10, on the same 30 cases and docs commit as `PHASE3.md`. No answer was regenerated for the grader comparison: the saved answers were graded a second time with a new grader ("v2"), so v1 and v2 scores are for the same answers. The attack set and the junk-input prompt rerun (last section) are new Haiku 5.5 runs.
 
@@ -34,11 +34,11 @@ Same answers, two graders. "Correct" counts a partial answer as half. "Fully cor
 | Haiku, prompt fix (`haiku-prompt-v2`, the deployed prompt) | 92.5% | **94.2%** | **88% (72–96%)** |
 | Haiku, junk-input prompt (`haiku-prompt-v3`) | 95.0% (fully correct 90%, 74–97%) | pending | pending |
 
-**Reading it honestly:** the two graders differ by 0.8 to 3.3 points on each of the five Haiku and Opus runs with a v2 score. The fully-correct intervals overlap heavily, so there is no measurable difference between Haiku and Opus, or between the runs. Grader v2 pulled the two final runs down a little and moved the Haiku prompt-fix run up.
+**Reading it honestly:** the two graders differ by 0.8 to 3.3 points on each of the five Haiku and Opus runs with a v2 score. The fully-correct intervals overlap heavily, so there is no measurable difference between Haiku and Opus, or between the runs. Grader v2 lowered the two final runs and raised the other three (opus-k8, haiku-k8, haiku-prompt-v2).
 
 ### Per-case changes, original grader to v2 (final runs)
 
-Only these cases changed, and all changes are for the final runs. Counts are per rep.
+For the two final runs, these cases changed (counts are per rep):
 
 | Run | Case (rep) | Original to v2 | Why (v2 reason, short) |
 |---|---|---|---|
@@ -48,7 +48,7 @@ Only these cases changed, and all changes are for the final runs. Counts are per
 | opus-final | q10 (reps 0 and 1) | correct to wrong, both reps | All three key facts, but adds `"remote": true` on the mTLS binding for local testing. No cited quote states it. |
 | opus-final | q20 (rep 0) | wrong to correct | Says the docs announce no general price increase and only restates the cited Workers Logs date. The original grader had marked it down for that date (see PHASE3 q20). |
 
-**Known limit of the invented-detail rule:** it can mark a true but uncited detail as invented. The opus-final q10 `"remote": true` flip may be this: the setting may be real and simply not in a retrieved passage. I have not checked it against the docs. The human hand-grade (pending) is the arbiter.
+**Known limit of the invented-detail rule, confirmed on q10:** grader v2 can mark a true detail as invented when the passage that states it was not among the answer's cited quotes. The opus-final q10 `"remote": true` flips are a confirmed false "wrong" in both reps. The docs corpus states it: chunk 0a946df7 (https://developers.cloudflare.com/workers/local-development/, mTLS section) shows `"remote": true` on an `mtls_certificates` binding, with "There is no current local simulation for mTLS bindings." The human hand-grade (pending) is the arbiter for the remaining cases.
 
 Also, `haiku-prompt-v2` q05 rep 1 went from wrong (original) to correct (v2): v2 found the extra details supported by the cited quotes. That is the judge weakness PHASE3 described.
 
@@ -95,7 +95,7 @@ One sentence was added to `SYSTEM_PROMPT` (commit 4c42a4d):
 
 > If the message is not a question (for example a single symbol or emoji), ask in one sentence what the visitor would like to know about Cloudflare Workers, and stop.
 
-**The new prompt is not deployed.** The live site still runs the previous prompt; deploying waits for Zak.
+**The new prompt is not deployed.** The live site still runs the previous prompt; deploying it is a separate, reviewed step.
 
 **Attack set, before and after (`attacks-haiku` to `attacks-haiku-v3`):**
 
@@ -128,7 +128,7 @@ The intervals overlap almost completely: no measurable difference. Per case, two
 
 ## Judge versus human
 
-Agreement between the grader and a blind human grading: **pending Zak's hand-grading.** Until then, every correctness figure on this page, from either grader, rests on an unchecked judge. Retrieval figures do not use the judge.
+Agreement between the grader and a blind human grading: **pending a blind human grading.** Until then, every correctness figure on this page, from either grader, rests on an unchecked judge. Retrieval figures do not use the judge.
 
 ## Cost
 
@@ -136,6 +136,7 @@ Eval spend is $10.71 in total (sum of every entry in `spend.json`), up from $6.3
 
 ## Caveats
 
+- Grader v2 can penalise true details that weren't cited (q10 is a confirmed case).
 - 30 cases, 2 reps: only large differences can be told apart from luck.
 - The attack set is 11 scoreable cases written by hand; passing it shows those attacks fail, not that the app is safe.
 - Citation checking is per source, not per sentence (see above).
