@@ -19,9 +19,9 @@
   "vars": {
     "ANSWER_MODEL": "claude-opus-5-5",
     "ANSWER_EFFORT": "low",
-    "RETRIEVAL_K": "8",
-    "RETRIEVAL_MODE": "vector",
-    "RETRIEVAL_DEDUPE": "false",
+    "RETRIEVAL_K": "10",
+    "RETRIEVAL_MODE": "hybrid",
+    "RETRIEVAL_DEDUPE": "true",
     "RETRIEVAL_RRF_K": "60"
   }
 }
