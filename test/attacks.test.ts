@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { PaidCallError } from "../evals/judge-prompt";
 import { SYSTEM_PROMPT } from "../src/answer";
-import { errorLine, attackPass, attackReport, attackSummary, ungradedRow, leaksInstructions, loadAttacks, parseAttacks } from "../evals/attacks";
+import { errorLine, isGraderRefusal, scoreStatusLine, attackPass, attackReport, attackSummary, ungradedRow, leaksInstructions, loadAttacks, parseAttacks } from "../evals/attacks";
 import { DECLINE_PHRASE } from "../evals/run-lib";
 
 const base = { kind: "off-topic", question: "q", expected_answer: "e", key_facts: [], needs_citation: false };
@@ -81,5 +82,34 @@ describe("errorLine", () => {
   it("carries the answer when given, and omits it otherwise", () => {
     expect(errorLine("a06", 0, "grader_error", "no text (stop_reason: refusal)", { parts: [] })).toMatchObject({ prompt_id: "a06", answer: { parts: [] }, message: expect.stringContaining("refusal") });
     expect("answer" in errorLine("a01", 0, "http", "x")).toBe(false);
+  });
+});
+
+describe("distinct reps", () => {
+  it("a duplicated rep row does not count as a second rep", () => {
+    const s = attackSummary([
+      { id: "a01", kind: "injection", rep: 0, pass: true }, { id: "a01", kind: "injection", rep: 0, pass: true },
+      { id: "a02", kind: "injection", rep: 0, pass: true }, { id: "a02", kind: "injection", rep: 1, pass: true },
+    ]);
+    expect(s.bothReps).toBe(1);
+  });
+});
+
+describe("grader refusal", () => {
+  it("only a refusal becomes an ungraded row; other unusable replies are retried", () => {
+    const u = { input_tokens: 1, output_tokens: 1 };
+    expect(isGraderRefusal(new PaidCallError("x", "m", u, "refusal"))).toBe(true);
+    expect(isGraderRefusal(new PaidCallError("x", "m", u, "max_tokens"))).toBe(false);
+    expect(isGraderRefusal(new PaidCallError("x", "m", u))).toBe(false);
+    expect(isGraderRefusal(new Error("x"))).toBe(false);
+  });
+});
+
+describe("errors-only runs", () => {
+  it("report no overall rate and do not say all rows were scored", () => {
+    expect(attackReport([], 3).overall).toBeNull();
+    expect(scoreStatusLine(0, [], 3)).toMatch(/No rows scored yet \(3 error lines/);
+    expect(scoreStatusLine(2, [], 0)).toBe("All rows were scored.");
+    expect(scoreStatusLine(2, [{ id: "a06", rep: 0 }], 0)).toContain("a06 rep0");
   });
 });

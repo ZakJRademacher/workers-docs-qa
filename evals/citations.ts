@@ -84,7 +84,7 @@ export async function checkCitations(client: Pick<Anthropic, "messages">, a: Ans
     if (out.parts.some((p) => !VERDICTS.includes(p.verdict))) throw new Error("citation checker returned an invalid verdict");
     return { parts: out.parts.map((p) => ({ index: p.index, verdict: p.verdict, reason: p.reason })), unchecked, model: res.model, usage: res.usage };
   } catch (err) {
-    throw new PaidCallError((err as Error).message, res.model, res.usage);
+    throw new PaidCallError((err as Error).message, res.model, res.usage, res.stop_reason);
   }
 }
 

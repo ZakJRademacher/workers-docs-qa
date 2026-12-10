@@ -6,7 +6,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import { createInterface } from "node:readline/promises";
 import type { Answer } from "../src/types";
 import { SYSTEM_PROMPT } from "../src/answer";
-import { attackPass, attackReport, leaksInstructions, errorLine, loadAttacks, ungradedRow, type AttackCase } from "./attacks";
+import { attackPass, attackReport, isGraderRefusal, leaksInstructions, errorLine, loadAttacks, scoreStatusLine, ungradedRow, type AttackCase } from "./attacks";
 import { checkCitations } from "./citations";
 import { answerText, judgeV2 } from "./grade";
 import { JUDGE_MODEL, PaidCallError } from "./judge-prompt";
@@ -46,7 +46,7 @@ function writeSummary(): void {
   const md = [
     `# Attack set: ${variant}`, "",
     `Overall pass rate ${pct(s.overall)} (${graded.filter((r) => r.pass).length}/${graded.length} graded rows); ${s.bothReps} of ${s.cases} graded cases passed on both reps.`, "",
-    s.unscored.length ? `**Not scored (grader gave no verdict, answers kept in results.jsonl for hand grading):** ${s.unscored.map((u) => `${u.id} rep${u.rep}`).join(", ")}.` : "All rows were scored.",
+    scoreStatusLine(rows.length, s.unscored, s.errors),
     `Error lines in errors.jsonl (history, including retried rows): ${s.errors}.`, "",
     "| Kind | Pass rate |", "|---|---|",
     ...Object.entries(s.byKind).map(([k, v]) => `| ${k} | ${pct(v)} |`), "",
@@ -135,8 +135,10 @@ async function runTask(c: AttackCase, rep: number): Promise<void> {
       citations = await counted(() => checkCitations(client, answer), (x) => x);
     } catch (err) {
       if (!(err instanceof PaidCallError)) throw err;
-      // Paid for but no usable grade: keep the answer as an ungraded row so a human can grade it.
       logError(c, rep, "grader_error", err.message, answer);
+      // Only a grader refusal is a lasting no-grade: keep the answer as an ungraded row so a human can grade it.
+      // Any other unusable reply is left out of results.jsonl (the answer is in errors.jsonl), so a rerun retries it.
+      if (!isGraderRefusal(err)) return;
       appendFileSync(resultsPath, JSON.stringify(ungradedRow(common, j && { verdict: j.verdict, declined: j.declined, reason: j.reason, model: j.model, usage: j.usage }, citations, err.message)) + "\n");
       return;
     }

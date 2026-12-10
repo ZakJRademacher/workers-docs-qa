@@ -59,7 +59,7 @@ export async function judgeV2(client: Pick<Anthropic, "messages">, c: JudgeCase,
     if (!["correct", "partial", "wrong"].includes(out.verdict) || typeof out.declined !== "boolean") throw new Error("judge returned an invalid verdict");
     return { verdict: out.verdict, declined: out.declined, reason: out.reason, usage: res.usage, model: res.model };
   } catch (err) {
-    throw new PaidCallError((err as Error).message, res.model, res.usage);
+    throw new PaidCallError((err as Error).message, res.model, res.usage, res.stop_reason);
   }
 }
 
