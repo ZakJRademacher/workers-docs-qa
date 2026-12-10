@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { reserveUsd } from "./budget-estimate";
+import { OVERHEAD_TOKENS, boundTokens, boundUsd, requestBytes } from "./budget-estimate";
 import { costUsd } from "./prices";
 import { buildAnswerParams, effectiveEffort, titleOf, toAnswer } from "./answer";
 import { retrieve as defaultRetrieve } from "./retrieve";
@@ -109,12 +109,15 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?
     let budget: ReturnType<typeof getBudget> | undefined;
     let reservation: { id: string; usd: number } | undefined;
     let finalMessage: Anthropic.Message | undefined;
+    let settleAtZero = false;
     try {
       const config = parseConfig(env);
-      const chunks = config.k === 0 ? [] : await retrieve(env, question, config);
       const model = env.ANSWER_MODEL || "claude-haiku-5-5";
-      const params = buildAnswerParams(question, chunks, model, env.ANSWER_EFFORT || "low");
-      const usd = reserveUsd(model, { system: params.system, messages: params.messages, max_tokens: params.max_tokens }); // throws on an unknown model: no price, no call
+      const effort = env.ANSWER_EFFORT || "low";
+      // Reserve an upper bound first: a refused visitor never reaches Workers AI, Vectorize, D1 or Claude.
+      const base = buildAnswerParams(question, [], model, effort);
+      const baseBytes = requestBytes(base);
+      const usd = boundUsd(model, baseBytes, config.k, base.max_tokens); // throws on an unknown model: no price, no call
       budget = getBudget();
       const granted = await budget.reserve(ip, usd);
       if (!granted.ok) {
@@ -122,6 +125,16 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?
         return;
       }
       reservation = { id: granted.id, usd };
+      settleAtZero = true; // nothing is billed until Claude is called
+      const chunks = config.k === 0 ? [] : await retrieve(env, question, config);
+      const params = buildAnswerParams(question, chunks, model, effort);
+      if (requestBytes(params) + OVERHEAD_TOKENS > boundTokens(baseBytes, config.k)) {
+        // A chunk bigger than the bound the reservation assumed: refuse rather than risk costing more than reserved.
+        console.error("retrieved chunks exceed the reserved bound");
+        await send("error", { message: GENERIC_ERROR });
+        return;
+      }
+      settleAtZero = false;
       let firstTokenAt: number | undefined;
       const pending: Promise<void>[] = [];
       const message = await streamAnswer(params, (text) => {
@@ -156,7 +169,7 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?
       try { await writer.close(); } catch { /* already closed */ }
       if (budget && reservation) {
         try {
-          let actual = reservation.usd; // no final message (or no price for it): keep the whole reservation
+          let actual = settleAtZero ? 0 : reservation.usd; // no final message (or no price for it): keep the whole reservation
           if (finalMessage) {
             try { actual = costUsd(finalMessage.model, finalMessage.usage); } catch (err) { console.error(err); }
           }

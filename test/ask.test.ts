@@ -1,5 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { handleAsk, makeAnthropic, parseK } from "../src/ask";
+import { buildAnswerParams } from "../src/answer";
+import { boundUsd, requestBytes } from "../src/budget-estimate";
 import { costUsd } from "../src/prices";
 import type { Chunk } from "../src/types";
 
@@ -217,6 +219,52 @@ describe("handleAsk", () => {
       expect(ev).toEqual([{ event: "error", data: { message: copy } }]);
       expect(streamAnswer).not.toHaveBeenCalled();
       expect(budget.settle).not.toHaveBeenCalled();
+    });
+
+    it.each(["daily_cap", "visitor_limit"] as const)("a %s refusal never runs retrieval", async (reason) => {
+      const retrieve = vi.fn(async () => [chunk]);
+      const budget = { reserve: vi.fn(async () => ({ ok: false as const, reason })), settle: vi.fn(async () => {}) };
+      await events(await handleAsk(req({ question: "q" }), env, { retrieve, streamAnswer: vi.fn(), budget }));
+      expect(retrieve).not.toHaveBeenCalled();
+    });
+
+    it("reserves the upper bound computed before retrieval", async () => {
+      const budget = okBudget();
+      await events(await handleAsk(req({ question: "q" }), { ...env, RETRIEVAL_K: "10" }, { retrieve: async () => [chunk], streamAnswer: async () => message(), budget }));
+      const base = buildAnswerParams("q", [], "claude-haiku-5-5", "low");
+      const expected = boundUsd("claude-haiku-5-5", requestBytes(base), 10, 4000);
+      expect((budget.reserve.mock.calls[0] as unknown as [string, number])[1]).toBeCloseTo(expected, 12);
+    });
+
+    it("reserve is called before retrieve", async () => {
+      const order: string[] = [];
+      const budget = { reserve: vi.fn(async () => { order.push("reserve"); return { ok: true as const, id: "r1" }; }), settle: vi.fn(async () => {}) };
+      await events(await handleAsk(req({ question: "q" }), env, { retrieve: async () => { order.push("retrieve"); return [chunk]; }, streamAnswer: async () => message(), budget }));
+      expect(order).toEqual(["reserve", "retrieve"]);
+    });
+
+    it("an oversized retrieved chunk: generic error, no Claude call, settled once at 0", async () => {
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const streamAnswer = vi.fn();
+      const budget = okBudget();
+      const big: Chunk = { ...chunk, text: "x".repeat(20_000) };
+      const ev = await events(await handleAsk(req({ question: "q" }), { ...env, RETRIEVAL_K: "1" }, { retrieve: async () => [big], streamAnswer, budget }));
+      await new Promise((r) => setTimeout(r, 0));
+      expect(ev).toEqual([{ event: "error", data: { message: "Something went wrong answering that. Please try again." } }]);
+      expect(streamAnswer).not.toHaveBeenCalled();
+      expect(budget.settle).toHaveBeenCalledTimes(1);
+      expect(budget.settle).toHaveBeenCalledWith("r1", 0);
+      spy.mockRestore();
+    });
+
+    it("settles at 0 when retrieval fails, since Claude was never called", async () => {
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const budget = okBudget();
+      await events(await handleAsk(req({ question: "q" }), env, { retrieve: async () => { throw new Error("down"); }, streamAnswer: vi.fn(), budget }));
+      await new Promise((r) => setTimeout(r, 0));
+      expect(budget.settle).toHaveBeenCalledTimes(1);
+      expect(budget.settle).toHaveBeenCalledWith("r1", 0);
+      spy.mockRestore();
     });
 
     it("settles once with the real cost, using the reserved id", async () => {
