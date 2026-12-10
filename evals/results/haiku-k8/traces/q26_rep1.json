@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "How many outbound connections can a Worker have open at once, and what happens to extra ones?"
+  },
+  {
+    "role": "assistant",
+    "content": "A Worker invocation can have up to six connections simultaneously waiting for response headers. Once a connection receives its headers, it no longer counts toward the six-connection limit. So a Worker can hold many connections open at once, as long as no more than six are in the initial \"waiting for headers\" phase at the same time.\n\nIf a seventh connection is attempted while six are waiting, it is queued until one of the existing connections receives its response headers.\n\nThe limit covers several APIs, including the `fetch()` method of the Fetch API, KV, Cache, R2, and Queues calls, and opening a TCP socket using the `connect()` API. Outbound WebSocket connections also count toward this limit."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/#simultaneous-open-connections",
+      "https://developers.cloudflare.com/workers/platform/limits/#simultaneous-open-connections",
+      "https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/#considerations",
+      "https://developers.cloudflare.com/workers/platform/changelog/historical-changelog/#2019-09-19",
+      "https://developers.cloudflare.com/workers/platform/changelog/historical-changelog/#2019-09-19",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#limits",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/worker-loader/#codeglobaloutbound--optionalcode",
+      "https://developers.cloudflare.com/workers/platform/changelog/historical-changelog/#2021-07-16"
+    ]
+  }
+]

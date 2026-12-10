@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "How can I trigger my scheduled() handler locally while running wrangler dev?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "How do I make my Worker present a client certificate when it calls a backend that requires mTLS?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

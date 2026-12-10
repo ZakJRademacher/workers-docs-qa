@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "Which keys do I have to set in my Wrangler config to deploy a Worker?"
+  },
+  {
+    "role": "assistant",
+    "content": "The documents don't list a set of required keys for deploying. The closest they come to one is `main`: Only required if your [Wrangler configuration file](/workers/wrangler/configuration/) does not include a `main` key (for example, `main = \"index.js\"`). In other words, if your config sets `main`, you don't need to pass a path to `wrangler deploy`.\n\nThe deploy docs also say that none of the options for this command are required. If you have no configuration file at all, Wrangler will [automatically detect your framework](/workers/framework-guides/automatic-configuration/) and configure your project for Cloudflare Workers.\n\nThe docs don't say whether `name` or `compatibility_date` is mandatory for deployment."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#top-level-only-keys",
+      "https://developers.cloudflare.com/workers/best-practices/#configure-environments-deliberately",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#deploy",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/local-development/environment-variables/",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#inheritable-keys",
+      "https://developers.cloudflare.com/workers/best-practices/#store-secrets-with-wrangler-secret-not-in-source",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#local-development"
+    ]
+  }
+]

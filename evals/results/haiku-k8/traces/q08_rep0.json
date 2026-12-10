@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "Why does performance.now() return 0 when I time a CPU-heavy loop in my deployed Worker?"
+  },
+  {
+    "role": "assistant",
+    "content": "In a deployed Worker, timers only advance after I/O. When Workers are deployed to Cloudflare, as a security measure to mitigate against Spectre attacks, APIs that return timers, including performance.now() and Date.now(), only advance or increment after I/O occurs. Your loop has no I/O, so the timer doesn't move. The docs give this exact example: const start = performance.now(); for (let i = 0; i < 1e6; i++) { // do expensive work } const end = performance.now(); const timing = end - start; // 0\n\nThis is intentional. `Date.now()` returns the time of the last I/O. It does not advance during code execution. Without this, an attacker could measure execution time to carry out a Spectre-style attack. This means that some spans will return a length of `0 ms` even when the operation took longer.\n\nTo measure CPU-heavy code, you have a few options:\n\n- **Run locally with Wrangler:** In local development, however, timers will increment regardless of whether I/O happens or not. Wrangler uses the open-source Workers runtime, workerd — the same runtime that your Worker runs in when deployed to Cloudflare.\n- **Use Profiling in production:** If instead you need to measure the CPU time of a Worker that is already deployed to Cloudflare, use Profiling in production to capture a CPU profile of a deployed Worker or Durable Object, rather than relying on the timer APIs described above."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/performance/#performancenow",
+      "https://developers.cloudflare.com/workers/runtime-apis/performance/#performancenow",
+      "https://developers.cloudflare.com/workers/platform/limits/#cpu-time",
+      "https://developers.cloudflare.com/workers/runtime-apis/web-standards/#performancetimeorigin-and-performancenow",
+      "https://developers.cloudflare.com/workers/reference/security-model/#step-1-disallow-timers-and-multi-threading",
+      "https://developers.cloudflare.com/workers/observability/traces/known-limitations/#non-io-operations-may-report-time-of-0-ms",
+      "https://developers.cloudflare.com/workers/platform/limits/#worker-startup-time",
+      "https://developers.cloudflare.com/workers/platform/changelog/historical-changelog/#2020-02-28"
+    ]
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "How much CPU time does a Worker get per request on the free plan?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

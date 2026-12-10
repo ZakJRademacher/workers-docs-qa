@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "How many Cron Triggers can I have on the free plan, and how do I declare them in wrangler.jsonc?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that.\n\nThe docs do explain how to declare Cron Triggers in your Wrangler configuration. Refer to the example below for a Cron Triggers configuration:\n\n```jsonc\n{\n\t\"triggers\": {\n\t\t\"crons\": [\n\t\t\t\"*/3 * * * *\",\n\t\t\t\"0 15 1 * *\",\n\t\t\t\"59 23 LW * *\"\n\t\t]\n\t}\n}\n```\n\nFor per-environment schedules, you need to put the `triggers` array under your chosen environment."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration",
+      "https://developers.cloudflare.com/workers/examples/cron-trigger/#set-cron-triggers-in-wrangler",
+      "https://developers.cloudflare.com/workers/examples/multiple-cron-triggers/#test-cron-triggers-using-wrangler",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration-1",
+      "https://developers.cloudflare.com/workers/examples/cron-trigger/#test-cron-triggers-using-wrangler",
+      "https://developers.cloudflare.com/workers/local-development/local-explorer/#test-cron-triggers",
+      "https://developers.cloudflare.com/workers/examples/multiple-cron-triggers/",
+      "https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/#handle-multiple-cron-triggers"
+    ]
+  }
+]

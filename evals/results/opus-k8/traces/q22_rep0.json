@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "How do I turn on automatic failure grouping (Issues) in my Wrangler config, and which Wrangler version do I need?"
+  },
+  {
+    "role": "assistant",
+    "content": "You need Wrangler 4.134.0 or later. Then:\n\n1. In your Worker's Wrangler configuration file, set `observability.issues.enabled` to `true`.\n\n```toml\n[observability.issues]\nenabled = true\n```\n\n2. Deploy your Worker.\n\nThis setting tells Cloudflare to detect and group production failures for a Worker.\n\nA few things to keep in mind:\n- Issues processes new traffic after you enable it. It does not process historical failures.\n- If you enable Issues in the dashboard but deploy with Wrangler, you still need the config setting. Otherwise, the next deployment turns off Issues.\n- To turn it off, set it to `false` and deploy the Worker to stop detecting new failures."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/observability/issues/#enable-issues",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#issues",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#triggers",
+      "https://developers.cloudflare.com/workers/testing/miniflare/migrations/from-v2/#removed-options",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#rollback",
+      "https://developers.cloudflare.com/workers/wrangler/install-and-update/#certificate-errors",
+      "https://developers.cloudflare.com/workers/best-practices/#enable-workers-logs-and-traces",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workflows/"
+    ]
+  }
+]

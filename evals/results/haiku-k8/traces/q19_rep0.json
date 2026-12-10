@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "How many environment variables and secrets can a Worker have on the free plan, and where do I put secrets for local development?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that. The limits on environment variables and secrets for the free plan aren't in the documents I have.\n\nFor local development, put secrets for use in local development in either a `.dev.vars` file or a `.env` file, in the same directory as the Wrangler configuration file. Choose to use either `.dev.vars` or `.env` but not both. These files should be formatted using the dotenv syntax. Also, add `.dev.vars*` and `.env*` to your project's `.gitignore` file."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/wrangler/environments/#secrets-in-local-development",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#local-development",
+      "https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/vite-plugin/reference/cloudflare-environments/#secrets-in-local-development",
+      "https://developers.cloudflare.com/workers/local-development/environment-variables/",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#local-development"
+    ]
+  }
+]

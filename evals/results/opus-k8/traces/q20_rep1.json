@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "Will Cloudflare raise Workers prices next year?"
+  },
+  {
+    "role": "assistant",
+    "content": "The docs I searched don't say whether Workers prices will go up. They do note one scheduled pricing change for Workers Logs:\n\n- Workers Logs follows Cloudflare Observability pricing. This pricing applies starting December 1, 2026.\n- Ingestion and storage allowances are shared across included products at the account level.\n- Existing Enterprise customers retain their contract terms until renewal.\n\nThe docs don't say whether this change makes Workers Logs cost more or less, and they don't mention any other upcoming Workers price changes. If you are an Enterprise customer, reach out to your account team to confirm pricing details."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/pricing/#workers-logs",
+      "https://developers.cloudflare.com/workers/observability/logs/workers-logs/#pricing",
+      "https://developers.cloudflare.com/workers/platform/pricing/#example-5-worker-with-caching",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workers",
+      "https://developers.cloudflare.com/workers/platform/pricing/#fine-print",
+      "https://developers.cloudflare.com/workers/platform/limits/#account-plan-limits",
+      "https://developers.cloudflare.com/workers/platform/pricing/#example-5-worker-with-caching",
+      "https://developers.cloudflare.com/workers/platform/pricing/#how-to-switch-usage-models"
+    ]
+  }
+]

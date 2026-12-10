@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "What values can I use for the period in a Rate Limiting binding's simple config?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

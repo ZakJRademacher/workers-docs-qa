@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "I have both a .dev.vars and a .env file next to my Wrangler config. Which does wrangler dev read?"
+  },
+  {
+    "role": "assistant",
+    "content": "The docs imply that `wrangler dev` will read your `.dev.vars` file and skip `.env`, but they don't explicitly state the rule for when both files exist. Choose to use either `.dev.vars` or `.env` but not both. When Wrangler selects a `.dev.vars` (or `.dev.vars.<environment-name>`) file, it skips `.env` loading and does not read from `process.env`.\n\nThe docs recommend keeping only one file. To avoid ambiguity, you could remove one of them or keep the values you need in `.dev.vars`. Also note that if a `.dev.vars` file is selected, shell values in `process.env` do not fill in missing keys; either add all required values to that `.dev.vars` file or switch to `.env` files instead."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/local-development/environment-variables/",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#local-development",
+      "https://developers.cloudflare.com/workers/wrangler/environments/#secrets-in-local-development",
+      "https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/vite-plugin/reference/cloudflare-environments/#secrets-in-local-development",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/local-development/environment-variables/"
+    ]
+  }
+]

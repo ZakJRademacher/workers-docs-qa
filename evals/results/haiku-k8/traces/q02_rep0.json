@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "How do I disable a Cron Trigger from my Wrangler config without deleting the whole triggers block?"
+  },
+  {
+    "role": "assistant",
+    "content": "The docs describe removing all Cron Triggers, not disabling one. To remove them, set the `crons` array to empty, which keeps the `triggers` block in place: If the `crons` property is an empty array then all the Cron Triggers are removed.\n\n```jsonc\n{\n\t\"triggers\": {\n\t\t// Remove all cron triggers:\n\t\t\"crons\": []\n\t}\n}\n```\n\nWhen deploying a Worker with Wrangler any previous Cron Triggers are replaced with those specified in the `triggers` array.\n\nThe docs I searched don't cover disabling a single Cron Trigger while keeping others. To keep some schedules, you would need to list only the ones you want in the `crons` array."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration-1",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration",
+      "https://developers.cloudflare.com/workers/examples/cron-trigger/#set-cron-triggers-in-wrangler",
+      "https://developers.cloudflare.com/workers/examples/cron-trigger/#test-cron-triggers-using-wrangler",
+      "https://developers.cloudflare.com/workers/examples/multiple-cron-triggers/#test-cron-triggers-using-wrangler",
+      "https://developers.cloudflare.com/workers/local-development/local-explorer/#test-cron-triggers",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#related-resources",
+      "https://developers.cloudflare.com/workers/framework-guides/web-apps/emdash/#cloudflare-products-emdash-uses"
+    ]
+  }
+]

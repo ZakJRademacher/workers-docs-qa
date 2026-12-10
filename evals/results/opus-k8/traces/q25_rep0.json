@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "I started wrangler dev with --persist-to ./my-data. How do I seed a local KV key so my dev server sees it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Run the Wrangler KV command that writes the key, and pass it the same `--persist-to ./my-data` and the `--local` flag. If you run `wrangler dev --persist-to <DIRECTORY>` to specify a custom location for local data, you must also include the same `--persist-to <DIRECTORY>` when running other Wrangler commands that modify local data (and be sure to include the `--local` flag).\n\nThe docs give an example that sets the KV key `test` to `12345` in the binding `MY_KV_NAMESPACE` (defined in your Wrangler configuration file). That command does two things:\n- It uses `--persist-to worker-local` to ensure the data is created in the **worker-local** directory instead of the default `.wrangler/state`. In your case, use `./my-data`.\n- It adds the `--local` flag, indicating you want to modify local data.\n\nThe flag matters because if `--persist-to` is not specified, Wrangler defaults to using `.wrangler/state` for local data. Your dev server reads from `./my-data`, so it wouldn't see the key. You also need to specify this flag every time you run the `dev` command."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/local-development/local-data/#using-wrangler",
+      "https://developers.cloudflare.com/workers/local-development/local-data/#how-it-works",
+      "https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#local-development",
+      "https://developers.cloudflare.com/workers/wrangler/environments/#secrets-in-local-development",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/tutorials/connect-to-turso-using-workers/#run-the-worker-locally-with-wrangler",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets"
+    ]
+  }
+]

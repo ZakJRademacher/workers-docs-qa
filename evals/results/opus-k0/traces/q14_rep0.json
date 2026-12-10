@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "What happens if a client sends my Worker a really large WebSocket message?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

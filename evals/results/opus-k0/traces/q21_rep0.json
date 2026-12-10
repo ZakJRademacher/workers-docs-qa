@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "How many Workers can I have in one account on the free plan versus paid?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

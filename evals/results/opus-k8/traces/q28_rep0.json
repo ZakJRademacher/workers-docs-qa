@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "I want to label each deploy and read that label inside the Worker for analytics. How?"
+  },
+  {
+    "role": "assistant",
+    "content": "You can do this with a deployment tag plus the version metadata binding, though the docs only show part of the setup.\n\n**Set a label:** For Preview deployments, `wrangler preview` accepts `--tag`, a tag for this Preview deployment, and `--message`, a descriptive message for this Preview deployment. These docs don't show a tag option for production `wrangler deploy`.\n\n**Read it in the Worker:** This example shows how to access the version ID and version tag from within a Worker to send events to Workers Analytics Engine:\n\n```js\nexport default {\n  async fetch(request, env, ctx) {\n    const { id: versionId, tag: versionTag, timestamp: versionTimestamp } = env.CF_VERSION_METADATA;\n    env.WAE.writeDataPoint({\n      indexes: [versionId],\n      blobs: [versionTag, versionTimestamp],\n      //...\n    });\n    //...\n  },\n};\n```\n\nIn TypeScript, type the bindings as `CF_VERSION_METADATA: WorkerVersionMetadata;` and `WAE: AnalyticsEngineDataset;`.\n\nThe docs don't show how to declare the `CF_VERSION_METADATA` and `WAE` bindings in your Wrangler file. They also don't confirm whether a Preview `--tag` appears as `CF_VERSION_METADATA.tag`."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/previews/test-and-debug/#use-api",
+      "https://developers.cloudflare.com/workers/examples/cache-tags/",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#preview",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/#interface",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/#verify-the-build",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/#view-build-and-preview-url",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/#get-your-worker-tag",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/event-subscriptions/#buildstarted"
+    ]
+  }
+]

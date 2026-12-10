@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "How much CPU time does a Worker get per request on the free plan?"
+  },
+  {
+    "role": "assistant",
+    "content": "On the Workers Free plan, the limit is 10 ms of CPU time per HTTP request. CPU time per HTTP request: Workers Free 10 ms, Workers Paid 5 min (default: 30 seconds). The same table lists CPU time per Cron Trigger as 10 ms on the free plan.\n\nFor context, the average Worker uses approximately 2.2 ms per request. If your Worker starts hitting the limit consistently, its execution will be terminated according to the limit configured."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/#cpu-time",
+      "https://developers.cloudflare.com/workers/platform/pricing/#example-5-worker-with-caching",
+      "https://developers.cloudflare.com/workers/platform/limits/#account-plan-limits",
+      "https://developers.cloudflare.com/workers/platform/limits/#increasing-the-cpu-time-limit",
+      "https://developers.cloudflare.com/workers/cache/#pricing",
+      "https://developers.cloudflare.com/workers/platform/pricing/#example-1",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workflows",
+      "https://developers.cloudflare.com/workers/platform/pricing/#example-4"
+    ]
+  }
+]

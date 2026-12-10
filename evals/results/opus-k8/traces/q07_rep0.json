@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "I added a routes entry to my wrangler.jsonc and my workers.dev URL stopped working. Why, and how do I keep it?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Why:** If you do not specify `workers_dev = false` but add a `routes` component to your Wrangler configuration file, the value of `workers_dev` will be inferred as `false` on the next deploy. So adding `routes` implicitly turned off your `workers.dev` route when you redeployed.\n\n**How to keep it:** The docs show setting `workers_dev` explicitly in the config (e.g. `\"workers_dev\": false` to disable it). They don't show the opposite case, but since the `false` value is only *inferred* when the key is missing, setting it explicitly to `true` alongside your `routes` and redeploying should keep the `workers.dev` route enabled:\n\n```jsonc\n{\n  \"routes\": [ /* your routes */ ],\n  \"workers_dev\": true\n}\n```\n\nRelated notes:\n- Disabling your `workers.dev` route does not disable Version URLs, Preview URLs, or Deployment URLs.\n- Production and Preview `workers.dev` URLs are configured separately. If `preview_urls` is omitted, Wrangler does not change an existing Preview URL setting. If no setting exists, its initial value depends on `workers_dev`.\n- Don't rely on the dashboard alone. If you disable your `workers.dev` route in the Cloudflare dashboard but do not update your Worker's Wrangler file with `workers_dev = false`, the `workers.dev` route will be re-enabled the next time you deploy your Worker with Wrangler. In other words, the Wrangler file is what wins on deploy."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/configuration/sites/start-from-scratch/#customize-the-wranglerjsonc-file",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#inheritable-keys",
+      "https://developers.cloudflare.com/workers/configuration/routing/workers-dev/#disabling-workersdev-in-the-wrangler-configuration-file",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/github-pages-to-workers/#2-create-a-wrangler-configuration-file",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/previews/custom-domains/#enable-workersdev-preview-urls",
+      "https://developers.cloudflare.com/workers/wrangler/deprecations/#other-deprecated-behavior",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/netlify-to-workers/#create-a-wrangler-file"
+    ]
+  }
+]

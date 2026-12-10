@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "If I use ctx.waitUntil() for background work, how long can it keep running after the response is sent?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

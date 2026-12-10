@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "Where does wrangler dev keep my local KV and D1 data, and how do I reset it?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

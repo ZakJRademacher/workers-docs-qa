@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "When I call get() on a Worker Loader binding, do I need to await the result before sending requests to it?"
+  },
+  {
+    "role": "assistant",
+    "content": "No, you don't need to await it. `get()` returns a `WorkerStub`, which can be used to send requests to the loaded Worker. The stub is returned synchronously, so you can start using it right away.\n\n- **Not loaded yet:** If the Worker is not loaded yet, requests made to the stub will wait for the Worker to load before being delivered.\n- **Load failure:** If loading fails, the request will throw an exception.\n\nThe basic usage example calls `get()` without `await` and then awaits only the request:\n\n```js\nlet defaultEntrypoint = worker.getEntrypoint();\nawait defaultEntrypoint.fetch(\"http://example.com\");\n```\n\n\n\nAlso, even if you use the same `WorkerStub` to make multiple requests, they could execute in different isolates."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/worker-loader/#get",
+      "https://developers.cloudflare.com/workers/static-assets/binding/#fetch",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/worker-loader/#basic-usage",
+      "https://developers.cloudflare.com/workers/runtime-apis/fetch/",
+      "https://developers.cloudflare.com/workers/cache/#what-gets-cached",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/http/",
+      "https://developers.cloudflare.com/workers/best-practices/#use-waituntil-for-work-after-the-response",
+      "https://developers.cloudflare.com/workers/examples/cache-api/"
+    ]
+  }
+]

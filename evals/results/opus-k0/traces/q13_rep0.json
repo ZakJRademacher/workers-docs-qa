@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "Which keys do I have to set in my Wrangler config to deploy a Worker?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

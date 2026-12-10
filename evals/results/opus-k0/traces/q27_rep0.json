@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "Date shows a different timezone in wrangler dev than on my laptop. Is that expected?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

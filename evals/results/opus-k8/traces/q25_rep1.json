@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "I started wrangler dev with --persist-to ./my-data. How do I seed a local KV key so my dev server sees it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Run the KV write command with the **same** `--persist-to` directory plus `--local`. If you run `wrangler dev --persist-to <DIRECTORY>` to specify a custom location for local data, you must also include the same `--persist-to <DIRECTORY>` when running other Wrangler commands that modify local data (and be sure to include the `--local` flag).\n\n- **Why it's needed:** newly created local resources won't contain any data — you'll need to use Wrangler commands with the `--local` flag to populate them.\n- **Example from the docs:** It describes setting a key `test` to `12345` that:\n  - Sets the KV key `test` to `12345` in the binding `MY_KV_NAMESPACE` (defined in your Wrangler configuration file).\n  - Uses `--persist-to worker-local` to ensure the data is created in the **worker-local** directory instead of the default `.wrangler/state`. In your case, you would use `--persist-to ./my-data`.\n  - Adds the `--local` flag, indicating you want to modify local data.\n- **Common mistake:** If you leave out the flag, the data goes somewhere your dev server isn't reading. If `--persist-to` is not specified, Wrangler defaults to using `.wrangler/state` for local data.\n- **Each restart:** You need to specify this flag every time you run the `dev` command.\n\nThe docs don't show the exact text of the KV command, so I can't quote it here."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/local-development/local-data/#using-wrangler",
+      "https://developers.cloudflare.com/workers/local-development/local-data/#how-it-works",
+      "https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#local-development",
+      "https://developers.cloudflare.com/workers/wrangler/environments/#secrets-in-local-development",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/tutorials/connect-to-turso-using-workers/#run-the-worker-locally-with-wrangler",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets"
+    ]
+  }
+]

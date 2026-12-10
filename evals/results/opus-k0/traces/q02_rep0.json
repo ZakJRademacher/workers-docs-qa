@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "How do I disable a Cron Trigger from my Wrangler config without deleting the whole triggers block?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

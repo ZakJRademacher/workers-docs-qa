@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "What happens if a client sends my Worker a really large WebSocket message?"
+  },
+  {
+    "role": "assistant",
+    "content": "Workers limit incoming WebSocket messages to 32 MiB. WebSocket messages received by a Worker have a size limit of 32 MiB (33,554,432 bytes). If a larger message is sent, the WebSocket will be automatically closed with a `1009` \"Message is too large\" response."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/websockets/#events",
+      "https://developers.cloudflare.com/workers/examples/websockets/#write-a-websocket-server",
+      "https://developers.cloudflare.com/workers/examples/websockets/#write-a-websocket-server",
+      "https://developers.cloudflare.com/workers/observability/logs/real-time-logs/#limits",
+      "https://developers.cloudflare.com/workers/examples/data-loss-prevention/",
+      "https://developers.cloudflare.com/workers/examples/websockets/#write-a-websocket-server",
+      "https://developers.cloudflare.com/workers/runtime-apis/messagechannel/#differences",
+      "https://developers.cloudflare.com/workers/platform/changelog/historical-changelog/#2019-09-19"
+    ]
+  }
+]

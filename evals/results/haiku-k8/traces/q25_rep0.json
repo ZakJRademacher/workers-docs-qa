@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "I started wrangler dev with --persist-to ./my-data. How do I seed a local KV key so my dev server sees it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Run a Wrangler command with the `--local` flag and the same `--persist-to` path you used for `wrangler dev`. If you run `wrangler dev --persist-to <DIRECTORY>` to specify a custom location for local data, you must also include the same `--persist-to <DIRECTORY>` when running other Wrangler commands that modify local data (and be sure to include the `--local` flag).\n\nThe docs example writes a key to the KV binding defined in your config. It sets the KV key `test` to `12345` in the binding `MY_KV_NAMESPACE` (defined in your Wrangler configuration file). The excerpt I searched doesn't include the exact command, so I can't give you the full syntax from the docs. Use your KV binding name and the `./my-data` path in that pattern.\n\nKeep in mind that newly created local resources won't contain any data — you'll need to use Wrangler commands with the `--local` flag to populate them."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/local-development/local-data/#using-wrangler",
+      "https://developers.cloudflare.com/workers/local-development/local-data/#how-it-works",
+      "https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#local-development",
+      "https://developers.cloudflare.com/workers/wrangler/environments/#secrets-in-local-development",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/tutorials/connect-to-turso-using-workers/#run-the-worker-locally-with-wrangler",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets"
+    ]
+  }
+]

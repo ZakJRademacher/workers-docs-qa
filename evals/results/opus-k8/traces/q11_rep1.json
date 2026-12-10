@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "I have both a .dev.vars and a .env file next to my Wrangler config. Which does wrangler dev read?"
+  },
+  {
+    "role": "assistant",
+    "content": "`wrangler dev` reads **`.dev.vars`** and ignores `.env`. When Wrangler selects a `.dev.vars` (or `.dev.vars.<environment-name>`) file, it skips `.env` loading and does not read from `process.env` — including automatic `process.env` lookup for `secrets.required`.\n\nWhat this means for you:\n\n- **Keep only one file.** The docs say to choose to use either `.dev.vars` or `.env` but not both.\n- **Shell variables won't fill gaps.** If a `.dev.vars` file is selected, shell values in `process.env` do not fill in missing keys; either add all required values to that `.dev.vars` file or switch to `.env` files instead.\n- **Switching to `.env` turns shell lookup back on.** Wrangler pulls matching `secrets.required` keys from `process.env` only when it takes the enabled `.env` (dotenv) path — that is, when no `.dev.vars` (or `.dev.vars.<environment-name>`) file is selected and `CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV` is not `\"false\"`."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/local-development/environment-variables/",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#local-development",
+      "https://developers.cloudflare.com/workers/wrangler/environments/#secrets-in-local-development",
+      "https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/vite-plugin/reference/cloudflare-environments/#secrets-in-local-development",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/local-development/environment-variables/"
+    ]
+  }
+]

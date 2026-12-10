@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "How many environment variables and secrets can a Worker have on the free plan, and where do I put secrets for local development?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover the free-plan limit on environment variables and secrets.\n\nFor local development, the docs cover these points:\n\n- **Where:** Put secrets for use in local development in either a `.dev.vars` file or a `.env` file, in the same directory as the Wrangler configuration file. Choose to use either `.dev.vars` or `.env` but not both.\n- **Format:** These files should be formatted using the dotenv syntax. For example:\n  ```bash\n  SECRET_KEY=\"value\"\n  API_TOKEN=\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\"\n  ```\n- **Don't use `vars` for secrets:** Do not use `vars` to store sensitive information in your Worker's Wrangler configuration file. Use secrets instead.\n- **Keep them out of git:** The `.dev.vars` and `.env` files should not be committed to git. Add `.dev.vars*` and `.env*` to your project's `.gitignore` file.\n- **Per-environment secrets:** To set different secrets for each Cloudflare environment, create files named `.dev.vars.<environment-name>` or `.env.<environment-name>`.\n- **If you use `secrets.required`:** Wrangler loads keys from `.dev.vars` or `.env` that are listed in `secrets.required` or that override an existing entry in `vars`. Undeclared keys that are not in `secrets.required` or `vars` are excluded, and missing required secrets produce a warning."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/wrangler/environments/#secrets-in-local-development",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#local-development",
+      "https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/vite-plugin/reference/cloudflare-environments/#secrets-in-local-development",
+      "https://developers.cloudflare.com/workers/local-development/environment-variables/",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#local-development"
+    ]
+  }
+]

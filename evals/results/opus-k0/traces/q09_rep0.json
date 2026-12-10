@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "How much does AWS Lambda charge per GB-second of compute?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

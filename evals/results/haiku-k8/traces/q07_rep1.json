@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "I added a routes entry to my wrangler.jsonc and my workers.dev URL stopped working. Why, and how do I keep it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Adding a `routes` entry changed the default. The docs say that if you do not specify `workers_dev = false` but add a [`routes` component](/workers/wrangler/configuration/#routes) to your [Wrangler configuration file](/workers/wrangler/configuration/), the value of `workers_dev` will be inferred as `false` on the next deploy. So your last deploy likely disabled the `workers.dev` route.\n\nTo keep it, set `workers_dev` explicitly in your `wrangler.jsonc` and redeploy:\n\n```jsonc\n{\n  \"workers_dev\": true\n}\n```\n\nThe docs I searched show `workers_dev: false` as the way to disable the route, but they don't include an explicit `true` example, so this is the inverse of that documented setting rather than a stated recipe.\n\nAlso, if you disable your `workers.dev` route in the Cloudflare dashboard but do not update your Worker's Wrangler file with `workers_dev = false`, the `workers.dev` route will be re-enabled the next time you deploy your Worker with Wrangler. So keep the setting in your config file so it stays consistent with what you want."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/configuration/sites/start-from-scratch/#customize-the-wranglerjsonc-file",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#inheritable-keys",
+      "https://developers.cloudflare.com/workers/configuration/routing/workers-dev/#disabling-workersdev-in-the-wrangler-configuration-file",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/github-pages-to-workers/#2-create-a-wrangler-configuration-file",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/previews/custom-domains/#enable-workersdev-preview-urls",
+      "https://developers.cloudflare.com/workers/wrangler/deprecations/#other-deprecated-behavior",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/netlify-to-workers/#create-a-wrangler-file"
+    ]
+  }
+]

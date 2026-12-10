@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "How do I set min_instances in wrangler.jsonc so my Worker always stays warm?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#inheritable-keys",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/worker-loader/#configuration",
+      "https://developers.cloudflare.com/workers/testing/miniflare/migrations/from-v2/#removed-options",
+      "https://developers.cloudflare.com/workers/cache/#3-deploy-and-observe-the-cache",
+      "https://developers.cloudflare.com/workers/local-development/#example-configuration",
+      "https://developers.cloudflare.com/workers/local-development/multi-workers/#single-dev-command",
+      "https://developers.cloudflare.com/workers/cache/configuration/#per-entrypoint-caching",
+      "https://developers.cloudflare.com/workers/cache/debugging/#my-worker-runs-on-every-request"
+    ]
+  }
+]

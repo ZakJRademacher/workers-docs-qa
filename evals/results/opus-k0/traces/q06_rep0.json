@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "Can I raise my Worker's CPU time limit above the default, and which config key sets it?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

@@ -1,5 +1,5 @@
 {
-  "total_usd": 0.696872,
+  "total_usd": 3.173902,
   "entries": [
     {
       "what": "judge known-negatives checks",
@@ -20,6 +20,18 @@
     {
       "what": "run pilot (6 rows, 0 errors)",
       "usd": 0.210762
+    },
+    {
+      "what": "run opus-k8 (60 rows, 0 errors)",
+      "usd": 2.086418
+    },
+    {
+      "what": "run opus-k0 (30 rows, 0 errors)",
+      "usd": 0.130496
+    },
+    {
+      "what": "run haiku-k8 (60 rows, 0 errors)",
+      "usd": 0.260116
     }
   ]
 }

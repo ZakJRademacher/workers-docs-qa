@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "I want to label each deploy and read that label inside the Worker for analytics. How?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Worker can read a deploy's label from `env.CF_VERSION_METADATA`. An example shows how to access the version ID and version tag from within a Worker to send events to Workers Analytics Engine:\n\n```js\nconst { id: versionId, tag: versionTag, timestamp: versionTimestamp } = env.CF_VERSION_METADATA;\n```\n\nYou can pass `versionTag` as a blob, along with `versionId` as an index, when calling `writeDataPoint`.\n\nThe documents I searched don't say how to set a tag on a production deploy with `wrangler deploy`. They only cover tags for Previews: `--tag` - A tag for this Preview deployment. Also, `--message` - A descriptive message for this Preview deployment."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/previews/test-and-debug/#use-api",
+      "https://developers.cloudflare.com/workers/examples/cache-tags/",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#preview",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/#interface",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/#verify-the-build",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/#view-build-and-preview-url",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/#get-your-worker-tag",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/event-subscriptions/#buildstarted"
+    ]
+  }
+]

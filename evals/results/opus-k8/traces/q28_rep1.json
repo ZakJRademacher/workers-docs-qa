@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "I want to label each deploy and read that label inside the Worker for analytics. How?"
+  },
+  {
+    "role": "assistant",
+    "content": "You set a tag when you deploy and read it back through the version metadata binding.\n\n**1. Label the deploy.** The `wrangler preview` command accepts `--tag` – A tag for this Preview deployment. You can also add `--message` – A descriptive message for this Preview deployment. These docs only show `--tag` for `wrangler preview`. They don't show whether [`wrangler deploy`](#deploy) for production takes the same flag.\n\n**2. Read the label in the Worker.** The docs show how to access the version ID and version tag from within a Worker to send events to Workers Analytics Engine:\n\n```js\nexport default {\n  async fetch(request, env, ctx) {\n    const { id: versionId, tag: versionTag, timestamp: versionTimestamp } = env.CF_VERSION_METADATA;\n    env.WAE.writeDataPoint({\n      indexes: [versionId],\n      blobs: [versionTag, versionTimestamp],\n      //...\n    });\n    //...\n  },\n};\n```\n\nIn TypeScript, the bindings are typed as `CF_VERSION_METADATA: WorkerVersionMetadata` and `WAE: AnalyticsEngineDataset`. These docs don't show the Wrangler configuration that declares those two bindings."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/previews/test-and-debug/#use-api",
+      "https://developers.cloudflare.com/workers/examples/cache-tags/",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#preview",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/#interface",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/#verify-the-build",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/#view-build-and-preview-url",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/#get-your-worker-tag",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/event-subscriptions/#buildstarted"
+    ]
+  }
+]

@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "How many outbound connections can a Worker have open at once, and what happens to extra ones?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

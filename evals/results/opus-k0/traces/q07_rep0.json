@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "I added a routes entry to my wrangler.jsonc and my workers.dev URL stopped working. Why, and how do I keep it?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

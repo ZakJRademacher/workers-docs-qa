@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "How can I trigger my scheduled() handler locally while running wrangler dev?"
+  },
+  {
+    "role": "assistant",
+    "content": "You can do it with an HTTP request or through Local Explorer:\n\n**HTTP request**\n- The `--test-scheduled` flag exposes a `/cdn-cgi/local/scheduled` fetch route which will trigger a scheduled event (Cron Trigger) for testing during development.\n- To simulate different cron patterns, a `cron` query parameter can be passed in.\n\n```sh\nnpx wrangler dev --test-scheduled\n\ncurl \"http://localhost:8787/cdn-cgi/local/scheduled?cron=*+*+*+*+*\"\n```\n\n- Optionally, you can also pass a `time` query parameter to override `controller.scheduledTime` in your scheduled event listener.\n- By default, the endpoint returns the scheduled handler outcome as text. To return the structured scheduled handler result as JSON, pass `?format=json`.\n- For scripted tests, use the port printed by your development server. The examples use port 8787.\n\n**Local Explorer**\n- Local Explorer can send one-off invocations to the `scheduled()` handler for your Worker. It supports both configured Cron Triggers and ad hoc expressions.\n- It requires Wrangler 4.139.0 or later.\n- In Local Explorer, select the Worker you want to test, then select **Cron Triggers** > **Configured Crons**. Select **Trigger** next to a configured cron expression.\n\nIn both cases, your Worker must export a `scheduled()` handler."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/#background",
+      "https://developers.cloudflare.com/workers/local-development/local-explorer/#test-cron-triggers",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration",
+      "https://developers.cloudflare.com/workers/examples/cron-trigger/#set-cron-triggers-in-wrangler",
+      "https://developers.cloudflare.com/workers/examples/cron-trigger/#test-cron-triggers-using-wrangler",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#test-cron-triggers-locally",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#use-the-scheduled-route"
+    ]
+  }
+]

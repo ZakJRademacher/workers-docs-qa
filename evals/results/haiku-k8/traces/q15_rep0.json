@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "I deployed a Worker with --env staging. What do I put in the service field of another Worker's service binding to reach it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Use the Worker's name with the environment name appended, in the format `<worker-name>-<environment-name>`. For example, to bind to a Worker called `worker-name` in its `staging` environment, `service` should be set to `worker-name-staging`.\n\nSo if your Worker is named `my-worker` and you deployed it with `--env staging`, the service field should be `my-worker-staging`. Wrangler deploys it as `my-worker-staging`, which is the name the binding must reference.\n\nAlso, this Worker must be on your Cloudflare account."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/environments/#service-bindings",
+      "https://developers.cloudflare.com/workers/previews/resources/#service-bindings",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings",
+      "https://developers.cloudflare.com/workers/best-practices/#configure-environments-deliberately",
+      "https://developers.cloudflare.com/workers/wrangler/environments/#staging-and-production-environments",
+      "https://developers.cloudflare.com/workers/platform/infrastructure-as-code/#service-binding",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#configuration",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#deployment"
+    ]
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "I want to label each deploy and read that label inside the Worker for analytics. How?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched cover this only partly. For Preview deployments, the `wrangler preview` command accepts a tag for this Preview deployment through `--tag`, and a descriptive message for this Preview deployment through `--message`.\n\nTo read a tag inside the Worker, the docs show an example using the version ID and version tag from within a Worker to send events to Workers Analytics Engine. The Worker reads the values from `env.CF_VERSION_METADATA`, which provides the `id` and `tag` fields, and passes them to the analytics dataset's `writeDataPoint` call.\n\nThe docs I searched don't show how to set a tag on a production deployment, so I can't confirm the exact flag or config for that. The `--tag` option documented above applies to Previews."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/previews/test-and-debug/#use-api",
+      "https://developers.cloudflare.com/workers/examples/cache-tags/",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#preview",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/#interface",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/#verify-the-build",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/#view-build-and-preview-url",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/api-reference/#get-your-worker-tag",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/event-subscriptions/#buildstarted"
+    ]
+  }
+]

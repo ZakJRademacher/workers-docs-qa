@@ -1,0 +1,113 @@
+{
+  "counts": {
+    "cases": 30,
+    "rows": 60,
+    "truncated": 0,
+    "errors_unresolved": 0,
+    "errors_by_class": {}
+  },
+  "metrics": {
+    "correct": 0.9166666666666666,
+    "correct_strict": 0.85,
+    "retrieval_hit": 0.9615384615384616,
+    "cited_expected": 0.8846153846153846,
+    "declined_ok": 1
+  },
+  "correct_strict": {
+    "value": 0.85,
+    "ci": [
+      0.6835726089011924,
+      0.936965427125473
+    ]
+  },
+  "cost": {
+    "answer_per_question": 0.030753199999999994,
+    "judge_per_question": 0.0040204333333333335,
+    "answer_total": 1.8451919999999997,
+    "judge_total": 0.24122600000000002
+  },
+  "first_token_s": {
+    "p50": 1.2694999999999999,
+    "p90": 2.2586
+  },
+  "latency_s": {
+    "p50": 4.4544999999999995,
+    "p90": 6.6057
+  },
+  "by_tag": {
+    "limits": {
+      "n": 5,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "config": {
+      "n": 4,
+      "correct": 0.75,
+      "correct_strict": 0.625,
+      "retrieval_hit": 1,
+      "cited_expected": 0.5,
+      "declined_ok": 1
+    },
+    "runtime-api": {
+      "n": 4,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "bindings": {
+      "n": 4,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "dev-workflow": {
+      "n": 5,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "decline": {
+      "n": 4,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": null,
+      "cited_expected": null,
+      "declined_ok": 1
+    },
+    "multi-page": {
+      "n": 4,
+      "correct": 0.625,
+      "correct_strict": 0.25,
+      "retrieval_hit": 0.75,
+      "cited_expected": 0.75,
+      "declined_ok": 1
+    }
+  },
+  "by_split": {
+    "dev": {
+      "n": 20,
+      "correct": 0.9,
+      "correct_strict": 0.825,
+      "retrieval_hit": 0.9444444444444444,
+      "cited_expected": 0.8333333333333334,
+      "declined_ok": 1
+    },
+    "holdout": {
+      "n": 10,
+      "correct": 0.95,
+      "correct_strict": 0.9,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    }
+  }
+}

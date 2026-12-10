@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "How do I turn on automatic failure grouping (Issues) in my Wrangler config, and which Wrangler version do I need?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

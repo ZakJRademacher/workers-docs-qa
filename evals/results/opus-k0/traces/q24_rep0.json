@@ -1,0 +1,14 @@
+[
+  {
+    "role": "user",
+    "content": "When I call get() on a Worker Loader binding, do I need to await the result before sending requests to it?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": []
+  }
+]

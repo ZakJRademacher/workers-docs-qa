@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "When I call get() on a Worker Loader binding, do I need to await the result before sending requests to it?"
+  },
+  {
+    "role": "assistant",
+    "content": "No, you don't need to await it. The stub is returned synchronously&mdash;you do not have to await it. If the Worker is not loaded yet, requests made to the stub will wait for the Worker to load before being delivered. However, if loading fails, the request will throw an exception."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/worker-loader/#get",
+      "https://developers.cloudflare.com/workers/static-assets/binding/#fetch",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/worker-loader/#basic-usage",
+      "https://developers.cloudflare.com/workers/runtime-apis/fetch/",
+      "https://developers.cloudflare.com/workers/cache/#what-gets-cached",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/http/",
+      "https://developers.cloudflare.com/workers/best-practices/#use-waituntil-for-work-after-the-response",
+      "https://developers.cloudflare.com/workers/examples/cache-api/"
+    ]
+  }
+]

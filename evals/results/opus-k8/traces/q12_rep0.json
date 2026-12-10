@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "My Worker crashes with \"Memory limit would be exceeded before EOF\". What is happening and how do I fix it?"
+  },
+  {
+    "role": "assistant",
+    "content": "This runtime error means your Worker is trying to read an entire body into memory and it's too large. You may see the runtime error `Memory limit would be exceeded before EOF` when attempting to buffer a response body that exceeds the limit. Workers have a 128 MB memory limit, so buffering an entire body with `await response.text()` or `await request.arrayBuffer()` will crash your Worker on large payloads.\n\n**How to fix it:**\n\n- **Stream instead of buffering.** Use `TransformStream` or `node:stream` instead of buffering entire payloads in memory. For example:\n\n```ts\n// 🔴 Bad: buffers the entire response body in memory\nconst badHandler = {\n\tasync fetch(request: Request, env: Env): Promise<Response> {\n\t\tconst response = await fetch(\"https://api.example.com/large-dataset\");\n\t\tconst text = await response.text();\n\t\treturn new Response(text);\n\t},\n} satisfies ExportedHandler<Env>;\n\n// ✅ Good: stream the response body through without buffering\nexport default {\n\tasync fetch(request: Request, env: Env): Promise<Response> {\n\t\tconst response = await fetch(\"https://api.example.com/large-dataset\");\n\t\treturn new Response(response.body, response);\n\t},\n} satisfies ExportedHandler<Env>;\n```\n\n- **Combine multiple responses by piping them.** When you need to concatenate multiple responses, pipe each body sequentially into a single writable stream. This avoids buffering any of the responses in memory.\n- **Limit request size.** For request bodies you do consume entirely (JSON payloads, file uploads), enforce a maximum size before reading.\n- **Keep large data out of memory.** Store large data in KV, R2, or D1 instead of holding it in Worker memory.\n- **Profile.** Use memory profiling with DevTools locally to identify leaks and high-memory allocations."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/#error-exceeded-memory-limit",
+      "https://developers.cloudflare.com/workers/observability/errors/#script-startup-exceeded-memory-limit",
+      "https://developers.cloudflare.com/workers/best-practices/#stream-request-and-response-bodies",
+      "https://developers.cloudflare.com/workers/observability/errors/#error-pages-generated-by-workers",
+      "https://developers.cloudflare.com/workers/observability/errors/#error-pages-generated-by-workers",
+      "https://developers.cloudflare.com/workers/observability/errors/#loop-limit",
+      "https://developers.cloudflare.com/workers/observability/errors/#error-pages-generated-by-workers",
+      "https://developers.cloudflare.com/workers/observability/errors/#error-pages-generated-by-workers"
+    ]
+  }
+]

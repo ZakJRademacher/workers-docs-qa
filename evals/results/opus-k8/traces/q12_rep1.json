@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "My Worker crashes with \"Memory limit would be exceeded before EOF\". What is happening and how do I fix it?"
+  },
+  {
+    "role": "assistant",
+    "content": "That error means your Worker tried to buffer a response body that exceeds the limit. Workers have a 128 MB memory limit, so buffering an entire body with `await response.text()` or `await request.arrayBuffer()` will crash your Worker on large payloads. When the limit is exceeded, Cloudflare returns Error 1102 to the client with the message `Worker exceeded resource limits`.\n\n**How to fix it:**\n\n- **Stream bodies instead of buffering them.** Use `TransformStream` or `node:stream` instead of buffering entire payloads in memory. For example:\n\n```ts\n// 🔴 Bad: buffers the entire response body in memory\nconst badHandler = {\n\tasync fetch(request: Request, env: Env): Promise<Response> {\n\t\tconst response = await fetch(\"https://api.example.com/large-dataset\");\n\t\tconst text = await response.text();\n\t\treturn new Response(text);\n\t},\n} satisfies ExportedHandler<Env>;\n\n// ✅ Good: stream the response body through without buffering\nexport default {\n\tasync fetch(request: Request, env: Env): Promise<Response> {\n\t\tconst response = await fetch(\"https://api.example.com/large-dataset\");\n\t\treturn new Response(response.body, response);\n\t},\n} satisfies ExportedHandler<Env>;\n```\n\n- **Combining several responses:** pipe each body sequentially into a single writable stream.\n- **Bodies you must read fully** (JSON, uploads): enforce a maximum size before reading.\n- **Avoid large in-memory objects.** Store large data in KV, R2, or D1 instead of holding it in Worker memory.\n- **Update Zod** if you use it: use version 4.5.0 or later. Earlier versions use substantially more memory per schema.\n- **Profile memory.** Use memory profiling with DevTools locally to identify leaks and high-memory allocations.\n\nTo confirm memory is the cause, look in the dashboard under **Metrics**, select **Errors** > **Invocation Statuses** and examine **Exceeded Memory**."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/#error-exceeded-memory-limit",
+      "https://developers.cloudflare.com/workers/observability/errors/#script-startup-exceeded-memory-limit",
+      "https://developers.cloudflare.com/workers/best-practices/#stream-request-and-response-bodies",
+      "https://developers.cloudflare.com/workers/observability/errors/#error-pages-generated-by-workers",
+      "https://developers.cloudflare.com/workers/observability/errors/#error-pages-generated-by-workers",
+      "https://developers.cloudflare.com/workers/observability/errors/#loop-limit",
+      "https://developers.cloudflare.com/workers/observability/errors/#error-pages-generated-by-workers",
+      "https://developers.cloudflare.com/workers/observability/errors/#error-pages-generated-by-workers"
+    ]
+  }
+]

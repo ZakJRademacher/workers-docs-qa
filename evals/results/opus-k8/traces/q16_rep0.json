@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "Where does wrangler dev keep my local KV and D1 data, and how do I reset it?"
+  },
+  {
+    "role": "assistant",
+    "content": "By default, both Wrangler and the Vite plugin store local binding data in the same location: the `.wrangler/state` folder in your project directory. This folder stores data in subdirectories for all local bindings: KV namespaces, R2 buckets, D1 databases, Durable Objects, etc.\n\n**Resetting:**\n- You can delete the `.wrangler/state` folder at any time to reset your local environment, and Miniflare will recreate it the next time you run your `dev` command.\n- You can also delete specific sub-folders within `.wrangler/state` for more targeted clean-up.\n\n**Custom location:**\n- Use the `--persist-to` flag with `wrangler dev`. You need to specify this flag every time you run the `dev` command.\n- If you run `wrangler dev --persist-to <DIRECTORY>` to specify a custom location for local data, you must also include the same `--persist-to <DIRECTORY>` when running other Wrangler commands that modify local data (and be sure to include the `--local` flag).\n- The local persistence folder (like `.wrangler/state` or any custom folder you set) should be added to your `.gitignore` to avoid committing local development data to version control."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/local-development/local-data/#using-wrangler",
+      "https://developers.cloudflare.com/workers/local-development/local-data/#where-local-data-gets-stored",
+      "https://developers.cloudflare.com/workers/local-development/local-data/#clearing-local-storage",
+      "https://developers.cloudflare.com/workers/local-development/local-data/#how-it-works",
+      "https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#local-development",
+      "https://developers.cloudflare.com/workers/wrangler/migration/update-v3-to-v4/#commands-default-to-local-mode",
+      "https://developers.cloudflare.com/workers/wrangler/environments/#secrets-in-local-development"
+    ]
+  }
+]

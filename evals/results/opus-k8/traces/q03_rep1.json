@@ -1,0 +1,23 @@
+[
+  {
+    "role": "user",
+    "content": "If I use ctx.waitUntil() for background work, how long can it keep running after the response is sent?"
+  },
+  {
+    "role": "assistant",
+    "content": "For HTTP-triggered Workers, `ctx.waitUntil()` can extend execution for up to 30 seconds after the response is sent or the client disconnects.\n\n- **The limit is shared:** This time limit is shared across all `waitUntil()` calls within the same request.\n- **Unfinished work is canceled:** If any Promises have not settled after 30 seconds, they are canceled. When that happens, a warning will be logged to Workers Logs and any attached Tail Workers.\n- **It's not a request time limit:** This is not a limit on the total wall time of an HTTP request. If the client is still receiving the response, including a streamed response body, the Worker invocation remains active without `ctx.waitUntil()`.\n- **Completion isn't guaranteed:** `waitUntil()` gives work more time. It does not guarantee completion or send a response to a disconnected client.\n- **For longer work, use a Queue:** If the work cannot finish within the `waitUntil()` time limit, send messages to a Queue and process them in a separate consumer Worker. Queues provide reliable delivery and automatic retries."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/best-practices/#use-waituntil-for-work-after-the-response",
+      "https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil",
+      "https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil",
+      "https://developers.cloudflare.com/workers/best-practices/#use-waituntil-for-work-after-the-response",
+      "https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#choose-when-work-should-stop",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#choose-when-work-should-stop",
+      "https://developers.cloudflare.com/workers/reference/migrate-to-module-workers/#waituntil"
+    ]
+  }
+]
