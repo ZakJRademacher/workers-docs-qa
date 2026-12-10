@@ -1,0 +1,17 @@
+{
+  "n": 30,
+  "correct": 0,
+  "correct_strict": 0,
+  "correct_strict_ci": [
+    0,
+    0.113517091390478
+  ],
+  "declined_ok": 0.8666666666666667,
+  "citations": {
+    "cited_parts": 0,
+    "supported": null,
+    "partial": null,
+    "answers_with_unsupported": null
+  },
+  "grader_cost_per_question": 0.003469866666666666
+}

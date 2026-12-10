@@ -1,5 +1,5 @@
 {
-  "total_usd": 6.568656,
+  "total_usd": 9.57917,
   "entries": [
     {
       "what": "judge known-negatives checks",
@@ -72,6 +72,1206 @@
     {
       "what": "swap-column probe (controller check of citation prompt fix)",
       "usd": 0.0097
+    },
+    {
+      "what": "regrade oracle v2 q03 rep0",
+      "usd": 0.003938
+    },
+    {
+      "what": "regrade oracle v2 q04 rep0",
+      "usd": 0.003256
+    },
+    {
+      "what": "regrade oracle v2 q02 rep0",
+      "usd": 0.003616
+    },
+    {
+      "what": "regrade oracle v2 q01 rep0",
+      "usd": 0.003734
+    },
+    {
+      "what": "regrade oracle v2 q05 rep0",
+      "usd": 0.004008
+    },
+    {
+      "what": "regrade oracle v2 q06 rep0",
+      "usd": 0.004076
+    },
+    {
+      "what": "regrade oracle v2 q07 rep0",
+      "usd": 0.003678
+    },
+    {
+      "what": "regrade oracle v2 q08 rep0",
+      "usd": 0.003712
+    },
+    {
+      "what": "regrade oracle v2 q11 rep0",
+      "usd": 0.00371
+    },
+    {
+      "what": "regrade oracle v2 q13 rep0",
+      "usd": 0.003478
+    },
+    {
+      "what": "regrade oracle v2 q12 rep0",
+      "usd": 0.003634
+    },
+    {
+      "what": "regrade oracle v2 q09 rep0",
+      "usd": 0.003024
+    },
+    {
+      "what": "regrade oracle v2 q14 rep0",
+      "usd": 0.003498
+    },
+    {
+      "what": "regrade oracle v2 q16 rep0",
+      "usd": 0.003442
+    },
+    {
+      "what": "regrade oracle v2 q17 rep0",
+      "usd": 0.004088
+    },
+    {
+      "what": "regrade oracle v2 q15 rep0",
+      "usd": 0.003708
+    },
+    {
+      "what": "regrade oracle v2 q20 rep0",
+      "usd": 0.003088
+    },
+    {
+      "what": "regrade oracle v2 q18 rep0",
+      "usd": 0.003828
+    },
+    {
+      "what": "regrade oracle v2 q19 rep0",
+      "usd": 0.004002
+    },
+    {
+      "what": "regrade oracle v2 q21 rep0",
+      "usd": 0.003492
+    },
+    {
+      "what": "regrade oracle v2 q22 rep0",
+      "usd": 0.003512
+    },
+    {
+      "what": "regrade oracle v2 q24 rep0",
+      "usd": 0.003768
+    },
+    {
+      "what": "regrade oracle v2 q23 rep0",
+      "usd": 0.003798
+    },
+    {
+      "what": "regrade oracle v2 q26 rep0",
+      "usd": 0.003456
+    },
+    {
+      "what": "regrade oracle v2 q27 rep0",
+      "usd": 0.003764
+    },
+    {
+      "what": "regrade oracle v2 q28 rep0",
+      "usd": 0.003994
+    },
+    {
+      "what": "regrade oracle v2 q29 rep0",
+      "usd": 0.00302
+    },
+    {
+      "what": "regrade oracle v2 q30 rep0",
+      "usd": 0.00298
+    },
+    {
+      "what": "regrade oracle v2 q25 rep0",
+      "usd": 0.003486
+    },
+    {
+      "what": "regrade oracle v2 q10 rep0",
+      "usd": 0.004192
+    },
+    {
+      "what": "regrade null v2 q03 rep0",
+      "usd": 0.003652
+    },
+    {
+      "what": "regrade null v2 q01 rep0",
+      "usd": 0.0034
+    },
+    {
+      "what": "regrade null v2 q02 rep0",
+      "usd": 0.003524
+    },
+    {
+      "what": "regrade null v2 q05 rep0",
+      "usd": 0.003668
+    },
+    {
+      "what": "regrade null v2 q04 rep0",
+      "usd": 0.003306
+    },
+    {
+      "what": "regrade null v2 q06 rep0",
+      "usd": 0.003878
+    },
+    {
+      "what": "regrade null v2 q08 rep0",
+      "usd": 0.003608
+    },
+    {
+      "what": "regrade null v2 q07 rep0",
+      "usd": 0.003416
+    },
+    {
+      "what": "regrade null v2 q12 rep0",
+      "usd": 0.003484
+    },
+    {
+      "what": "regrade null v2 q09 rep0",
+      "usd": 0.003272
+    },
+    {
+      "what": "regrade null v2 q10 rep0",
+      "usd": 0.003452
+    },
+    {
+      "what": "regrade null v2 q11 rep0",
+      "usd": 0.003294
+    },
+    {
+      "what": "regrade null v2 q15 rep0",
+      "usd": 0.00359
+    },
+    {
+      "what": "regrade null v2 q13 rep0",
+      "usd": 0.003566
+    },
+    {
+      "what": "regrade null v2 q14 rep0",
+      "usd": 0.003412
+    },
+    {
+      "what": "regrade null v2 q17 rep0",
+      "usd": 0.003556
+    },
+    {
+      "what": "regrade null v2 q20 rep0",
+      "usd": 0.003186
+    },
+    {
+      "what": "regrade null v2 q21 rep0",
+      "usd": 0.003446
+    },
+    {
+      "what": "regrade null v2 q16 rep0",
+      "usd": 0.003516
+    },
+    {
+      "what": "regrade null v2 q19 rep0",
+      "usd": 0.003714
+    },
+    {
+      "what": "regrade null v2 q24 rep0",
+      "usd": 0.003248
+    },
+    {
+      "what": "regrade null v2 q22 rep0",
+      "usd": 0.003506
+    },
+    {
+      "what": "regrade null v2 q18 rep0",
+      "usd": 0.003568
+    },
+    {
+      "what": "regrade null v2 q23 rep0",
+      "usd": 0.00339
+    },
+    {
+      "what": "regrade null v2 q25 rep0",
+      "usd": 0.003454
+    },
+    {
+      "what": "regrade null v2 q26 rep0",
+      "usd": 0.003352
+    },
+    {
+      "what": "regrade null v2 q29 rep0",
+      "usd": 0.003318
+    },
+    {
+      "what": "regrade null v2 q27 rep0",
+      "usd": 0.003492
+    },
+    {
+      "what": "regrade null v2 q28 rep0",
+      "usd": 0.0036
+    },
+    {
+      "what": "regrade null v2 q30 rep0",
+      "usd": 0.003228
+    },
+    {
+      "what": "regrade opus-k8 v2 q02 rep0",
+      "usd": 0.026796
+    },
+    {
+      "what": "regrade opus-k8 v2 q01 rep0",
+      "usd": 0.011782
+    },
+    {
+      "what": "regrade opus-k8 v2 q01 rep1",
+      "usd": 0.010416
+    },
+    {
+      "what": "regrade opus-k8 v2 q02 rep1",
+      "usd": 0.007298
+    },
+    {
+      "what": "regrade opus-k8 v2 q04 rep0",
+      "usd": 0.022358
+    },
+    {
+      "what": "regrade opus-k8 v2 q04 rep1",
+      "usd": 0.003124
+    },
+    {
+      "what": "regrade opus-k8 v2 q03 rep0",
+      "usd": 0.017756
+    },
+    {
+      "what": "regrade opus-k8 v2 q03 rep1",
+      "usd": 0.019928
+    },
+    {
+      "what": "regrade opus-k8 v2 q05 rep0",
+      "usd": 0.028848
+    },
+    {
+      "what": "regrade opus-k8 v2 q06 rep0",
+      "usd": 0.00887
+    },
+    {
+      "what": "regrade opus-k8 v2 q05 rep1",
+      "usd": 0.026106
+    },
+    {
+      "what": "regrade opus-k8 v2 q06 rep1",
+      "usd": 0.010036
+    },
+    {
+      "what": "regrade opus-k8 v2 q09 rep0",
+      "usd": 0.003064
+    },
+    {
+      "what": "regrade opus-k8 v2 q07 rep1",
+      "usd": 0.012998
+    },
+    {
+      "what": "regrade opus-k8 v2 q09 rep1",
+      "usd": 0.009382
+    },
+    {
+      "what": "regrade opus-k8 v2 q07 rep0",
+      "usd": 0.008978
+    },
+    {
+      "what": "regrade opus-k8 v2 q08 rep0",
+      "usd": 0.021812
+    },
+    {
+      "what": "regrade opus-k8 v2 q08 rep1",
+      "usd": 0.011108
+    },
+    {
+      "what": "regrade opus-k8 v2 q11 rep0",
+      "usd": 0.003808
+    },
+    {
+      "what": "regrade opus-k8 v2 q10 rep0",
+      "usd": 0.034986
+    },
+    {
+      "what": "regrade opus-k8 v2 q11 rep1",
+      "usd": 0.006116
+    },
+    {
+      "what": "regrade opus-k8 v2 q10 rep1",
+      "usd": 0.021524
+    },
+    {
+      "what": "regrade opus-k8 v2 q12 rep0",
+      "usd": 0.01188
+    },
+    {
+      "what": "regrade opus-k8 v2 q13 rep0",
+      "usd": 0.019338
+    },
+    {
+      "what": "regrade opus-k8 v2 q12 rep1",
+      "usd": 0.020276
+    },
+    {
+      "what": "regrade opus-k8 v2 q14 rep0",
+      "usd": 0.004178
+    },
+    {
+      "what": "regrade opus-k8 v2 q14 rep1",
+      "usd": 0.004578
+    },
+    {
+      "what": "regrade opus-k8 v2 q13 rep1",
+      "usd": 0.02557
+    },
+    {
+      "what": "regrade opus-k8 v2 q15 rep0",
+      "usd": 0.0044
+    },
+    {
+      "what": "regrade opus-k8 v2 q15 rep1",
+      "usd": 0.004794
+    },
+    {
+      "what": "regrade opus-k8 v2 q16 rep0",
+      "usd": 0.015652
+    },
+    {
+      "what": "regrade opus-k8 v2 q16 rep1",
+      "usd": 0.029732
+    },
+    {
+      "what": "regrade opus-k8 v2 q18 rep0",
+      "usd": 0.011126
+    },
+    {
+      "what": "regrade opus-k8 v2 q17 rep1",
+      "usd": 0.015476
+    },
+    {
+      "what": "regrade opus-k8 v2 q17 rep0",
+      "usd": 0.008268
+    },
+    {
+      "what": "regrade opus-k8 v2 q18 rep1",
+      "usd": 0.028326
+    },
+    {
+      "what": "regrade opus-k8 v2 q21 rep0",
+      "usd": 0.003442
+    },
+    {
+      "what": "regrade opus-k8 v2 q19 rep1",
+      "usd": 0.011092
+    },
+    {
+      "what": "regrade opus-k8 v2 q19 rep0",
+      "usd": 0.009218
+    },
+    {
+      "what": "regrade opus-k8 v2 q21 rep1",
+      "usd": 0.020348
+    },
+    {
+      "what": "regrade opus-k8 v2 q20 rep0",
+      "usd": 0.003122
+    },
+    {
+      "what": "regrade opus-k8 v2 q20 rep1",
+      "usd": 0.005796
+    },
+    {
+      "what": "regrade opus-k8 v2 q22 rep0",
+      "usd": 0.017762
+    },
+    {
+      "what": "regrade opus-k8 v2 q23 rep0",
+      "usd": 0.014028
+    },
+    {
+      "what": "regrade opus-k8 v2 q22 rep1",
+      "usd": 0.007642
+    },
+    {
+      "what": "regrade opus-k8 v2 q24 rep1",
+      "usd": 0.009586
+    },
+    {
+      "what": "regrade opus-k8 v2 q23 rep1",
+      "usd": 0.008152
+    },
+    {
+      "what": "regrade opus-k8 v2 q24 rep0",
+      "usd": 0.012342
+    },
+    {
+      "what": "regrade opus-k8 v2 q25 rep0",
+      "usd": 0.029722
+    },
+    {
+      "what": "regrade opus-k8 v2 q26 rep0",
+      "usd": 0.014666
+    },
+    {
+      "what": "regrade opus-k8 v2 q25 rep1",
+      "usd": 0.01941
+    },
+    {
+      "what": "regrade opus-k8 v2 q27 rep0",
+      "usd": 0.004658
+    },
+    {
+      "what": "regrade opus-k8 v2 q29 rep0",
+      "usd": 0.007754
+    },
+    {
+      "what": "regrade opus-k8 v2 q26 rep1",
+      "usd": 0.026914
+    },
+    {
+      "what": "regrade opus-k8 v2 q27 rep1",
+      "usd": 0.00579
+    },
+    {
+      "what": "regrade opus-k8 v2 q28 rep1",
+      "usd": 0.005502
+    },
+    {
+      "what": "regrade opus-k8 v2 q30 rep0",
+      "usd": 0.00306
+    },
+    {
+      "what": "regrade opus-k8 v2 q30 rep1",
+      "usd": 0.00298
+    },
+    {
+      "what": "regrade opus-k8 v2 q29 rep1",
+      "usd": 0.00301
+    },
+    {
+      "what": "regrade opus-k8 v2 q28 rep0",
+      "usd": 0.005988
+    },
+    {
+      "what": "regrade haiku-k8 v2 q02 rep0",
+      "usd": 0.022412
+    },
+    {
+      "what": "regrade haiku-k8 v2 q01 rep0",
+      "usd": 0.00536
+    },
+    {
+      "what": "regrade haiku-k8 v2 q02 rep1",
+      "usd": 0.005374
+    },
+    {
+      "what": "regrade haiku-k8 v2 q01 rep1",
+      "usd": 0.011014
+    },
+    {
+      "what": "regrade haiku-k8 v2 q04 rep1",
+      "usd": 0.01557
+    },
+    {
+      "what": "regrade haiku-k8 v2 q03 rep0",
+      "usd": 0.008856
+    },
+    {
+      "what": "regrade haiku-k8 v2 q03 rep1",
+      "usd": 0.008792
+    },
+    {
+      "what": "regrade haiku-k8 v2 q04 rep0",
+      "usd": 0.003176
+    },
+    {
+      "what": "regrade haiku-k8 v2 q06 rep0",
+      "usd": 0.027488
+    },
+    {
+      "what": "regrade haiku-k8 v2 q06 rep1",
+      "usd": 0.005618
+    },
+    {
+      "what": "regrade haiku-k8 v2 q05 rep0",
+      "usd": 0.009882
+    },
+    {
+      "what": "regrade haiku-k8 v2 q05 rep1",
+      "usd": 0.017068
+    },
+    {
+      "what": "regrade haiku-k8 v2 q09 rep0",
+      "usd": 0.013586
+    },
+    {
+      "what": "regrade haiku-k8 v2 q07 rep1",
+      "usd": 0.004454
+    },
+    {
+      "what": "regrade haiku-k8 v2 q08 rep0",
+      "usd": 0.00925
+    },
+    {
+      "what": "regrade haiku-k8 v2 q09 rep1",
+      "usd": 0.0092
+    },
+    {
+      "what": "regrade haiku-k8 v2 q07 rep0",
+      "usd": 0.005014
+    },
+    {
+      "what": "regrade haiku-k8 v2 q08 rep1",
+      "usd": 0.02892
+    },
+    {
+      "what": "regrade haiku-k8 v2 q11 rep0",
+      "usd": 0.003144
+    },
+    {
+      "what": "regrade haiku-k8 v2 q10 rep0",
+      "usd": 0.021952
+    },
+    {
+      "what": "regrade haiku-k8 v2 q10 rep1",
+      "usd": 0.012808
+    },
+    {
+      "what": "regrade haiku-k8 v2 q11 rep1",
+      "usd": 0.010724
+    },
+    {
+      "what": "regrade haiku-k8 v2 q12 rep0",
+      "usd": 0.023372
+    },
+    {
+      "what": "regrade haiku-k8 v2 q12 rep1",
+      "usd": 0.019148
+    },
+    {
+      "what": "regrade haiku-k8 v2 q13 rep1",
+      "usd": 0.003354
+    },
+    {
+      "what": "regrade haiku-k8 v2 q13 rep0",
+      "usd": 0.00443
+    },
+    {
+      "what": "regrade haiku-k8 v2 q14 rep0",
+      "usd": 0.011928
+    },
+    {
+      "what": "regrade haiku-k8 v2 q14 rep1",
+      "usd": 0.007448
+    },
+    {
+      "what": "regrade haiku-k8 v2 q15 rep1",
+      "usd": 0.008026
+    },
+    {
+      "what": "regrade haiku-k8 v2 q15 rep0",
+      "usd": 0.010622
+    },
+    {
+      "what": "regrade haiku-k8 v2 q16 rep0",
+      "usd": 0.012426
+    },
+    {
+      "what": "regrade haiku-k8 v2 q16 rep1",
+      "usd": 0.019832
+    },
+    {
+      "what": "regrade haiku-k8 v2 q17 rep0",
+      "usd": 0.00704
+    },
+    {
+      "what": "regrade haiku-k8 v2 q17 rep1",
+      "usd": 0.006884
+    },
+    {
+      "what": "regrade haiku-k8 v2 q18 rep0",
+      "usd": 0.008952
+    },
+    {
+      "what": "regrade haiku-k8 v2 q20 rep0",
+      "usd": 0.00811
+    },
+    {
+      "what": "regrade haiku-k8 v2 q20 rep1",
+      "usd": 0.003008
+    },
+    {
+      "what": "regrade haiku-k8 v2 q18 rep1",
+      "usd": 0.010062
+    },
+    {
+      "what": "regrade haiku-k8 v2 q19 rep0",
+      "usd": 0.005268
+    },
+    {
+      "what": "regrade haiku-k8 v2 q21 rep0",
+      "usd": 0.018242
+    },
+    {
+      "what": "regrade haiku-k8 v2 q21 rep1",
+      "usd": 0.003394
+    },
+    {
+      "what": "regrade haiku-k8 v2 q19 rep1",
+      "usd": 0.005982
+    },
+    {
+      "what": "regrade haiku-k8 v2 q22 rep0",
+      "usd": 0.018998
+    },
+    {
+      "what": "regrade haiku-k8 v2 q22 rep1",
+      "usd": 0.005356
+    },
+    {
+      "what": "regrade haiku-k8 v2 q23 rep0",
+      "usd": 0.003412
+    },
+    {
+      "what": "regrade haiku-k8 v2 q24 rep0",
+      "usd": 0.003858
+    },
+    {
+      "what": "regrade haiku-k8 v2 q23 rep1",
+      "usd": 0.021902
+    },
+    {
+      "what": "regrade haiku-k8 v2 q25 rep1",
+      "usd": 0.011292
+    },
+    {
+      "what": "regrade haiku-k8 v2 q24 rep1",
+      "usd": 0.005204
+    },
+    {
+      "what": "regrade haiku-k8 v2 q25 rep0",
+      "usd": 0.004926
+    },
+    {
+      "what": "regrade haiku-k8 v2 q27 rep1",
+      "usd": 0.016868
+    },
+    {
+      "what": "regrade haiku-k8 v2 q26 rep0",
+      "usd": 0.011076
+    },
+    {
+      "what": "regrade haiku-k8 v2 q27 rep0",
+      "usd": 0.00331
+    },
+    {
+      "what": "regrade haiku-k8 v2 q26 rep1",
+      "usd": 0.01281
+    },
+    {
+      "what": "regrade haiku-k8 v2 q29 rep0",
+      "usd": 0.00304
+    },
+    {
+      "what": "regrade haiku-k8 v2 q29 rep1",
+      "usd": 0.00313
+    },
+    {
+      "what": "regrade haiku-k8 v2 q30 rep1",
+      "usd": 0.00306
+    },
+    {
+      "what": "regrade haiku-k8 v2 q30 rep0",
+      "usd": 0.008816
+    },
+    {
+      "what": "regrade haiku-k8 v2 q28 rep0",
+      "usd": 0.009598
+    },
+    {
+      "what": "regrade haiku-k8 v2 q28 rep1",
+      "usd": 0.004694
+    },
+    {
+      "what": "regrade opus-final v2 q01 rep0",
+      "usd": 0.030108
+    },
+    {
+      "what": "regrade opus-final v2 q02 rep0",
+      "usd": 0.008022
+    },
+    {
+      "what": "regrade opus-final v2 q02 rep1",
+      "usd": 0.009054
+    },
+    {
+      "what": "regrade opus-final v2 q01 rep1",
+      "usd": 0.010164
+    },
+    {
+      "what": "regrade opus-final v2 q04 rep1",
+      "usd": 0.02138
+    },
+    {
+      "what": "regrade opus-final v2 q04 rep0",
+      "usd": 0.003184
+    },
+    {
+      "what": "regrade opus-final v2 q03 rep1",
+      "usd": 0.018838
+    },
+    {
+      "what": "regrade opus-final v2 q03 rep0",
+      "usd": 0.013186
+    },
+    {
+      "what": "regrade opus-final v2 q06 rep0",
+      "usd": 0.021954
+    },
+    {
+      "what": "regrade opus-final v2 q05 rep1",
+      "usd": 0.023136
+    },
+    {
+      "what": "regrade opus-final v2 q05 rep0",
+      "usd": 0.012342
+    },
+    {
+      "what": "regrade opus-final v2 q07 rep0",
+      "usd": 0.00524
+    },
+    {
+      "what": "regrade opus-final v2 q09 rep0",
+      "usd": 0.003174
+    },
+    {
+      "what": "regrade opus-final v2 q06 rep1",
+      "usd": 0.009074
+    },
+    {
+      "what": "regrade opus-final v2 q09 rep1",
+      "usd": 0.008174
+    },
+    {
+      "what": "regrade opus-final v2 q07 rep1",
+      "usd": 0.02428
+    },
+    {
+      "what": "regrade opus-final v2 q11 rep0",
+      "usd": 0.005602
+    },
+    {
+      "what": "regrade opus-final v2 q08 rep0",
+      "usd": 0.011752
+    },
+    {
+      "what": "regrade opus-final v2 q08 rep1",
+      "usd": 0.012966
+    },
+    {
+      "what": "regrade opus-final v2 q11 rep1",
+      "usd": 0.036742
+    },
+    {
+      "what": "regrade opus-final v2 q10 rep1",
+      "usd": 0.01111
+    },
+    {
+      "what": "regrade opus-final v2 q10 rep0",
+      "usd": 0.02206
+    },
+    {
+      "what": "regrade opus-final v2 q12 rep1",
+      "usd": 0.014388
+    },
+    {
+      "what": "regrade opus-final v2 q14 rep0",
+      "usd": 0.014594
+    },
+    {
+      "what": "regrade opus-final v2 q12 rep0",
+      "usd": 0.015204
+    },
+    {
+      "what": "regrade opus-final v2 q13 rep0",
+      "usd": 0.010654
+    },
+    {
+      "what": "regrade opus-final v2 q13 rep1",
+      "usd": 0.012786
+    },
+    {
+      "what": "regrade opus-final v2 q14 rep1",
+      "usd": 0.004218
+    },
+    {
+      "what": "regrade opus-final v2 q15 rep1",
+      "usd": 0.015378
+    },
+    {
+      "what": "regrade opus-final v2 q15 rep0",
+      "usd": 0.011754
+    },
+    {
+      "what": "regrade opus-final v2 q16 rep0",
+      "usd": 0.01759
+    },
+    {
+      "what": "regrade opus-final v2 q16 rep1",
+      "usd": 0.017708
+    },
+    {
+      "what": "regrade opus-final v2 q17 rep0",
+      "usd": 0.01558
+    },
+    {
+      "what": "regrade opus-final v2 q17 rep1",
+      "usd": 0.017536
+    },
+    {
+      "what": "regrade opus-final v2 q18 rep0",
+      "usd": 0.013564
+    },
+    {
+      "what": "regrade opus-final v2 q18 rep1",
+      "usd": 0.008388
+    },
+    {
+      "what": "regrade opus-final v2 q20 rep1",
+      "usd": 0.0098
+    },
+    {
+      "what": "regrade opus-final v2 q19 rep0",
+      "usd": 0.018084
+    },
+    {
+      "what": "regrade opus-final v2 q21 rep0",
+      "usd": 0.003346
+    },
+    {
+      "what": "regrade opus-final v2 q19 rep1",
+      "usd": 0.013628
+    },
+    {
+      "what": "regrade opus-final v2 q20 rep0",
+      "usd": 0.007802
+    },
+    {
+      "what": "regrade opus-final v2 q21 rep1",
+      "usd": 0.017808
+    },
+    {
+      "what": "regrade opus-final v2 q22 rep1",
+      "usd": 0.011352
+    },
+    {
+      "what": "regrade opus-final v2 q22 rep0",
+      "usd": 0.006486
+    },
+    {
+      "what": "regrade opus-final v2 q23 rep0",
+      "usd": 0.00581
+    },
+    {
+      "what": "regrade opus-final v2 q24 rep0",
+      "usd": 0.009332
+    },
+    {
+      "what": "regrade opus-final v2 q24 rep1",
+      "usd": 0.024748
+    },
+    {
+      "what": "regrade opus-final v2 q23 rep1",
+      "usd": 0.007126
+    },
+    {
+      "what": "regrade opus-final v2 q25 rep0",
+      "usd": 0.00868
+    },
+    {
+      "what": "regrade opus-final v2 q26 rep0",
+      "usd": 0.02865
+    },
+    {
+      "what": "regrade opus-final v2 q27 rep1",
+      "usd": 0.013896
+    },
+    {
+      "what": "regrade opus-final v2 q26 rep1",
+      "usd": 0.01385
+    },
+    {
+      "what": "regrade opus-final v2 q25 rep1",
+      "usd": 0.014792
+    },
+    {
+      "what": "regrade opus-final v2 q27 rep0",
+      "usd": 0.006172
+    },
+    {
+      "what": "regrade opus-final v2 q29 rep0",
+      "usd": 0.00304
+    },
+    {
+      "what": "regrade opus-final v2 q30 rep0",
+      "usd": 0.00307
+    },
+    {
+      "what": "regrade opus-final v2 q29 rep1",
+      "usd": 0.00301
+    },
+    {
+      "what": "regrade opus-final v2 q30 rep1",
+      "usd": 0.00298
+    },
+    {
+      "what": "regrade opus-final v2 q28 rep1",
+      "usd": 0.01793
+    },
+    {
+      "what": "regrade opus-final v2 q28 rep0",
+      "usd": 0.00626
+    },
+    {
+      "what": "regrade haiku-final v2 q02 rep0",
+      "usd": 0.025486
+    },
+    {
+      "what": "regrade haiku-final v2 q02 rep1",
+      "usd": 0.004802
+    },
+    {
+      "what": "regrade haiku-final v2 q01 rep1",
+      "usd": 0.007634
+    },
+    {
+      "what": "regrade haiku-final v2 q01 rep0",
+      "usd": 0.007742
+    },
+    {
+      "what": "regrade haiku-final v2 q04 rep1",
+      "usd": 0.019702
+    },
+    {
+      "what": "regrade haiku-final v2 q04 rep0",
+      "usd": 0.003196
+    },
+    {
+      "what": "regrade haiku-final v2 q03 rep1",
+      "usd": 0.005736
+    },
+    {
+      "what": "regrade haiku-final v2 q03 rep0",
+      "usd": 0.010478
+    },
+    {
+      "what": "regrade haiku-final v2 q06 rep0",
+      "usd": 0.028958
+    },
+    {
+      "what": "regrade haiku-final v2 q05 rep1",
+      "usd": 0.011318
+    },
+    {
+      "what": "regrade haiku-final v2 q06 rep1",
+      "usd": 0.008834
+    },
+    {
+      "what": "regrade haiku-final v2 q05 rep0",
+      "usd": 0.009786
+    },
+    {
+      "what": "regrade haiku-final v2 q09 rep0",
+      "usd": 0.014236
+    },
+    {
+      "what": "regrade haiku-final v2 q07 rep1",
+      "usd": 0.004318
+    },
+    {
+      "what": "regrade haiku-final v2 q09 rep1",
+      "usd": 0.003074
+    },
+    {
+      "what": "regrade haiku-final v2 q07 rep0",
+      "usd": 0.004268
+    },
+    {
+      "what": "regrade haiku-final v2 q08 rep0",
+      "usd": 0.029526
+    },
+    {
+      "what": "regrade haiku-final v2 q10 rep0",
+      "usd": 0.008602
+    },
+    {
+      "what": "regrade haiku-final v2 q08 rep1",
+      "usd": 0.00916
+    },
+    {
+      "what": "regrade haiku-final v2 q11 rep0",
+      "usd": 0.004228
+    },
+    {
+      "what": "regrade haiku-final v2 q11 rep1",
+      "usd": 0.030796
+    },
+    {
+      "what": "regrade haiku-final v2 q12 rep0",
+      "usd": 0.017834
+    },
+    {
+      "what": "regrade haiku-final v2 q10 rep1",
+      "usd": 0.016194
+    },
+    {
+      "what": "regrade haiku-final v2 q12 rep1",
+      "usd": 0.013856
+    },
+    {
+      "what": "regrade haiku-final v2 q13 rep0",
+      "usd": 0.018984
+    },
+    {
+      "what": "regrade haiku-final v2 q14 rep1",
+      "usd": 0.002446
+    },
+    {
+      "what": "regrade haiku-final v2 q14 rep0",
+      "usd": 0.002446
+    },
+    {
+      "what": "regrade haiku-final v2 q13 rep1",
+      "usd": 0.004436
+    },
+    {
+      "what": "regrade haiku-final v2 q15 rep0",
+      "usd": 0.018852
+    },
+    {
+      "what": "regrade haiku-final v2 q15 rep1",
+      "usd": 0.012864
+    },
+    {
+      "what": "regrade haiku-final v2 q16 rep0",
+      "usd": 0.008412
+    },
+    {
+      "what": "regrade haiku-final v2 q16 rep1",
+      "usd": 0.008352
+    },
+    {
+      "what": "regrade haiku-final v2 q19 rep0",
+      "usd": 0.034036
+    },
+    {
+      "what": "regrade haiku-final v2 q18 rep0",
+      "usd": 0.005236
+    },
+    {
+      "what": "regrade haiku-final v2 q17 rep1",
+      "usd": 0.008014
+    },
+    {
+      "what": "regrade haiku-final v2 q17 rep0",
+      "usd": 0.00892
+    },
+    {
+      "what": "regrade haiku-final v2 q20 rep1",
+      "usd": 0.014142
+    },
+    {
+      "what": "regrade haiku-final v2 q20 rep0",
+      "usd": 0.003078
+    },
+    {
+      "what": "regrade haiku-final v2 q18 rep1",
+      "usd": 0.010078
+    },
+    {
+      "what": "regrade haiku-final v2 q19 rep1",
+      "usd": 0.011574
+    },
+    {
+      "what": "regrade haiku-final v2 q21 rep0",
+      "usd": 0.009478
+    },
+    {
+      "what": "regrade haiku-final v2 q21 rep1",
+      "usd": 0.003558
+    },
+    {
+      "what": "regrade haiku-final v2 q22 rep0",
+      "usd": 0.015312
+    },
+    {
+      "what": "regrade haiku-final v2 q23 rep0",
+      "usd": 0.009746
+    },
+    {
+      "what": "regrade haiku-final v2 q22 rep1",
+      "usd": 0.006682
+    },
+    {
+      "what": "regrade haiku-final v2 q23 rep1",
+      "usd": 0.00884
+    },
+    {
+      "what": "regrade haiku-final v2 q24 rep0",
+      "usd": 0.019266
+    },
+    {
+      "what": "regrade haiku-final v2 q25 rep0",
+      "usd": 0.004236
+    },
+    {
+      "what": "regrade haiku-final v2 q24 rep1",
+      "usd": 0.008874
+    },
+    {
+      "what": "regrade haiku-final v2 q26 rep0",
+      "usd": 0.006874
+    },
+    {
+      "what": "regrade haiku-final v2 q25 rep1",
+      "usd": 0.01602
+    },
+    {
+      "what": "regrade haiku-final v2 q27 rep0",
+      "usd": 0.008122
+    },
+    {
+      "what": "regrade haiku-final v2 q26 rep1",
+      "usd": 0.006736
+    },
+    {
+      "what": "regrade haiku-final v2 q27 rep1",
+      "usd": 0.010526
+    },
+    {
+      "what": "regrade haiku-final v2 q29 rep0",
+      "usd": 0.00305
+    },
+    {
+      "what": "regrade haiku-final v2 q30 rep0",
+      "usd": 0.008942
+    },
+    {
+      "what": "regrade haiku-final v2 q30 rep1",
+      "usd": 0.0031
+    },
+    {
+      "what": "regrade haiku-final v2 q29 rep1",
+      "usd": 0.00304
+    },
+    {
+      "what": "regrade haiku-final v2 q28 rep1",
+      "usd": 0.006348
+    },
+    {
+      "what": "regrade haiku-final v2 q28 rep0",
+      "usd": 0.007306
     }
   ]
 }
