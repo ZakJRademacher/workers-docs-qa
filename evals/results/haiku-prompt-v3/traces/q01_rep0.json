@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How much CPU time does a Worker get per request on the free plan?"
+  },
+  {
+    "role": "assistant",
+    "content": "On the Workers Free plan, a Worker gets 10 ms of CPU time per HTTP request. The Pricing docs describe the same allowance as 10 milliseconds of CPU time per invocation.\n\nCPU time counts only time spent executing your code. Waiting on network requests (such as `fetch()` calls, KV reads, or database queries) does **not** count toward CPU time."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/#cpu-time",
+      "https://developers.cloudflare.com/workers/platform/limits/#account-plan-limits",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workers",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workers",
+      "https://developers.cloudflare.com/workers/cache/#pricing",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workflows",
+      "https://developers.cloudflare.com/workers/platform/limits/#increasing-the-cpu-time-limit",
+      "https://developers.cloudflare.com/workers/platform/pricing/#example-1",
+      "https://developers.cloudflare.com/workers/platform/pricing/#example-4",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/"
+    ]
+  }
+]

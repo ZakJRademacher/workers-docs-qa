@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "What values can I use for the period in a Rate Limiting binding's simple config?"
+  },
+  {
+    "role": "assistant",
+    "content": "The period must be either 10 or 60 seconds. The `simple.period` setting is of type `number`, and it describes the duration of the rate limit window, in seconds. Must be either `10` or `60`."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#configuration",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#configuration",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#get-started",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#get-started",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#configuration",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#configuration",
+      "https://developers.cloudflare.com/workers/local-development/bindings-per-env/#local-development",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#monitoring",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#best-practices"
+    ]
+  }
+]

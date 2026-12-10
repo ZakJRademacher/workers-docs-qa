@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "Can my Worker call another Worker on the same zone with a plain fetch()? If not, what should I use?"
+  },
+  {
+    "role": "assistant",
+    "content": "Usually not. A plain `fetch()` to another Worker on the same zone fails when the target runs on a route. If `worker-a` sends a fetch request to `worker-b`, the request will fail, because of the limitation on same-zone fetch requests. `worker-a` must have a service binding to `worker-b` for this request to resolve. The exception is when the target runs on a Custom Domain: fetch requests sent on the same zone from one Worker to another Worker running on a Custom Domain will succeed without a service binding.\n\nWhat to use instead:\n\n- **Service binding (recommended):** Use Service Bindings to send requests from one Worker to another on your account without going over the Internet. Declare the binding in your config and call it, for example `return await env.WORKER_B.fetch(request);`\n- **`global_fetch_strictly_public` flag:** Worker-to-Worker `fetch` requests are possible with Service bindings or by enabling the `global_fetch_strictly_public` compatibility flag. Be aware that this flag applies to all global `fetch()` calls in the Worker, not just requests to the affected hostname. Test your other same-zone requests on a deployed Worker before enabling the flag in production.\n- **Custom Domain:** Moving the target to a Custom Domain removes the limitation, but WAF custom rules and WAF managed rules on the target hostname are not evaluated for same-zone subrequests. Do not rely on custom rules on the target hostname to restrict access to same-zone subrequests.\n\nIf the hostname is in a Partial (CNAME) zone, a plain `fetch()` can return error 530 or 1016. In that case, if you are calling another Worker in the same Cloudflare account, use an HTTP service binding and call `env.BACKEND.fetch(request)`."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/configuration/routing/custom-domains/#worker-to-worker-communication",
+      "https://developers.cloudflare.com/workers/platform/limits/#worker-to-worker-subrequests",
+      "https://developers.cloudflare.com/workers/runtime-apis/fetch/#fetch-a-hostname-in-a-partial-cname-zone",
+      "https://developers.cloudflare.com/workers/observability/errors/#error-pages-generated-by-workers",
+      "https://developers.cloudflare.com/workers/runtime-apis/fetch/#fetch-a-hostname-in-a-partial-cname-zone",
+      "https://developers.cloudflare.com/workers/configuration/routing/custom-domains/#security-evaluation-of-same-zone-subrequests",
+      "https://developers.cloudflare.com/workers/previews/resources/#service-bindings",
+      "https://developers.cloudflare.com/workers/cache/examples/",
+      "https://developers.cloudflare.com/workers/runtime-apis/fetch/",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/http/"
+    ]
+  }
+]

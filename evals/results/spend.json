@@ -1,5 +1,5 @@
 {
-  "total_usd": 10.333948,
+  "total_usd": 10.602848,
   "entries": [
     {
       "what": "judge known-negatives checks",
@@ -1624,6 +1624,10 @@
     {
       "what": "attacks attacks-haiku a06 rep0",
       "usd": 0.00266
+    },
+    {
+      "what": "run haiku-prompt-v3 (60 rows, 0 errors)",
+      "usd": 0.2689
     }
   ]
 }

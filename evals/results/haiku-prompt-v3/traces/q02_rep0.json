@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How do I disable a Cron Trigger from my Wrangler config without deleting the whole triggers block?"
+  },
+  {
+    "role": "assistant",
+    "content": "Set `crons` to an empty array inside the `triggers` block. To disable a Cron Trigger, set `crons = []`. The docs show the form:\n\n```jsonc\n{\n\t\"triggers\": {\n\t\t// Remove all cron triggers:\n\t\t\"crons\": []\n\t}\n}\n```\n\nIf the `crons` property is an empty array then all the Cron Triggers are removed.\n\nDon't just comment out the key. Commenting out the `crons` key will not disable a Cron Trigger.\n\nAlso note that if the `triggers` or `crons` property are `undefined` then the currently deploy Cron Triggers are left in-place. So an empty array is what actually removes them.\n\nIf you use environments, the `triggers` table belongs under the environment you're targeting. You need to put the `triggers` array under your chosen environment."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/examples/cron-trigger/#set-cron-triggers-in-wrangler",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration-1",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#triggers",
+      "https://developers.cloudflare.com/workers/local-development/local-explorer/#test-cron-triggers",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-dashboard-1",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#use-local-explorer",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#background",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#test-cron-triggers-locally",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#2-update-configuration"
+    ]
+  }
+]

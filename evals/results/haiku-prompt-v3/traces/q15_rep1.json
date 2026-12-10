@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "I deployed a Worker with --env staging. What do I put in the service field of another Worker's service binding to reach it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Use `<worker-name>-<environment-name>`. For example, to bind to a Worker called `worker-name` in its `staging` environment, `service` should be set to `worker-name-staging`.\n\nSo if your Worker is named `my-api` and you deployed it with `--env staging`, the other Worker's `service` field should be `my-api-staging`. This is because each environment creates a distinct Worker named `{name}-{env}`.\n\nIf the calling Worker is also using environments, its binding must be declared in that environment's block. For example, the `service` field in the `staging` environment points to `worker-a-staging`, whereas the top-level service binding points to `worker-a`."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/environments/#service-bindings",
+      "https://developers.cloudflare.com/workers/previews/resources/#service-bindings",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings",
+      "https://developers.cloudflare.com/workers/platform/infrastructure-as-code/#service-binding",
+      "https://developers.cloudflare.com/workers/best-practices/#configure-environments-deliberately",
+      "https://developers.cloudflare.com/workers/wrangler/migration/v1-to-v2/wrangler-legacy/configuration/#example",
+      "https://developers.cloudflare.com/workers/best-practices/#use-service-bindings-for-worker-to-worker-communication",
+      "https://developers.cloudflare.com/workers/previews/examples/#monorepo-with-multiple-workers",
+      "https://developers.cloudflare.com/workers/wrangler/environments/#staging-environment-with-workersdev",
+      "https://developers.cloudflare.com/workers/local-development/#integration-with-environments"
+    ]
+  }
+]

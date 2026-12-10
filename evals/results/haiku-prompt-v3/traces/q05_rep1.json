@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How can I trigger my scheduled() handler locally while running wrangler dev?"
+  },
+  {
+    "role": "assistant",
+    "content": "You can trigger it with an HTTP request. Start the dev server with the `--test-scheduled` flag, since Cron Triggers can be tested using Wrangler by passing in the `--test-scheduled` flag to `wrangler dev`. This will expose a `/cdn-cgi/local/scheduled` route which can be used to test using a HTTP request.\n\n```sh\nnpx wrangler dev --test-scheduled\ncurl \"http://localhost:8787/cdn-cgi/local/scheduled?cron=*+*+*+*+*\"\n```\n\nSome options for the request:\n\n- **Cron pattern:** To simulate different cron patterns, a `cron` query parameter can be passed in.\n- **Structured result:** To return the structured scheduled handler result as JSON, pass `?format=json`.\n- **Scheduled time:** You can also pass a `time` query parameter to override `controller.scheduledTime` in your scheduled event listener.\n\nAlternatively, you can use Local Explorer, which requires Wrangler 4.139.0 or later, or Cloudflare Vite plugin 1.60.0 or later. In it, open Local Explorer and select the Worker you want to test. Select **Cron Triggers** > **Configured Crons**. Then select **Trigger** next to the expression you want to test. Full invocation logs are available in the development session that owns the Worker. That session must have **Observability** turned on."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/#background",
+      "https://developers.cloudflare.com/workers/local-development/local-explorer/#test-cron-triggers",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#use-the-scheduled-route",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#test-cron-triggers-locally",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/#test-scheduled-handlers-locally",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#1-define-a-scheduled-event-listener",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#use-local-explorer",
+      "https://developers.cloudflare.com/workers/examples/cron-trigger/#test-cron-triggers-using-wrangler"
+    ]
+  }
+]

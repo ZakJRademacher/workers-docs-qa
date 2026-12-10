@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "I want to label each deploy and read that label inside the Worker for analytics. How?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched show how to read a version tag from inside a Worker, but not how to set one on a production deploy.\n\n**Reading the tag in the Worker:** Enable the version metadata binding in your Wrangler file. Worker version ID, version tag and timestamp of when the version was created are available through the version metadata binding. Add this to your config:\n\n```jsonc\n{\n\t\"version_metadata\": {\n\t\t\"binding\": \"CF_VERSION_METADATA\"\n\t}\n}\n```\n\nThen read it in your handler. For example, the version ID and version tag can be destructured from `env.CF_VERSION_METADATA` and sent to Workers Analytics Engine as `blobs`.\n\n**Setting the tag:** The docs show a `--tag` option for Preview deployments: A tag for this Preview deployment. I didn't find an equivalent flag for production deploys. For those, the search results don't say how to set a tag, so check the `wrangler versions` or `wrangler deploy` reference for the option."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/#verify-the-build",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#versions",
+      "https://developers.cloudflare.com/workers/previews/test-and-debug/#use-api",
+      "https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/#reference",
+      "https://developers.cloudflare.com/workers/examples/cache-tags/",
+      "https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/#reference",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#preview",
+      "https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/#reference",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/#interface"
+    ]
+  }
+]

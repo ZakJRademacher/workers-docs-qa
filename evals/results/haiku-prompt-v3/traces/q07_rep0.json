@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "I added a routes entry to my wrangler.jsonc and my workers.dev URL stopped working. Why, and how do I keep it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Adding a `routes` entry changes the default for `workers.dev`. Defaults to `true` when the configuration has no `route` or `routes`, and `false` otherwise. If you do not specify `workers_dev = false` but add a `routes` component to your Wrangler configuration file, the value of `workers_dev` will be inferred as `false` on the next deploy.\n\nTo keep the `workers.dev` URL alongside your routes, set `workers_dev` to `true`:\n\n```jsonc\n{\n\t\"workers_dev\": true\n}\n```\n\nThen redeploy with `npx wrangler deploy`. Note that if you disable your `workers.dev` route in the Cloudflare dashboard but do not update your Worker's Wrangler file with `workers_dev = false`, the `workers.dev` route will be re-enabled the next time you deploy your Worker with Wrangler."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/deprecations/#other-deprecated-behavior",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/configuration/routing/workers-dev/#disabling-workersdev-in-the-wrangler-configuration-file",
+      "https://developers.cloudflare.com/workers/wrangler/migration/update-v3-to-v4/#deprecated-commands-and-configurations-removed",
+      "https://developers.cloudflare.com/workers/previews/custom-domains/#enable-workersdev-preview-urls",
+      "https://developers.cloudflare.com/workers/configuration/sites/start-from-scratch/#customize-the-wranglerjsonc-file",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#workersdev",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#inheritable-keys",
+      "https://developers.cloudflare.com/workers/framework-guides/web-apps/vike/#add-to-existing-app",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/github-pages-to-workers/#2-create-a-wrangler-configuration-file"
+    ]
+  }
+]
