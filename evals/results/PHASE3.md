@@ -69,7 +69,7 @@ Also added: every answer records the settings that produced it, and a run refuse
 
 ## Model choice for the public demo
 
-**Decided 2026-12-10: Haiku 5.5** is now the default answer model. The evidence: On correctness it's level with Opus (95% vs 93%, well inside the noise). It answers in about half the time, and each answer costs about 1/40 as much. Under the planned $2-a-day public cap, that's roughly 2,500 questions a day on Haiku against about 60 on Opus (answer cost only; the judge only runs in evals).
+**Decided 2026-12-10: Haiku 5.5** is now the default answer model. The evidence: On correctness there is no measurable difference from Opus (95% vs 93% on 30 questions, well inside the noise). It answers in about half the time, and each answer costs about 1/40 as much. Under the planned $2-a-day public cap, that's roughly 2,500 questions a day on Haiku against about 60 on Opus (answer cost only; the judge only runs in evals).
 
 ## Cost
 

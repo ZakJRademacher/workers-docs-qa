@@ -29,6 +29,10 @@ describe("BudgetCore daily cap", () => {
     ]);
     expect(rs.filter((r) => r.ok).length).toBe(1);
   });
+  it("a $0 cap is the kill switch: every real question is refused", () => {
+    const c = new BudgetCore(fresh(), { capUsd: 0, hourlyLimit: 10 });
+    expect(c.reserve(DAY1, "a", 0.0001)).toEqual({ ok: false, reason: "daily_cap" });
+  });
   it("tolerates float sums that land on the cap", () => {
     const c = new BudgetCore(fresh(), { capUsd: 0.009, hourlyLimit: 10 });
     expect(c.reserve(DAY1, "a", 0.001).ok).toBe(true);
