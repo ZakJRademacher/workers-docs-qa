@@ -2,7 +2,7 @@
 //   npx tsx scripts/limits-check.ts burst   --url http://localhost:8796   (free: empty bodies)
 //   npx tsx scripts/limits-check.ts cap     --url http://localhost:8796   (server: DAILY_CAP_USD 0.004, RETRIEVAL_K 0, fresh state)
 //   npx tsx scripts/limits-check.ts visitor --url http://localhost:8797   (server: VISITOR_HOURLY_LIMIT 2, RETRIEVAL_K 0, fresh state)
-// With RETRIEVAL_K 0 each reservation is about $0.0023 (4,000 output tokens at Haiku's price plus a small input),
+// With RETRIEVAL_K 0 each reservation is about $0.00245 (4,000 output tokens at Haiku's price plus a 4,000-token input bound),
 // so exactly one fits under a $0.004 cap. Costs about $0.001 per answered question.
 
 export {}; // a module, so top-level await is allowed
