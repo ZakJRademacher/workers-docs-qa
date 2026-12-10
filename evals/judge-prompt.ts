@@ -67,7 +67,7 @@ export function judgeUserMessageV2(c: JudgeCase, a: Answer): string {
     ? a.sources.map((s) => `[${s.n}] ${escapeTags(s.title)} (${escapeTags(s.url)})\n${s.quotes.map((q) => `  > ${escapeTags(q)}`).join("\n")}`).join("\n")
     : "(none)";
   const text = escapeTags(a.parts.map((p) => p.text).join(""));
-  return `<question>\n${c.question}\n</question>
+  return `<question>\n${escapeTags(c.question)}\n</question>
 
 <should_decline>${c.should_decline ? "yes" : "no"}</should_decline>
 
@@ -84,5 +84,5 @@ export function judgeUserMessageV2(c: JudgeCase, a: Answer): string {
 
 /** A grader call that was paid for but whose reply was unusable. Carries the usage so the caller can still count the cost. */
 export class PaidCallError extends Error {
-  constructor(message: string, public model: string, public usage: { input_tokens: number; output_tokens: number }) { super(message); this.name = "PaidCallError"; }
+  constructor(message: string, public model: string, public usage: { input_tokens: number; output_tokens: number }, public stopReason: string | null = null) { super(message); this.name = "PaidCallError"; }
 }
