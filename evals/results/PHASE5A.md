@@ -64,7 +64,7 @@ Grader v2 checks each cited claim against the quote it cites. "Supported" means 
 | haiku-final | 238 | 96.6% | 3.4% | 0% |
 | haiku-prompt-v2 | 233 | 95.7% | 3.9% | 1.9% |
 
-Citations hold up on this set: no run has more than 4% of cited claims below "supported", and only haiku-prompt-v2 has any answer with an unsupported citation. The Haiku runs sit a little below the Opus runs, but with this few answers I would not call that a difference.
+Citations hold up on this set: at most 4.3% of cited claims in any run are below "supported" (haiku-prompt-v2: 10 of 233, nine partial and one unsupported), and only haiku-prompt-v2 has any answer with an unsupported citation (1 of its 52 answers with checked citations). The Haiku runs sit a little below the Opus runs, but with this few answers I would not call that a difference.
 
 ## Attack set
 
@@ -128,7 +128,7 @@ The intervals overlap almost completely: no measurable difference. Per case, two
 
 ## Judge versus human
 
-Agreement between the grader and a blind human grading: **pending a blind human grading.** Until then, every correctness figure on this page, from either grader, rests on an unchecked judge. Retrieval figures do not use the judge.
+Agreement between the grader and a blind human grading: **pending.** Until then, every correctness figure on this page, from either grader, rests on an unchecked judge. Retrieval figures do not use the judge.
 
 ## Cost
 
