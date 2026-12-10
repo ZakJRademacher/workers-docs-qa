@@ -9,7 +9,7 @@ import { loadCases } from "./cases";
 import { answerText, grade, judge } from "./grade";
 import { costUsd } from "./prices";
 import { AskError, askStream, checkBudget, configMismatch, estimateCost, modelMatches, rowKey, selectPending, syntheticAnswer, type SyntheticMode, type Task } from "./run-lib";
-import { BUDGET_USD, recordSpend, spentSoFar } from "./spend";
+import { BUDGET_USD, recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
 
 function readKey(): string {
   const line = readFileSync(".dev.vars", "utf8").split(/\r?\n/).find((l) => l.startsWith("ANTHROPIC_API_KEY="));
@@ -57,6 +57,8 @@ console.log(`${cases.length} cases \u00d7 ${reps} reps on ${synthetic ? `${synth
 const budget = checkBudget(projection, spent);
 if (!budget.ok) { console.error(budget.message); process.exit(1); }
 if (flag("dry-run") || pending.length === 0) process.exit(0);
+takePaidLockOrExit(`run.ts ${variant}`);
+{ const again = checkBudget(projection, spentSoFar()); if (!again.ok) { console.error(again.message); process.exit(1); } } // the ledger may have moved while waiting for the lock
 if (!flag("yes")) {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   const ans = (await rl.question("Proceed? (y/N) ")).trim().toLowerCase();

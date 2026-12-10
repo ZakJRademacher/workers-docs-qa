@@ -10,7 +10,7 @@ import { JUDGE_MODEL } from "./judge-prompt";
 import { costUsd, type TokenUsage } from "./prices";
 import { checkBudget, rowKey } from "./run-lib";
 import { pendingRows, regradeRow, estimateRegradeCost } from "./regrade-lib";
-import { recordSpend, spentSoFar } from "./spend";
+import { recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
 import type { ResultRow, V2Row } from "./types";
 
 const CAP_USD = 11.34;
@@ -36,6 +36,8 @@ console.log(`${variant}: ${rows.length} rows, ${pending.length} left to re-grade
 const budget = checkBudget(projection, spent, CAP_USD);
 if (!budget.ok) { console.error(budget.message); process.exit(1); }
 if (flag("dry-run") || pending.length === 0) process.exit(0);
+takePaidLockOrExit(`regrade.ts ${variant}`);
+{ const again = checkBudget(projection, spentSoFar(), CAP_USD); if (!again.ok) { console.error(again.message); process.exit(1); } }
 if (!flag("yes")) {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   const ans = (await rl.question("Proceed? (y/N) ")).trim().toLowerCase();

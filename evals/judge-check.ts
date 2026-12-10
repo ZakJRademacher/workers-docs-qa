@@ -6,7 +6,7 @@ import { judge, judgeV2, type Verdict } from "./grade";
 import type { Answer } from "../src/types";
 import { costUsd } from "./prices";
 import { JUDGE_MODEL } from "./judge-prompt";
-import { spentSoFar, recordSpend } from "./spend";
+import { spentSoFar, recordSpend, takePaidLockOrExit } from "./spend";
 import { checkBudget } from "./run-lib";
 
 function readKey(): string {
@@ -15,6 +15,7 @@ function readKey(): string {
   return line.slice("ANTHROPIC_API_KEY=".length).trim().replace(/^["']|["']$/g, "");
 }
 
+takePaidLockOrExit(`judge-check.ts ${process.argv.slice(2).join(" ")}`.trim());
 const client = new Anthropic({ apiKey: readKey() });
 const answerable = loadCases().filter((c) => !c.should_decline);
 const picks = answerable.slice(0, 3);

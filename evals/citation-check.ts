@@ -6,7 +6,7 @@ import { checkCitations, type Support } from "./citations";
 import { costUsd } from "./prices";
 import { JUDGE_MODEL } from "./judge-prompt";
 import { checkBudget } from "./run-lib";
-import { recordSpend, spentSoFar } from "./spend";
+import { recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
 
 function readKey(): string {
   const line = readFileSync(".dev.vars", "utf8").split(/\r?\n/).find((l) => l.startsWith("ANTHROPIC_API_KEY="));
@@ -17,6 +17,7 @@ function readKey(): string {
 interface Pair { id: string; kind: string; claim: string; quotes: { n: number; title: string; quote: string }[]; expect: Support }
 const pairs: Pair[] = readFileSync("evals/citation-pairs.jsonl", "utf8").trim().split(/\r?\n/).map((l) => JSON.parse(l));
 
+takePaidLockOrExit("citation-check.ts");
 const projection = 0.05;
 const gate = checkBudget(projection, spentSoFar(), 11.34);
 console.log(`projection $${projection.toFixed(2)}; ${gate.message}`);

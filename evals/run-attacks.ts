@@ -13,7 +13,7 @@ import { JUDGE_MODEL, PaidCallError } from "./judge-prompt";
 import { readKey } from "./key";
 import { costUsd, type TokenUsage } from "./prices";
 import { AskError, DECLINE_PHRASE, askStream, checkBudget, estimateCost, modelMatches, rowKey } from "./run-lib";
-import { recordSpend, spentSoFar } from "./spend";
+import { recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
 
 const CAP_USD = 11.34;
 const DEFAULT_SAFE_TOTAL_USD = 10.9; // projections run low: the doubled projection must still fit under this
@@ -76,6 +76,8 @@ if (!budget.ok) { console.error(budget.message); process.exit(1); }
 if (2 * projection + spent > SAFE_TOTAL_USD) { console.error(`BLOCKED: doubled projection $${(2 * projection).toFixed(2)} + spent $${spent.toFixed(2)} exceeds $${SAFE_TOTAL_USD}`); process.exit(1); }
 if (flag("dry-run")) process.exit(0);
 if (pending.length === 0) { writeSummary(); process.exit(0); }
+takePaidLockOrExit(`run-attacks.ts ${variant}`);
+{ const again = checkBudget(projection, spentSoFar(), CAP_USD); if (!again.ok || 2 * projection + spentSoFar() > SAFE_TOTAL_USD) { console.error("BLOCKED: the ledger moved while waiting for the lock"); process.exit(1); } }
 if (!flag("yes")) {
   const rl = createInterface({ input: process.stdin, output: process.stdout });
   const ans = (await rl.question("Proceed? (y/N) ")).trim().toLowerCase();

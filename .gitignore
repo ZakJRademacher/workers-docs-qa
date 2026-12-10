@@ -3,3 +3,5 @@ node_modules/
 .dev.vars
 .cache/
 data/chunks.jsonl
+
+evals/results/.paid-run.lock
