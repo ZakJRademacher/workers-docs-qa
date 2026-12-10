@@ -76,7 +76,7 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps): Pro
     try {
       const config = parseConfig(env);
       const chunks = config.k === 0 ? [] : await retrieve(env, question, config);
-      const params = buildAnswerParams(question, chunks, env.ANSWER_MODEL || "claude-opus-5-5", env.ANSWER_EFFORT || "low");
+      const params = buildAnswerParams(question, chunks, env.ANSWER_MODEL || "claude-haiku-5-5", env.ANSWER_EFFORT || "low");
       let firstTokenAt: number | undefined;
       const pending: Promise<void>[] = [];
       const message = await streamAnswer(params, (text) => {
