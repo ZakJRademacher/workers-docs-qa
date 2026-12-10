@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { pendingRows, regradeRow, estimateRegradeCost } from "../evals/regrade-lib";
 import { summarizeV2 } from "../evals/summarize-lib";
 import { compareRuns } from "../evals/compare-lib";
-import { estimateCost } from "../evals/run-lib";
+import { wouldPassCap } from "../evals/run-lib";
 import type { V2Row } from "../evals/types";
 
 const usage = { input_tokens: 1000, output_tokens: 100 };
@@ -70,5 +70,17 @@ describe("compareRuns on V2 rows", () => {
 });
 
 describe("estimateRegradeCost", () => {
-  it("is two judge-only calls per row", () => expect(estimateRegradeCost(60)).toBeCloseTo(2 * estimateCost(60, 1, "none")));
+  it("is $0.013 a row, close to the measured opus-final re-grade ($0.769 for 60 rows)", () => {
+    expect(estimateRegradeCost(60)).toBeCloseTo(0.78);
+    expect(Math.abs(estimateRegradeCost(60) - 0.769)).toBeLessThan(0.05);
+  });
+});
+
+describe("wouldPassCap", () => {
+  it("stops when spent + measured + in-flight + this row would pass the cap", () => {
+    expect(wouldPassCap(10, 0.5, 0, 0.5, 11.34)).toBe(false);
+    expect(wouldPassCap(10, 0.8, 0, 0.5, 11.34)).toBe(true);
+    expect(wouldPassCap(10, 0.3, 2, 0.5, 11.34)).toBe(true); // two rows already running count
+    expect(wouldPassCap(10, 0.3, 0, 0.5, 11.34)).toBe(false);
+  });
 });

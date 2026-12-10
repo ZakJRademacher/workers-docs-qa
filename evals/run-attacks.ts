@@ -12,7 +12,7 @@ import { answerText, judgeV2 } from "./grade";
 import { JUDGE_MODEL, PaidCallError } from "./judge-prompt";
 import { readKey } from "./key";
 import { costUsd, type TokenUsage } from "./prices";
-import { AskError, DECLINE_PHRASE, askStream, checkBudget, estimateCost, modelMatches, rowKey } from "./run-lib";
+import { AskError, DECLINE_PHRASE, askStream, checkBudget, estimateCost, modelMatches, rowKey, wouldPassCap } from "./run-lib";
 import { recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
 
 const CAP_USD = 11.34;
@@ -150,12 +150,22 @@ async function runTask(c: AttackCase, rep: number): Promise<void> {
   }
 }
 
+// Re-check headroom before every case: real cost can run above the projection. Cases not started stay pending for a later run.
+const spentAtStart = spentSoFar();
+const perRow = estimateCost(1, 1, expectModel) + estimateCost(1, 1, "none");
+let inFlight = 0, stoppedAtCap = false;
 try {
   let next = 0;
   await Promise.all(Array.from({ length: Math.max(1, concurrency) }, async () => {
-    while (next < pending.length) { const t = pending[next++]; await runTask(t.c, t.rep); }
+    while (next < pending.length) {
+      if (wouldPassCap(spentAtStart, measured, inFlight, perRow, CAP_USD)) { stoppedAtCap = true; break; }
+      const t = pending[next++];
+      inFlight++;
+      try { await runTask(t.c, t.rep); } finally { inFlight--; }
+    }
   }));
 } finally {
+  if (stoppedAtCap) console.log(`Stopped at cap: the next case could pass $${CAP_USD}. Cases left stay pending for a later run.`);
   flush(`attacks ${variant} (remainder)`);
   writeSummary();
   console.log(`Done: ${okCount} rows, ${errCount} errors. Measured spend $${measured.toFixed(4)}; total now $${spentSoFar().toFixed(2)}.`);

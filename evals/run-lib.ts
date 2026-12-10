@@ -66,6 +66,11 @@ export function checkBudget(projection: number, spent: number, cap = BUDGET_USD)
     : { ok: true, message: "within budget" };
 }
 
+/** True when starting one more row could take the ledger past the cap: spent at start + measured so far + the rows already in flight + this row, each at its estimate. */
+export function wouldPassCap(spentAtStart: number, measured: number, inFlight: number, perRow: number, cap: number): boolean {
+  return spentAtStart + measured + (inFlight + 1) * perRow > cap;
+}
+
 // ---- model check ----
 export function modelMatches(actual: string, expected: string): boolean {
   return actual === expected || new RegExp(`^${expected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-\\d{8}$`).test(actual);

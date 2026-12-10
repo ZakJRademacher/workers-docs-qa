@@ -8,7 +8,7 @@ import { loadCases } from "./cases";
 import { readKey } from "./key";
 import { JUDGE_MODEL } from "./judge-prompt";
 import { costUsd, type TokenUsage } from "./prices";
-import { checkBudget, rowKey } from "./run-lib";
+import { checkBudget, rowKey, wouldPassCap } from "./run-lib";
 import { pendingRows, regradeRow, estimateRegradeCost } from "./regrade-lib";
 import { recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
 import type { ResultRow, V2Row } from "./types";
@@ -76,12 +76,22 @@ async function one(r: ResultRow): Promise<void> {
   }
 }
 
+// Re-check headroom before every row: real cost can run above the projection. Rows not started stay pending for a later run.
+const spentAtStart = spentSoFar();
+const perRow = estimateRegradeCost(1);
+let inFlight = 0, stoppedAtCap = false;
 try {
   let next = 0;
   await Promise.all(Array.from({ length: Math.max(1, concurrency) }, async () => {
-    while (next < pending.length) await one(pending[next++]);
+    while (next < pending.length) {
+      if (wouldPassCap(spentAtStart, measured, inFlight, perRow, CAP_USD)) { stoppedAtCap = true; break; }
+      const r = pending[next++];
+      inFlight++;
+      try { await one(r); } finally { inFlight--; }
+    }
   }));
 } finally {
+  if (stoppedAtCap) console.log(`Stopped at cap: the next row could pass $${CAP_USD}. Rows left stay pending for a later run.`);
   flush(`regrade ${variant} v2 (remainder)`);
   console.log(`Done: ${okCount} rows, ${errCount} errors. Measured spend $${measured.toFixed(4)}; total now $${spentSoFar().toFixed(2)}.`);
 }

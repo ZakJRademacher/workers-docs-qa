@@ -4,7 +4,7 @@ import type { EvalCase } from "./cases";
 import { checkCitations } from "./citations";
 import { gradeV2, judgeV2 } from "./grade";
 import { PaidCallError } from "./judge-prompt";
-import { estimateCost, rowKey } from "./run-lib";
+import { rowKey } from "./run-lib";
 import type { TokenUsage } from "./prices";
 import type { ResultRow, V2Row } from "./types";
 
@@ -40,7 +40,8 @@ export async function regradeRow(
   };
 }
 
-/** Two grader calls per row, at the judge-only estimate. */
+/** About $0.013 per row. Measured: the opus-final re-grade cost $0.769 for 60 rows ($0.0128 a row; the old two-judge-calls estimate said $0.492), because v2 prompts carry the cited quotes. */
+export const REGRADE_USD_PER_ROW = 0.013;
 export function estimateRegradeCost(n: number): number {
-  return 2 * estimateCost(n, 1, "none");
+  return n * REGRADE_USD_PER_ROW;
 }
