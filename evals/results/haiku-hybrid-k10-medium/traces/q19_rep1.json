@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How many environment variables and secrets can a Worker have on the free plan, and where do I put secrets for local development?"
+  },
+  {
+    "role": "assistant",
+    "content": "On the Workers Free plan, a Worker can have 64 variables per Worker (secrets + text). The Paid plan allows 128.\n\nFor local development, put secrets in a `.dev.vars` or `.env` file in the same directory as the Wrangler configuration file. Choose to use either `.dev.vars` or `.env` but not both. These files should be added to your project's `.gitignore` file, since they should not be committed to git.\n\nUse the same secret names in production: [Secrets](/workers/configuration/secrets/) can be uploaded with Wrangler or defined in the Cloudflare dashboard for production and `.dev.vars` for local development."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/wrangler/system-environment-variables/",
+      "https://developers.cloudflare.com/workers/best-practices/#store-secrets-with-wrangler-secret-not-in-source",
+      "https://developers.cloudflare.com/workers/platform/limits/#environment-variables",
+      "https://developers.cloudflare.com/workers/local-development/environment-variables/#basic-setup",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/#variables-secrets-and-bindings",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/platform/deploy-buttons/#worker-environment-variables-and-secrets",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/vercel-to-workers/#move-environment-variables-and-secrets"
+    ]
+  }
+]

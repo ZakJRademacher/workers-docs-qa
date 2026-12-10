@@ -1,0 +1,105 @@
+{
+  "counts": {
+    "cases": 20,
+    "rows": 40,
+    "truncated": 0,
+    "errors_unresolved": 0,
+    "errors_by_class": {}
+  },
+  "metrics": {
+    "correct": 0.9,
+    "correct_strict": 0.825,
+    "retrieval_hit": 1,
+    "cited_expected": 0.9166666666666666,
+    "declined_ok": 1
+  },
+  "correct_strict": {
+    "value": 0.825,
+    "ci": [
+      0.6113705158377042,
+      0.933894902590589
+    ]
+  },
+  "cost": {
+    "answer_per_question": 0.0008880975,
+    "judge_per_question": 0.004035200000000001,
+    "answer_total": 0.0355239,
+    "judge_total": 0.16140800000000002
+  },
+  "first_token_s": {
+    "p50": 2.1500000000000004,
+    "p90": 2.9672
+  },
+  "latency_s": {
+    "p50": 3.0315000000000003,
+    "p90": 4.7097999999999995
+  },
+  "by_tag": {
+    "limits": {
+      "n": 3,
+      "correct": 0.8333333333333334,
+      "correct_strict": 0.8333333333333334,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "config": {
+      "n": 3,
+      "correct": 0.8333333333333334,
+      "correct_strict": 0.6666666666666666,
+      "retrieval_hit": 1,
+      "cited_expected": 0.6666666666666666,
+      "declined_ok": 1
+    },
+    "runtime-api": {
+      "n": 3,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "bindings": {
+      "n": 3,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "dev-workflow": {
+      "n": 3,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": 1,
+      "cited_expected": 1,
+      "declined_ok": 1
+    },
+    "decline": {
+      "n": 2,
+      "correct": 1,
+      "correct_strict": 1,
+      "retrieval_hit": null,
+      "cited_expected": null,
+      "declined_ok": 1
+    },
+    "multi-page": {
+      "n": 3,
+      "correct": 0.6666666666666666,
+      "correct_strict": 0.3333333333333333,
+      "retrieval_hit": 1,
+      "cited_expected": 0.8333333333333334,
+      "declined_ok": 1
+    }
+  },
+  "by_split": {
+    "dev": {
+      "n": 20,
+      "correct": 0.9,
+      "correct_strict": 0.825,
+      "retrieval_hit": 1,
+      "cited_expected": 0.9166666666666666,
+      "declined_ok": 1
+    }
+  }
+}

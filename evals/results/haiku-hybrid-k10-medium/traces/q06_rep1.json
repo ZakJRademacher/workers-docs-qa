@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "Can I raise my Worker's CPU time limit above the default, and which config key sets it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Yes, on the Workers Paid plan you can raise the limit. On the Workers Paid plan, you can increase the maximum CPU time from the default 30 seconds to 5 minutes (300,000 ms). The config key is `cpu_ms`, under `limits`:\n\n```jsonc\n{\n\t\"limits\": {\n\t\t\"cpu_ms\": 300000, // default is 30000 (30 seconds)\n\t},\n}\n```\n\n`cpu_ms` is the maximum CPU time allowed per invocation, in milliseconds. The CPU limit can be set to a maximum of 300,000 milliseconds (5 minutes). You can also change it in the dashboard under **Workers & Pages** > your Worker > **Settings** > CPU time limit. Limits are only enforced when deployed to Cloudflare's network, not in local development."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/#increasing-the-cpu-time-limit",
+      "https://developers.cloudflare.com/workers/platform/limits/#error-exceeded-cpu-time-limit",
+      "https://developers.cloudflare.com/workers/platform/limits/#cpu-time",
+      "https://developers.cloudflare.com/workers/platform/limits/#wall-time-limits-by-invocation-type",
+      "https://developers.cloudflare.com/workers/platform/limits/#worker-startup-time",
+      "https://developers.cloudflare.com/workers/observability/errors/#script-startup-exceeded-cpu-time-limit",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#limits",
+      "https://developers.cloudflare.com/workers/platform/spend-management/#costs-and-timing",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workers",
+      "https://developers.cloudflare.com/workers/platform/limits/#account-plan-limits"
+    ]
+  }
+]
