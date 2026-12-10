@@ -50,6 +50,11 @@ export function parseConfig(env: Pick<Env, "RETRIEVAL_K" | "RETRIEVAL_MODE" | "R
   };
 }
 
+/** No automatic retries: a retry after a lost response would bill twice under one reservation. */
+export function makeAnthropic(apiKey: string): Anthropic {
+  return new Anthropic({ apiKey, maxRetries: 0 });
+}
+
 function badRequest(error: string): Response {
   return Response.json({ error }, { status: 400 });
 }
@@ -72,7 +77,7 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?
   const streamAnswer: StreamAnswer =
     deps?.streamAnswer ??
     ((params, onText, signal) =>
-      new Anthropic({ apiKey: env.ANTHROPIC_API_KEY }).messages.stream(params, { signal }).on("text", onText).finalMessage());
+      makeAnthropic(env.ANTHROPIC_API_KEY).messages.stream(params, { signal }).on("text", onText).finalMessage());
 
   let body: unknown;
   try {

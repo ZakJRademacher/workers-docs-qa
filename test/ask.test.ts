@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { handleAsk, parseK } from "../src/ask";
+import { handleAsk, makeAnthropic, parseK } from "../src/ask";
 import { costUsd } from "../src/prices";
 import type { Chunk } from "../src/types";
 
@@ -29,6 +29,12 @@ async function events(res: Response) {
     return { event: e.replace("event: ", ""), data: JSON.parse(d.replace("data: ", "")) };
   });
 }
+
+describe("makeAnthropic", () => {
+  it("never retries: a retry after a lost response could bill twice under one reservation", () => {
+    expect(makeAnthropic("k").maxRetries).toBe(0);
+  });
+});
 
 describe("parseK", () => {
   it.each([["0", 0], ["8", 8], ["20", 20], ["3", 3], [undefined, 8], ["", 8], ["3.5", 8], ["-1", 8], ["21", 8], ["abc", 8], [" 5", 8]])(
