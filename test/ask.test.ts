@@ -55,6 +55,29 @@ describe("handleAsk", () => {
     expect(retrieve).not.toHaveBeenCalled();
   });
 
+  describe("request size cap", () => {
+    const TOO_BIG = "Questions are limited to 500 characters.";
+    it("413 on a large content-length, before reading, retrieving or reserving", async () => {
+      const retrieve = vi.fn();
+      const budget = okBudget();
+      const r = new Request("https://x/api/ask", { method: "POST", body: JSON.stringify({ question: "q" }), headers: { "content-length": "5000" } });
+      const res = await handleAsk(r, env, { retrieve, streamAnswer: vi.fn(), budget });
+      expect(res.status).toBe(413);
+      expect(await res.json()).toEqual({ error: TOO_BIG });
+      expect(retrieve).not.toHaveBeenCalled();
+      expect(budget.reserve).not.toHaveBeenCalled();
+    });
+    it("413 on a 5,000-character body with no content-length header", async () => {
+      const retrieve = vi.fn();
+      const budget = okBudget();
+      const res = await handleAsk(req({ question: "x".repeat(5000) }), env, { retrieve, streamAnswer: vi.fn(), budget });
+      expect(res.status).toBe(413);
+      expect(await res.json()).toEqual({ error: TOO_BIG });
+      expect(retrieve).not.toHaveBeenCalled();
+      expect(budget.reserve).not.toHaveBeenCalled();
+    });
+  });
+
   it("streams deltas then done", async () => {
     const res = await handleAsk(req({ question: "How fast?" }), env, {
       retrieve: async () => [chunk],

@@ -18,6 +18,7 @@ export interface AskDeps {
   };
 }
 
+const MAX_BODY_CHARS = 4096;
 const GENERIC_ERROR = "Something went wrong answering that. Please try again.";
 const BURST_MESSAGE = "Too many questions at once. Please wait a minute and try again.";
 const REFUSALS: Record<Refusal, string> = {
@@ -79,9 +80,15 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?
     ((params, onText, signal) =>
       makeAnthropic(env.ANTHROPIC_API_KEY).messages.stream(params, { signal }).on("text", onText).finalMessage());
 
+  // Cap the body before parsing it: a declared length first, then the text actually read.
+  const tooBig = () => Response.json({ error: "Questions are limited to 500 characters." }, { status: 413 });
+  const declared = Number(request.headers.get("content-length"));
+  if (request.headers.has("content-length") && declared > MAX_BODY_CHARS) return tooBig();
+  const text = await request.text();
+  if (text.length > MAX_BODY_CHARS) return tooBig();
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(text);
   } catch {
     return badRequest("Please send a JSON body with a question.");
   }
