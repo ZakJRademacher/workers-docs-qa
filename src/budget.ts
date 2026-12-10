@@ -8,6 +8,22 @@ export interface BudgetState {
   visitors: Record<string, number[]>;
 }
 
+/** Daily cap in dollars: plain digits with an optional decimal part. Anything else (missing, blank, hex, exponent, negative) throws, so the budget fails closed. */
+export function parseCapUsd(raw: string | undefined): number {
+  if (raw === undefined || !/^\d+(\.\d+)?$/.test(raw)) throw new Error("DAILY_CAP_USD is not a plain non-negative number");
+  const n = Number(raw);
+  if (!Number.isFinite(n)) throw new Error("DAILY_CAP_USD is invalid");
+  return n;
+}
+
+/** Per-visitor hourly limit: plain digits only, and a safe integer. Anything else throws. */
+export function parseHourlyLimit(raw: string | undefined): number {
+  if (raw === undefined || !/^\d+$/.test(raw)) throw new Error("VISITOR_HOURLY_LIMIT is not a plain non-negative integer");
+  const n = Number(raw);
+  if (!Number.isSafeInteger(n)) throw new Error("VISITOR_HOURLY_LIMIT is too large");
+  return n;
+}
+
 const HOUR_MS = 3_600_000;
 const STALE_MS = 600_000;
 const EPSILON = 1e-9;

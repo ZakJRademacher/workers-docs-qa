@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BudgetCore, type BudgetState } from "../src/budget";
+import { BudgetCore, parseCapUsd, parseHourlyLimit, type BudgetState } from "../src/budget";
 
 const DAY1 = Date.UTC(2026, 11, 10, 12, 0, 0);
 const fresh = (): BudgetState => ({ day: "", spentUsd: 0, open: {}, visitors: {} });
@@ -99,4 +99,16 @@ describe("BudgetCore time handling", () => {
     expect(c.reserve(Date.UTC(2026, 11, 11, 0, 0, 1), "b", 0.007)).toEqual({ ok: false, reason: "daily_cap" });
     expect(c.spentToday(Date.UTC(2026, 11, 11, 0, 10, 1))).toBeCloseTo(0.004, 12);
   });
+});
+
+describe("parseCapUsd", () => {
+  it.each([["2", 2], ["0", 0], ["0.004", 0.004], ["10.50", 10.5]])("accepts %j", (raw, n) => expect(parseCapUsd(raw)).toBe(n));
+  it.each([undefined, "", "  ", "0x10", "1e3", "-1", "1.", ".5", " 2", "2 ", "abc", "Infinity", "NaN", "1,5"])("rejects %j", (raw) =>
+    expect(() => parseCapUsd(raw)).toThrow());
+});
+
+describe("parseHourlyLimit", () => {
+  it.each([["10", 10], ["0", 0], ["2", 2]])("accepts %j", (raw, n) => expect(parseHourlyLimit(raw)).toBe(n));
+  it.each([undefined, "", " ", "0x10", "1e3", "1.5", "-1", "10 ", "abc", "99999999999999999999"])("rejects %j", (raw) =>
+    expect(() => parseHourlyLimit(raw)).toThrow());
 });

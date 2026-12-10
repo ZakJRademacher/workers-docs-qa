@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { BudgetCore, type BudgetState, type Refusal } from "./budget";
+import { BudgetCore, parseCapUsd, parseHourlyLimit, type BudgetState, type Refusal } from "./budget";
 
 export interface BudgetEnv {
   DAILY_CAP_USD?: string;
@@ -9,21 +9,13 @@ export interface BudgetEnv {
 const STATE_KEY = "state";
 const SALT_KEY = "salt";
 
-// Strict: anything missing or odd throws, so the budget fails closed.
-function parseNonNegative(name: string, raw: string | undefined): number {
-  if (raw === undefined || raw.trim() === "") throw new Error(`${name} is not set`);
-  const n = Number(raw);
-  if (!Number.isFinite(n) || n < 0) throw new Error(`${name} is invalid`);
-  return n;
-}
-
 const hex = (bytes: Uint8Array) => [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
 
 export class BudgetDO extends DurableObject<BudgetEnv> {
   private opts() {
     return {
-      capUsd: parseNonNegative("DAILY_CAP_USD", this.env.DAILY_CAP_USD),
-      hourlyLimit: parseNonNegative("VISITOR_HOURLY_LIMIT", this.env.VISITOR_HOURLY_LIMIT),
+      capUsd: parseCapUsd(this.env.DAILY_CAP_USD),
+      hourlyLimit: parseHourlyLimit(this.env.VISITOR_HOURLY_LIMIT),
     };
   }
 
