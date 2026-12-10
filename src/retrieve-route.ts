@@ -29,5 +29,5 @@ export async function handleRetrieve(request: Request, env: Env, retrieve: typeo
   if (question.length === 0 || question.length > 500) return Response.json({ error: "question must be 1-500 characters" }, { status: 400 });
   const config = applyOverrides(parseConfig(env), (body as { config?: unknown }).config);
   const chunks = config.k === 0 ? [] : await retrieve(env, question, config);
-  return Response.json({ config, retrieved: chunks.map((c) => ({ url: c.url, title: titleOf(c) })) });
+  return Response.json({ config, retrieved: chunks.map((c) => ({ id: c.id, url: c.url, title: titleOf(c) })) });
 }

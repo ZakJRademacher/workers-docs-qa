@@ -85,7 +85,7 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps): Pro
       const totalMs = Date.now() - start;
       const answer: Answer = {
         ...toAnswer(message, chunks),
-        retrieved: chunks.map((c) => ({ url: c.url, title: titleOf(c) })),
+        retrieved: chunks.map((c) => ({ id: c.id, url: c.url, title: titleOf(c) })),
         model: message.model,
         stopReason: message.stop_reason ?? "",
         usage: { input_tokens: message.usage.input_tokens, output_tokens: message.usage.output_tokens },

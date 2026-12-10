@@ -20,7 +20,7 @@ describe("syntheticAnswer", () => {
     expect(answerText(a)).toBe("The limit is 128 MB.");
     expect(a.sources).toHaveLength(1);
     expect(a.sources[0]).toMatchObject({ n: 1, url: c.expected_sources[0], title: c.expected_sources[0] });
-    expect(a.retrieved).toEqual([{ url: c.expected_sources[0], title: c.expected_sources[0] }]);
+    expect(a.retrieved).toEqual([{ id: c.expected_sources[0], url: c.expected_sources[0], title: c.expected_sources[0] }]);
     expect(a.model).toBe("none");
     expect(a.stopReason).toBe("end_turn");
     expect(a.usage).toEqual({ input_tokens: 0, output_tokens: 0 });

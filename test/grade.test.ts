@@ -11,7 +11,7 @@ const base: EvalCase = { id: "q01", split: "dev", tags: ["limits"], question: "H
 const decl: EvalCase = { ...base, id: "q27", tags: ["decline"], key_facts: [], expected_sources: [], should_decline: true };
 function ans(sources: string[], retrieved: string[]): Answer {
   return { parts: [{ text: "Hi ", sources: [] }, { text: "there", sources: [1] }], sources: sources.map((url, i) => ({ n: i + 1, url, title: "t", quotes: [] })),
-    retrieved: retrieved.map((url) => ({ url, title: "t" })), model: "m", stopReason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 }, firstTokenMs: 1, totalMs: 1, config: { k: 8, mode: "vector", dedupe: false, effort: "low" } };
+    retrieved: retrieved.map((url) => ({ id: url, url, title: "t" })), model: "m", stopReason: "end_turn", usage: { input_tokens: 1, output_tokens: 1 }, firstTokenMs: 1, totalMs: 1, config: { k: 8, mode: "vector", dedupe: false, effort: "low" } };
 }
 
 describe("codeChecks", () => {

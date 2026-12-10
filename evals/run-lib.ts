@@ -129,7 +129,7 @@ export function syntheticAnswer(c: EvalCase, mode: SyntheticMode): Answer {
   return {
     parts: [{ text, sources: sources.map((s) => s.n) }],
     sources,
-    retrieved: c.expected_sources.map((url) => ({ url, title: url })),
+    retrieved: c.expected_sources.map((url) => ({ id: url, url, title: url })),
     ...base,
   };
 }

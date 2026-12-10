@@ -38,7 +38,7 @@ describe("handleRetrieve", () => {
     expect(r.status).toBe(200);
     const body: any = await r.json();
     expect(body.config).toEqual({ k: 3, mode: "vector", dedupe: false, effort: "low" });
-    expect(body.retrieved).toEqual([{ url: "https://x/a/#h", title: "Page › H" }]);
+    expect(body.retrieved).toEqual([{ id: chunk.id, url: "https://x/a/#h", title: "Page › H" }]);
     expect(retrieve).toHaveBeenCalledWith(env, "q", body.config);
   });
   it("applies valid overrides over the env config and returns the effective config", async () => {

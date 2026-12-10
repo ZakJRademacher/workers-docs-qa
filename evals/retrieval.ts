@@ -18,29 +18,30 @@ if (opt("k") !== undefined) overrides.k = Number(opt("k"));
 if (opt("mode") !== undefined) overrides.mode = opt("mode");
 if (opt("dedupe") !== undefined) overrides.dedupe = opt("dedupe") === "true";
 
-const chunks = readFileSync("data/chunks.jsonl", "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { url: string; text: string });
+const chunks = readFileSync("data/chunks.jsonl", "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { id: string; url: string; text: string });
 const cases = loadCases().filter((c) => !c.should_decline && (split === "all" || c.split === split));
 
 let config: unknown;
-const rows: { id: string; retrieval_hit: number; evidence_hit: number; facts_covered: number; facts_checkable: number; all_facts: number; retrieved: string[] }[] = [];
+const rows: { id: string; retrieval_hit: number; evidence_hit: number; facts_covered: number; facts_checkable: number; all_facts: number; retrieved: { id: string; url: string }[] }[] = [];
 for (const c of cases) {
   const res = await fetch(`${url}/api/retrieve`, {
     method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ question: c.question, ...(Object.keys(overrides).length ? { config: overrides } : {}) }),
   });
   if (!res.ok) { console.error(`${c.id}: HTTP ${res.status} (is the server running with DEBUG_RETRIEVE=true?)`); process.exit(1); }
-  const body = (await res.json()) as { config: unknown; retrieved: { url: string }[] };
-  const urls = body.retrieved.map((r) => r.url);
+  const body = (await res.json()) as { config: unknown; retrieved: { id?: string; url: string }[] };
+  const got = body.retrieved.map((r) => ({ id: r.id, url: r.url }));
+  const urls = got.map((r) => r.url);
   const expected = new Set(c.expected_sources.map(pageUrl));
-  const fcov = factCoverage(c, urls, chunks) ?? { covered: 0, checkable: 0 };
+  const fcov = factCoverage(c, got, chunks) ?? { covered: 0, checkable: 0 };
   rows.push({
     id: c.id,
     retrieval_hit: urls.some((u) => expected.has(pageUrl(u))) ? 1 : 0,
-    evidence_hit: evidenceHit(c, urls, chunks) ?? 0,
+    evidence_hit: evidenceHit(c, got, chunks) ?? 0,
     facts_covered: fcov.covered,
     facts_checkable: fcov.checkable,
     all_facts: fcov.covered === fcov.checkable && fcov.checkable > 0 ? 1 : 0,
-    retrieved: urls,
+    retrieved: got,
   });
   const cfg = JSON.stringify(body.config);
   if (config !== undefined && JSON.stringify(config) !== cfg) { console.error("server config changed mid-run; aborting"); process.exit(1); }

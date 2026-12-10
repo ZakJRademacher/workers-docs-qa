@@ -67,8 +67,8 @@ describe("handleAsk", () => {
     });
     const done = (await events(res)).at(-1)!.data;
     expect(done.retrieved).toEqual([
-      { url: "https://x/a/", title: "Page › H" },
-      { url: "https://x/b/#s", title: "Other › A › B" },
+      { id: "c1", url: "https://x/a/", title: "Page › H" },
+      { id: "c2", url: "https://x/b/#s", title: "Other › A › B" },
     ]);
   });
 
