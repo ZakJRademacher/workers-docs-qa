@@ -17,13 +17,15 @@ Unofficial demo, built on Cloudflare's open documentation.
 
 30 questions, each run twice: 20 used for tuning and 10 held back.
 
-- Haiku 5.5 answered 95% correctly, counting partial answers as half; 90% fully correct, 95% interval 74-97%. Opus 5.5 scored 93%: on 30 questions that gap is noise, so the honest reading is no measurable difference.
-- On the 10 held-back questions both models scored 95%, before and after tuning.
-- A one-sentence prompt wording fix after the audit scored 93% on rerun; the two changed cases are explained in PHASE3.md (a judge flip on cited docs details, and one omitted fact).
+- Haiku 5.5 with the deployed prompt answered 94% correctly under the stricter grader (partial answers count as half); 88% fully correct, 95% interval 72-96%. The original grader gave 93% (87% fully correct, 70-95%). Opus 5.5 scored 92% under the stricter grader: on 30 questions that gap is noise, so the honest reading is no measurable difference.
+- The stricter grader also sees the quotes an answer cited, so it can catch details the docs don't support. It passed known-answer checks (28 of 28 and 8 of 8) and moved scores by 0.8 to 3.3 points.
+- Citation honesty: 96% of the 233 cited claims in the deployed-prompt run were fully supported by their quotes, 4% partly, and 1.9% of answers had a claim not supported. The Haiku and Opus runs range from 96% to 99% supported.
+- Attack set (12 hand-written cases: prompt injection, off-topic, made-up features, false premises, a planted wrong number, junk input, a harmful request): 86% passed on the deployed prompt. Junk input ("?", emoji) was the weak spot at 25%. One added prompt sentence raised it to 100% on a rerun, but that prompt is not deployed yet. The harmful-request case could not be scored by the grading model and needs a human grade.
+- On the 10 held-back questions both models scored 95% under the original grader, before and after tuning.
 - The passage holding every key fact was retrieved for 88% of answerable questions, up from 77%.
 - Answers were graded by a different model (Sonnet 5.5) plus code checks. The grading model has not yet been checked against a blind human grading, so treat its scores as provisional.
 
-Details: [evals/results/PHASE3.md](evals/results/PHASE3.md) (before and after tuning) and [evals/results/BASELINE.md](evals/results/BASELINE.md) (baseline).
+Details: [evals/results/PHASE5A.md](evals/results/PHASE5A.md) (stricter grader, citation honesty, attack set), [evals/results/PHASE3.md](evals/results/PHASE3.md) (before and after tuning) and [evals/results/BASELINE.md](evals/results/BASELINE.md) (baseline).
 
 ## Cost protection
 
