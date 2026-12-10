@@ -2,7 +2,7 @@
 // npx tsx evals/retrieval.ts --variant <name> [--split dev|holdout|all] [--url http://localhost:8792] [--k <n>] [--mode vector|hybrid] [--dedupe true|false]
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { loadCases, pageUrl } from "./cases";
-import { evidenceHit } from "./evidence";
+import { evidenceHit, factCoverage } from "./evidence";
 
 const args = process.argv.slice(2);
 const opt = (name: string, dflt?: string): string | undefined => {
@@ -22,7 +22,7 @@ const chunks = readFileSync("data/chunks.jsonl", "utf8").split("\n").filter(Bool
 const cases = loadCases().filter((c) => !c.should_decline && (split === "all" || c.split === split));
 
 let config: unknown;
-const rows: { id: string; retrieval_hit: number; evidence_hit: number; retrieved: string[] }[] = [];
+const rows: { id: string; retrieval_hit: number; evidence_hit: number; facts_covered: number; facts_checkable: number; all_facts: number; retrieved: string[] }[] = [];
 for (const c of cases) {
   const res = await fetch(`${url}/api/retrieve`, {
     method: "POST", headers: { "content-type": "application/json" },
@@ -32,10 +32,14 @@ for (const c of cases) {
   const body = (await res.json()) as { config: unknown; retrieved: { url: string }[] };
   const urls = body.retrieved.map((r) => r.url);
   const expected = new Set(c.expected_sources.map(pageUrl));
+  const fcov = factCoverage(c, urls, chunks) ?? { covered: 0, checkable: 0 };
   rows.push({
     id: c.id,
     retrieval_hit: urls.some((u) => expected.has(pageUrl(u))) ? 1 : 0,
     evidence_hit: evidenceHit(c, urls, chunks) ?? 0,
+    facts_covered: fcov.covered,
+    facts_checkable: fcov.checkable,
+    all_facts: fcov.covered === fcov.checkable && fcov.checkable > 0 ? 1 : 0,
     retrieved: urls,
   });
   const cfg = JSON.stringify(body.config);
@@ -44,8 +48,10 @@ for (const c of cases) {
 }
 mkdirSync("evals/results/retrieval", { recursive: true });
 writeFileSync(`evals/results/retrieval/${variant}.json`, JSON.stringify({ variant, split, config, cases: rows }, null, 2));
-const rate = (f: "retrieval_hit" | "evidence_hit") => `${rows.filter((r) => r[f]).length}/${rows.length} = ${Math.round((100 * rows.filter((r) => r[f]).length) / rows.length)}%`;
+const rate = (f: "retrieval_hit" | "evidence_hit" | "all_facts") => `${rows.filter((r) => r[f]).length}/${rows.length} = ${Math.round((100 * rows.filter((r) => r[f]).length) / rows.length)}%`;
 console.log(`${variant} ${JSON.stringify(config)}`);
 console.log(`retrieval_hit ${rate("retrieval_hit")}   evidence_hit ${rate("evidence_hit")}`);
 console.log(`retrieval misses: ${rows.filter((r) => !r.retrieval_hit).map((r) => r.id).join(" ") || "none"}`);
+console.log(`all_facts ${rate("all_facts")}`);
 console.log(`evidence misses:  ${rows.filter((r) => !r.evidence_hit).map((r) => r.id).join(" ") || "none"}`);
+console.log(`all-facts misses: ${rows.filter((r) => !r.all_facts).map((r) => `${r.id} (${r.facts_covered}/${r.facts_checkable})`).join(" ") || "none"}`);

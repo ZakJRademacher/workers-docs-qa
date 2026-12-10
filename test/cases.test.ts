@@ -60,9 +60,24 @@ describe("validateCases", () => {
     expect(e).toMatch(/x1/); expect(e).toMatch(/q02.*tag/);
   });
   it("checks evidence quotes are exact substrings of chunk text at that page", () => {
-    const c = valid(); c[0].evidence = [{ url: P1, quote: "10 ms CPU time" }];
-    c[1].evidence = [{ url: P1, quote: "invented fact" }];
+    const c = valid(); c[0].evidence = [{ url: P1, quote: "10 ms CPU time", facts: [0] }];
+    c[1].evidence = [{ url: P1, quote: "invented fact", facts: [0] }];
     const e = validateCases(c, known, chunks).join("\n");
     expect(e).not.toMatch(/q01.*evidence/); expect(e).toMatch(/q02.*evidence/);
+  });
+  it("requires every evidence item to have a non-empty facts array of valid key_facts indices", () => {
+    const c = valid();
+    c[0].evidence = [{ url: P1, quote: "a", facts: [] }];
+    c[1].evidence = [{ url: P1, quote: "a", facts: [1] }];
+    c[2].evidence = [{ url: P1, quote: "a" } as any];
+    c[3].evidence = [{ url: P1, quote: "a", facts: [0, 0.5] }];
+    c[4].evidence = [{ url: P1, quote: "a", facts: [0] }];
+    const e = validateCases(c, known).join("\n");
+    expect(e).toMatch(/q01.*facts/); expect(e).toMatch(/q02.*facts/); expect(e).toMatch(/q03.*facts/); expect(e).toMatch(/q04.*facts/);
+    expect(e).not.toMatch(/q05.*facts/);
+  });
+  it("does not error when a key fact has no supporting quote", () => {
+    const c = valid(); c[0].key_facts = ["a", "b"]; c[0].evidence = [{ url: P1, quote: "a", facts: [0] }];
+    expect(validateCases(c, known).join("\n")).not.toMatch(/q01/);
   });
 });

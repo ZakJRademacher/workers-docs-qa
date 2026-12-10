@@ -12,7 +12,7 @@ export interface EvalCase {
   expected_sources: string[]; // page URLs, no anchor
   should_decline: boolean;
   /** Quotes from the docs that back the key facts; checked against the chunks. */
-  evidence?: { url: string; quote: string }[];
+  evidence?: { url: string; quote: string; facts: number[] }[];
 }
 
 export function loadCases(path = "evals/cases.jsonl"): EvalCase[] {
@@ -43,6 +43,13 @@ export function validateCases(
     }
     for (const u of c.expected_sources) {
       if (!knownPageUrls.has(u)) errors.push(`${c.id}: unknown source page ${u}`);
+    }
+    if (!c.should_decline) {
+      for (const [i, e] of (c.evidence ?? []).entries()) {
+        const f = e.facts;
+        const ok = Array.isArray(f) && f.length > 0 && f.every((n) => Number.isInteger(n) && n >= 0 && n < c.key_facts.length);
+        if (!ok) errors.push(`${c.id}: evidence item ${i} needs a non-empty facts array of valid key_facts indices`);
+      }
     }
     if (chunks && c.evidence) {
       for (const e of c.evidence) {

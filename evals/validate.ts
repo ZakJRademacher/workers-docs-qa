@@ -12,6 +12,12 @@ if (errors.length) {
   console.error(errors.join("\n"));
   process.exit(1);
 }
+for (const c of cases) {
+  if (c.should_decline) continue;
+  c.key_facts.forEach((_, i) => {
+    if (!(c.evidence ?? []).some((e) => e.facts.includes(i))) console.log(`${c.id} fact ${i} has no supporting quote`);
+  });
+}
 
 function render(cases: EvalCase[]): string {
   const out: string[] = ["# Eval cases (draft for review)", ""];
