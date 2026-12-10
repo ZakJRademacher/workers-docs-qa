@@ -11,7 +11,7 @@ Unofficial demo, built on Cloudflare's open documentation.
 ## How it works
 
 - Retrieval: keyword search (D1 FTS5) and vector search (Workers AI bge-base-en-v1.5 embeddings in Vectorize) are fused by reciprocal rank. Duplicate passages are removed and the top 10 go to the model.
-- Answers: Claude Haiku 5.5, using Anthropic citations, so each claim points to its docs section.
+- Answers: Claude Haiku 5.5, using Anthropic citations, so answers cite the docs sections they draw on.
 
 ## Eval results
 
@@ -28,7 +28,7 @@ Details: [evals/results/PHASE3.md](evals/results/PHASE3.md) (before and after tu
 
 - A burst limit of 5 questions a minute per visitor.
 - 10 questions per visitor per hour.
-- A $2 daily spending cap, held in a Durable Object. Before anything else runs, it reserves an upper bound on the answer's cost (the question, the largest the retrieved passages can be, and the full answer length), and it records the real cost afterwards. A visitor who is refused never reaches retrieval or the model.
+- A $2 daily spending cap, held in a Durable Object. After the burst limit and input checks, and before retrieval or the model runs, it reserves an upper bound on the answer's cost (the question, the largest the retrieved passages can be, and the full answer length), and it records the real cost afterwards. A visitor who is refused never reaches retrieval or the model.
 - The $2 cap covers the Anthropic answer cost. Retrieval uses Cloudflare's own metered services and runs only after a question is admitted.
 
 The hourly and daily counts keep only a salted hash of the visitor's IP address. The per-minute burst limit uses Cloudflare's rate limiter, which keys on the IP for its 60-second window.
