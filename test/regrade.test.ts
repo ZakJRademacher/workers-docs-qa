@@ -79,7 +79,7 @@ describe("estimateRegradeCost", () => {
 describe("wouldPassCap", () => {
   it("stops when spent + measured + in-flight + this row would pass the cap", () => {
     expect(wouldPassCap(10, 0.5, 0, 0.5, 11.34)).toBe(false);
-    expect(wouldPassCap(10, 0.8, 0, 0.5, 11.34)).toBe(true);
+    expect(wouldPassCap(10, 0.9, 0, 0.5, 11.34)).toBe(true);
     expect(wouldPassCap(10, 0.3, 2, 0.5, 11.34)).toBe(true); // two rows already running count
     expect(wouldPassCap(10, 0.3, 0, 0.5, 11.34)).toBe(false);
   });
