@@ -22,7 +22,7 @@ Run on 2026-12-09 against the Workers docs at commit `ae1044c`, before any tunin
 | Answer cost per question | $0.0308 | $0.0008 | $0.0013 |
 | Judge cost per question | $0.0040 | $0.0036 | $0.0030 |
 
-"Passage with the answer retrieved" counts a hit when a retrieved chunk contains one of the case's supporting quotes from the docs, which is stricter than "right page". It's computed from the same runs by `npx tsx evals/evidence-hit.ts <variant>`. It is still lenient on two-part questions: q19 counts as a hit because the passage for one of its two facts was retrieved.
+"Passage with the answer retrieved" counts a hit when a retrieved chunk contains one of the case's supporting quotes from the docs. **Correction (phase 3):** the 88% above over-counts, for two reasons found later. These baseline runs recorded chunk URLs, not chunk ids, and 475 URLs are shared by several chunks (a long section splits into chunks under one anchor), so a sibling chunk counted as a hit. And one hit was enough even on two-part questions. Re-measured with chunk ids and a "every key fact covered" rule using the free retrieval-only check (vector retrieval is deterministic: it reproduced these runs' retrieved lists exactly), the baseline covers every fact on **13 of 18** answerable dev cases (72%), not 88%. See `PHASE3.md`.
 
 Measured cost of these three runs: **$2.48** (Opus $2.09, Haiku $0.26, control $0.13). All eval spend so far, including the harness checks and pilot: $3.17 of the $30 budget.
 
@@ -39,7 +39,7 @@ Measured cost of these three runs: **$2.48** (Opus $2.09, Haiku $0.26, control $
 | q19 (two-part: free-plan variable limit + where local secrets go) | Both models answered the secrets half and said the docs don't give the limit. | All 8 retrieved chunks are about local secrets, and several are the same paragraph repeated on different pages. The limits table row never made the top 8. 162 of the 4,110 chunks are exact copies of another chunk's text. |
 | q18 (free-plan Cron Trigger count + how to declare them) | Both models gave the config but not the limit of 5. | All 8 chunks came from Cron Trigger pages; the limits table wasn't retrieved. |
 | q28 (`wrangler deploy --tag` + reading it in the Worker) | Both models found the version metadata binding but said `--tag` only exists on `wrangler preview`. | The `wrangler deploy` flag list wasn't retrieved. The question names an exact flag, which keyword search usually catches and vector search often misses. |
-| q13 (which config keys are required) | Both models said the docs don't list required keys (Opus: partial and wrong; Haiku: wrong twice). | **The answer was retrieved** (rank 6, a 290-character chunk under the heading "Inheritable keys") and the model still missed it. The answer model runs at `effort: low`. |
+| q13 (which config keys are required) | Both models said the docs don't list required keys (Opus: partial and wrong; Haiku: wrong twice). | The answer wasn't retrieved. **Correction (phase 3):** this row first said the answer was retrieved and ignored. That was wrong: the retrieved chunk was a sibling under the same `#inheritable-keys` anchor (build-step settings), not the short note that lists the required keys. URL matching couldn't tell them apart. |
 | q06, Haiku only, one of two repeats | Right key, default and maximum, plus an invented dashboard path for changing the limit. Graded wrong. | The model added a detail the docs don't support. |
 
 ## Judge check against a human
