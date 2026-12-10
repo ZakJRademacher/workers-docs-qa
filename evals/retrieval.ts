@@ -23,7 +23,7 @@ const chunks = readFileSync("data/chunks.jsonl", "utf8").split("\n").filter(Bool
 const cases = loadCases().filter((c) => !c.should_decline && (split === "all" || c.split === split));
 
 let config: unknown;
-const rows: { id: string; retrieval_hit: number; evidence_hit: number; facts_covered: number; facts_checkable: number; all_facts: number; retrieved: { id: string; url: string }[] }[] = [];
+const rows: { id: string; retrieval_hit: number; evidence_hit: number; facts_covered: number; facts_checkable: number; all_facts: number; retrieved: { id?: string; url: string }[] }[] = [];
 for (const c of cases) {
   const res = await fetch(`${url}/api/retrieve`, {
     method: "POST", headers: { "content-type": "application/json" },

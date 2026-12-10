@@ -8,5 +8,5 @@
     "skipLibCheck": true,
     "types": ["@cloudflare/workers-types"]
   },
-  "include": ["src", "ingest", "test", "scripts", "vitest.config.ts"]
+  "include": ["src", "ingest", "test", "scripts", "evals", "vitest.config.ts"]
 }
