@@ -86,3 +86,12 @@ Phase 3 eval spend: $2.89 (Haiku development runs $0.38, final runs $2.51). Tota
 - `haiku-hybrid-k10/`, `haiku-hybrid-k10-medium/`: development answer runs.
 - `opus-final/`, `haiku-final/`: final runs on all 30 cases, each with `config.json`, `results.jsonl`, `summary.json`, `REVIEW.md` and traces.
 - Commands: `npx tsx evals/retrieval.ts`, `npx tsx evals/compare.ts <before> <after> --split dev`, `npx tsx evals/evidence-hit.ts <variant>`.
+
+## Prompt wording change (2026-12-10)
+
+A pre-publish audit found the model calling the retrieved passages "the documents you uploaded". The system prompt gained one sentence saying the documents are passages a docs search returned, not the visitor's. Rerun on Haiku (`haiku-prompt-v2`, 60 rows, $0.28): 95% to 93%. The wording is fixed (checked by hand on the question that showed it).
+
+Neither changed case comes from the new sentence:
+
+- **q05** rep 1 went from correct to wrong. The answer had both key facts. The judge marked it down for extra details (`?format=json`, Local Explorer, minimum Wrangler 4.139.0) that are in the docs and were cited, and that it had accepted in the previous run. The judge sees only the answer key, not the retrieved passages, so it can't tell cited docs details from invented ones. This is a judge weakness, and one more reason the human grading check matters.
+- **q19** rep 1 went from correct to partial: the answer left out the 5 KB per-variable size. Ordinary run-to-run variation.

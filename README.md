@@ -19,6 +19,7 @@ Unofficial demo, built on Cloudflare's open documentation.
 
 - Haiku 5.5 answered 95% correctly, counting partial answers as half; 90% fully correct, 95% interval 74-97%. Opus 5.5 scored 93%: on 30 questions that gap is noise, so the honest reading is no measurable difference.
 - On the 10 held-back questions both models scored 95%, before and after tuning.
+- A one-sentence prompt wording fix after the audit scored 93% on rerun; the two changed cases are explained in PHASE3.md (a judge flip on cited docs details, and one omitted fact).
 - The passage holding every key fact was retrieved for 88% of answerable questions, up from 77%.
 - Answers were graded by a different model (Sonnet 5.5) plus code checks. The grading model has not yet been checked against a blind human grading, so treat its scores as provisional.
 

@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "Which keys do I have to set in my Wrangler config to deploy a Worker?"
+  },
+  {
+    "role": "assistant",
+    "content": "The docs name two mandatory fields for a Wrangler configuration file. The two mandatory fields are:\n- [`name`](/workers/wrangler/configuration/#inheritable-keys)\n\nSet this to the name of the Worker you want to deploy to.\n- [`compatibility_date`](/workers/configuration/compatibility-dates/). Otherwise, set it to the current date.\n\nYou also need an entry point. Only required if your [Wrangler configuration file](/workers/wrangler/configuration/) does not include a `main` key (for example, `main = \"index.js\"`). So if your config has no `main` key, pass the entry point path to `wrangler deploy` instead."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#preview",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#configuring-different-environments-in-wrangler",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#top-level-only-keys",
+      "https://developers.cloudflare.com/workers/testing/test-server/migrate-from-create-test-harness/#declare-the-secrets-that-tests-read-from-files",
+      "https://developers.cloudflare.com/workers/best-practices/#configure-environments-deliberately",
+      "https://developers.cloudflare.com/workers/observability/issues/#enable-issues",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#deploy",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/#project-configuration",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/vite-plugin/reference/cloudflare-environments/"
+    ]
+  }
+]

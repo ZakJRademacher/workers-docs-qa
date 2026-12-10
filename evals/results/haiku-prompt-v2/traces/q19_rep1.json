@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How many environment variables and secrets can a Worker have on the free plan, and where do I put secrets for local development?"
+  },
+  {
+    "role": "assistant",
+    "content": "On the free plan, a Worker can have 64 variables per Worker (secrets + text). The paid plan allows 128.\n\nFor local development, put secrets for use in local development in either a `.dev.vars` file or a `.env` file, in the same directory as the Wrangler configuration file. Choose to use either `.dev.vars` or `.env` but not both. Keep these files out of version control: Add `.dev.vars*` and `.env*` to your project's `.gitignore` file.\n\nUse the dotenv format, for example:\n\n```bash\nSECRET_KEY=\"value\"\nAPI_TOKEN=\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\"\n```\n\nTo set different secrets for each Cloudflare environment, create files named `.dev.vars.<environment-name>` or `.env.<environment-name>`."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/wrangler/system-environment-variables/",
+      "https://developers.cloudflare.com/workers/best-practices/#store-secrets-with-wrangler-secret-not-in-source",
+      "https://developers.cloudflare.com/workers/platform/limits/#environment-variables",
+      "https://developers.cloudflare.com/workers/local-development/environment-variables/#basic-setup",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/#variables-secrets-and-bindings",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/platform/deploy-buttons/#worker-environment-variables-and-secrets",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/vercel-to-workers/#move-environment-variables-and-secrets"
+    ]
+  }
+]

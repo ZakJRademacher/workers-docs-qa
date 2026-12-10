@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How do I make my Worker present a client certificate when it calls a backend that requires mTLS?"
+  },
+  {
+    "role": "assistant",
+    "content": "To have your Worker present a client certificate to a backend that requires mTLS, you upload the certificate, bind it in your Wrangler config, and call the backend through the binding's `fetch()`.\n\n1. **Upload the certificate.** Use `npx wrangler mtls-certificate upload --cert cert.pem --key key.pem --name my-origin-cert`. Certificate IDs are displayed after uploading, and can also be viewed with the command `wrangler mtls-certificate list`. Note that the certificate and private keys must be in separate (typically `.pem`) files when uploading. The upload requires the SSL and Certificates Edit API token scope, which is set automatically if you are using the OAuth flow triggered by `wrangler login`.\n\n2. **Add the binding in your Wrangler config.** Add an entry to `mtls_certificates` with a `binding` name and the `certificate_id` from the upload step:\n\n```jsonc\n{\n\t\"mtls_certificates\": [\n\t\t{\n\t\t\t\"binding\": \"MY_CERT\",\n\t\t\t\"certificate_id\": \"<CERTIFICATE_ID>\"\n\t\t}\n\t]\n}\n```\n\n3. **Call the backend through the binding.** Adding an mTLS certificate binding includes a variable in the Worker's environment on which the `fetch()` method is available. This `fetch()` method uses the standard Fetch API and has the exact same signature as the global `fetch`, but always presents the client certificate when establishing the TLS connection.\n\nTwo limitations to keep in mind: mTLS for Workers cannot be used for requests made to a service that is a proxied zone on Cloudflare. If your Worker presents a client certificate to a service proxied by Cloudflare, Cloudflare will return a `520` error. Also, there is no current local simulation for mTLS bindings."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/mTLS/",
+      "https://developers.cloudflare.com/workers/wrangler/commands/certificates/#mtls-certificate",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#mtls-certificates",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/mTLS/",
+      "https://developers.cloudflare.com/workers/wrangler/commands/certificates/#cert",
+      "https://developers.cloudflare.com/workers/wrangler/commands/certificates/",
+      "https://developers.cloudflare.com/workers/configuration/integrations/external-services/#authentication",
+      "https://developers.cloudflare.com/workers/configuration/integrations/apis/#authentication",
+      "https://developers.cloudflare.com/workers/local-development/#mtlsworkerswranglerconfigurationmtls-certificates",
+      "https://developers.cloudflare.com/workers/databases/connecting-to-databases/#authentication"
+    ]
+  }
+]

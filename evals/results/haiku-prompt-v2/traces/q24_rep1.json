@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "When I call get() on a Worker Loader binding, do I need to await the result before sending requests to it?"
+  },
+  {
+    "role": "assistant",
+    "content": "No, you don't need to await it. The stub is returned synchronously—you do not have to await it. If the Worker is not loaded yet, requests made to the stub will wait for the Worker to load before being delivered. However, if loading fails, the request will throw an exception.\n\nNote that the stub itself is not a guarantee of a single isolate: it is never guaranteed that two requests will go to the same isolate."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/worker-loader/#get",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/worker-loader/#basic-usage",
+      "https://developers.cloudflare.com/workers/testing/miniflare/writing-tests/#interacting-with-bindings",
+      "https://developers.cloudflare.com/workers/static-assets/routing/worker-script/#run-worker-before-each-request",
+      "https://developers.cloudflare.com/workers/best-practices/#always-await-or-waituntil-your-promises",
+      "https://developers.cloudflare.com/workers/static-assets/binding/#fetch",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/worker-loader/#configuration",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/analytics-sql/#use-the-binding",
+      "https://developers.cloudflare.com/workers/runtime-apis/fetch/",
+      "https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/#test-scheduled-handlers-locally"
+    ]
+  }
+]

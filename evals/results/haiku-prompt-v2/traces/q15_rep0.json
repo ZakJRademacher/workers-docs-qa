@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "I deployed a Worker with --env staging. What do I put in the service field of another Worker's service binding to reach it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Use `<worker-name>-<environment-name>` in the `service` field. For example, to bind to a Worker called `worker-name` in its `staging` environment, `service` should be set to `worker-name-staging`.\n\nSince you deployed with `--env staging`, the target is the separate Worker that environment creates. Each environment creates a distinct Worker named `{name}-{env}` (for example, `my-api-production` and `my-api-staging`).\n\nSo if your Worker's name is `worker-a`, the binding looks like this:\n\n```jsonc\n{\n\t\"services\": [\n\t\t{\n\t\t\t\"binding\": \"<BINDING_NAME>\",\n\t\t\t\"service\": \"worker-a-staging\"\n\t\t}\n\t]\n}\n```\n\nIf the calling Worker also uses environments, declare the binding in each environment. Bindings and vars need to be declared per environment and are not inherited."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/environments/#service-bindings",
+      "https://developers.cloudflare.com/workers/previews/resources/#service-bindings",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings",
+      "https://developers.cloudflare.com/workers/platform/infrastructure-as-code/#service-binding",
+      "https://developers.cloudflare.com/workers/best-practices/#configure-environments-deliberately",
+      "https://developers.cloudflare.com/workers/wrangler/migration/v1-to-v2/wrangler-legacy/configuration/#example",
+      "https://developers.cloudflare.com/workers/best-practices/#use-service-bindings-for-worker-to-worker-communication",
+      "https://developers.cloudflare.com/workers/previews/examples/#monorepo-with-multiple-workers",
+      "https://developers.cloudflare.com/workers/wrangler/environments/#staging-environment-with-workersdev",
+      "https://developers.cloudflare.com/workers/local-development/#integration-with-environments"
+    ]
+  }
+]

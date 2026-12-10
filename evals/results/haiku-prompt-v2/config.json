@@ -1,0 +1,7 @@
+{
+  "k": 10,
+  "mode": "hybrid",
+  "dedupe": true,
+  "effort": "low",
+  "rrfK": 60
+}

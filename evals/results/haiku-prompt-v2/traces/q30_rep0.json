@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "What's the best way to start a sourdough starter from scratch?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/vite-plugin/get-started/",
+      "https://developers.cloudflare.com/workers/vite-plugin/#get-started",
+      "https://developers.cloudflare.com/workers/configuration/sites/start-from-scratch/#getting-started",
+      "https://developers.cloudflare.com/workers/configuration/sites/#1-start-from-scratch",
+      "https://developers.cloudflare.com/workers/configuration/sites/start-from-scratch/",
+      "https://developers.cloudflare.com/workers/tutorials/build-a-slackbot/#init",
+      "https://developers.cloudflare.com/workers/get-started/",
+      "https://developers.cloudflare.com/workers/configuration/sites/start-from-existing/#getting-started",
+      "https://developers.cloudflare.com/workers/languages/python/packages/fastapi/#quick-start",
+      "https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/docusaurus/"
+    ]
+  }
+]

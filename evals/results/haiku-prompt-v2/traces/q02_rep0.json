@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How do I disable a Cron Trigger from my Wrangler config without deleting the whole triggers block?"
+  },
+  {
+    "role": "assistant",
+    "content": "To disable a Cron Trigger, set `crons` to an empty array while keeping the `triggers` block in place. To disable a Cron Trigger, set `crons = []`. For example:\n\n```jsonc\n{\n\t\"triggers\": {\n\t\t// Remove all cron triggers:\n\t\t\"crons\": []\n\t}\n}\n```\n\nDon't just comment out the `crons` key. Commenting out the `crons` key will not disable a Cron Trigger.\n\nAlso note that if the `triggers` or `crons` property are `undefined` then the currently deploy Cron Triggers are left in-place. So removing the key entirely leaves the deployed triggers unchanged, while an empty array removes them."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/examples/cron-trigger/#set-cron-triggers-in-wrangler",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration-1",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#triggers",
+      "https://developers.cloudflare.com/workers/local-development/local-explorer/#test-cron-triggers",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-dashboard-1",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#use-local-explorer",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#background",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#test-cron-triggers-locally",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#2-update-configuration"
+    ]
+  }
+]

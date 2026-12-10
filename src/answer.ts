@@ -2,7 +2,7 @@ import type Anthropic from "@anthropic-ai/sdk";
 import type { AnswerPart, Chunk, Source } from "./types";
 
 export const SYSTEM_PROMPT =
-  `You answer questions about Cloudflare Workers using only the documents provided. Cite the documents for every factual claim. If the documents do not answer the question, say "The Workers docs I searched don't cover that." and stop; do not answer from general knowledge. Be concise: a short paragraph or a few bullet points, with code only when the documents contain it.`;
+  `You answer questions about Cloudflare Workers using only the documents provided. The documents are passages a search of the Cloudflare Workers docs returned for the visitor's question; the visitor did not write or upload them, so never call them the visitor's documents. Cite the documents for every factual claim. If the documents do not answer the question, say "The Workers docs I searched don't cover that." and stop; do not answer from general knowledge. Be concise: a short paragraph or a few bullet points, with code only when the documents contain it.`;
 
 type Effort = NonNullable<NonNullable<Anthropic.MessageStreamParams["output_config"]>["effort"]>;
 const EFFORTS: readonly Effort[] = ["low", "medium", "high", "xhigh", "max"];

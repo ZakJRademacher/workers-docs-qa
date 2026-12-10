@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "I want to label each deploy and read that label inside the Worker for analytics. How?"
+  },
+  {
+    "role": "assistant",
+    "content": "The version metadata binding exposes the version tag inside your Worker. First, enable it in your Wrangler file:\n\n```jsonc\n{\n\t\"version_metadata\": {\n\t\t\"binding\": \"CF_VERSION_METADATA\"\n\t}\n}\n```\n\nWorker version ID, version tag and timestamp of when the version was created are available through the version metadata binding. Then read the tag from `env`:\n\n```js\nexport default {\n  async fetch(request, env, ctx) {\n    const { id: versionId, tag: versionTag } = env.CF_VERSION_METADATA;\n    // e.g. pass versionTag to your analytics event\n  },\n};\n```\n\nAn example of how to access the version ID and version tag from within a Worker to send events to Workers Analytics Engine is included in the docs, and they can be used in events sent to Workers Analytics Engine or to any third-party analytics/metrics service in order to aggregate by Worker version.\n\nFor setting the label, the docs I searched only show a tag flag for Preview deployments: `--tag` - A tag for this Preview deployment. They also include `--message` - A descriptive message for this Preview deployment. The docs I searched don't show a way to set a tag on a regular `wrangler versions` upload or `wrangler deploy`, so check the Wrangler reference for that."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/#verify-the-build",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#versions",
+      "https://developers.cloudflare.com/workers/previews/test-and-debug/#use-api",
+      "https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/#reference",
+      "https://developers.cloudflare.com/workers/examples/cache-tags/",
+      "https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/#reference",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#preview",
+      "https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/#reference",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/#interface"
+    ]
+  }
+]

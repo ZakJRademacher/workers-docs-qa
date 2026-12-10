@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "Why isn't my response with a Set-Cookie header being stored by cache.put(), and how can I work around it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Responses with `Set-Cookie` headers are never cached, because this sometimes indicates that the response contains unique data.\n\nYou have two workarounds:\n\n- **Delete the header.** To store a response with a `Set-Cookie` header, either delete that header or set `Cache-Control: private=Set-Cookie` on the response before calling `cache.put()`.\n- **Keep the cookie in `Cache-Control`.** The docs also say that the `Set-Cookie` is stripped from the cached copy when `Cache-Control` includes `private=\"set-cookie\"` or `no-cache=\"set-cookie\"`. Note that the two docs pages show slightly different syntax (`private=Set-Cookie` versus `private=\"set-cookie\"`), so check which form your setup accepts.\n\nIf your Worker sets a cookie on every response, such as a session cookie, the response is never cached. Either remove the cookie from cacheable responses, or separate cookie-setting and cacheable responses into different routes."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/cache/#put",
+      "https://developers.cloudflare.com/workers/runtime-apis/cache/#headers",
+      "https://developers.cloudflare.com/workers/cache/configuration/#automatic-bypass-conditions",
+      "https://developers.cloudflare.com/workers/runtime-apis/headers/#set-cookie-handling",
+      "https://developers.cloudflare.com/workers/runtime-apis/cache/#errors",
+      "https://developers.cloudflare.com/workers/cache/debugging/#my-worker-runs-on-every-request",
+      "https://developers.cloudflare.com/workers/cache/cache-keys/#what-goes-into-the-cache-key",
+      "https://developers.cloudflare.com/workers/runtime-apis/cache/#invalid-parameters",
+      "https://developers.cloudflare.com/workers/cache/purge/#invalidate-cached-responses",
+      "https://developers.cloudflare.com/workers/cache/debugging/#my-cache-never-updates-after-content-changes"
+    ]
+  }
+]

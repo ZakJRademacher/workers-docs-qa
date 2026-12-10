@@ -1,5 +1,5 @@
 {
-  "total_usd": 6.060577,
+  "total_usd": 6.338152,
   "entries": [
     {
       "what": "judge known-negatives checks",
@@ -48,6 +48,10 @@
     {
       "what": "run opus-final (60 rows, 0 errors)",
       "usd": 2.239388
+    },
+    {
+      "what": "run haiku-prompt-v2 (60 rows, 0 errors)",
+      "usd": 0.277575
     }
   ]
 }
