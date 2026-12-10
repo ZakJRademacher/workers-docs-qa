@@ -11,7 +11,7 @@ export interface TokenUsage { input_tokens: number; output_tokens: number }
 
 /** Looks up a model by exact id or by a dated snapshot of it (claude-opus-5-5-20261201). Unknown models throw. */
 export function priceFor(model: string): { in: number; out: number } {
-  if (PRICES[model]) return PRICES[model];
+  if (Object.hasOwn(PRICES, model)) return PRICES[model];
   const base = Object.keys(PRICES).find((k) => new RegExp(`^${k}-\\d{8}$`).test(model));
   if (!base) throw new Error(`no price for model "${model}"`);
   return PRICES[base];

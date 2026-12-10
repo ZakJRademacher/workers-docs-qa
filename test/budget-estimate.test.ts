@@ -34,3 +34,10 @@ describe("costUsd via src/prices", () => {
     expect(costUsd("claude-haiku-5-5-20261201", { input_tokens: 1_000_000, output_tokens: 0 })).toBeCloseTo(0.1, 12);
   });
 });
+
+describe("priceFor", () => {
+  it("throws for names on Object.prototype", async () => {
+    const { priceFor } = await import("../src/prices");
+    expect(() => priceFor("constructor")).toThrow();
+  });
+});
