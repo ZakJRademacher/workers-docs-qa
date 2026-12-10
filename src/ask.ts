@@ -1,13 +1,30 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { reserveUsd } from "./budget-estimate";
+import { costUsd } from "./prices";
 import { buildAnswerParams, effectiveEffort, titleOf, toAnswer } from "./answer";
 import { retrieve as defaultRetrieve } from "./retrieve";
 import type { Answer, RunConfig } from "./types";
+import type { BudgetDO } from "./budget-do";
+import type { Refusal } from "./budget";
 import type { Env } from "./worker";
 
 type StreamAnswer = (params: Anthropic.MessageStreamParams, onText: (t: string) => void, signal: AbortSignal) => Promise<Anthropic.Message>;
-export interface AskDeps { retrieve: typeof defaultRetrieve; streamAnswer: StreamAnswer }
+export interface AskDeps {
+  retrieve?: typeof defaultRetrieve;
+  streamAnswer?: StreamAnswer;
+  limiter?: { limit(o: { key: string }): Promise<{ success: boolean }> };
+  budget?: {
+    reserve(ip: string, usd: number): Promise<{ ok: true; id: string } | { ok: false; reason: Refusal }>;
+    settle(id: string, usd: number): Promise<void>;
+  };
+}
 
 const GENERIC_ERROR = "Something went wrong answering that. Please try again.";
+const BURST_MESSAGE = "Too many questions at once. Please wait a minute and try again.";
+const REFUSALS: Record<Refusal, string> = {
+  visitor_limit: "You've reached 10 questions this hour. Please come back later.",
+  daily_cap: "The demo has reached today's spending limit. It resets at midnight UTC. The evaluation results on this page still work.",
+};
 
 /** Integer string 0-20 -> that number; anything else -> 8. */
 export function parseK(raw: string | undefined): number {
@@ -38,9 +55,21 @@ function badRequest(error: string): Response {
   return Response.json({ error }, { status: 400 });
 }
 
-export async function handleAsk(request: Request, env: Env, deps?: AskDeps): Promise<Response> {
+export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
   const start = Date.now();
+  const ip = request.headers.get("CF-Connecting-IP") ?? "local";
+
+  // Burst limit first, before the body is read. Fail closed: a broken limiter counts as "no".
+  let allowed = false;
+  try {
+    allowed = (await (deps?.limiter ?? env.ASK_LIMITER).limit({ key: ip })).success;
+  } catch (err) {
+    console.error(err);
+  }
+  if (!allowed) return Response.json({ error: BURST_MESSAGE }, { status: 429 });
+
   const retrieve = deps?.retrieve ?? defaultRetrieve;
+  const getBudget = () => deps?.budget ?? (env.BUDGET as DurableObjectNamespace<BudgetDO>).getByName("global");
   const streamAnswer: StreamAnswer =
     deps?.streamAnswer ??
     ((params, onText, signal) =>
@@ -73,10 +102,22 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps): Pro
   };
 
   const run = async () => {
+    let budget: ReturnType<typeof getBudget> | undefined;
+    let reservation: { id: string; usd: number } | undefined;
+    let finalMessage: Anthropic.Message | undefined;
     try {
       const config = parseConfig(env);
       const chunks = config.k === 0 ? [] : await retrieve(env, question, config);
-      const params = buildAnswerParams(question, chunks, env.ANSWER_MODEL || "claude-haiku-5-5", env.ANSWER_EFFORT || "low");
+      const model = env.ANSWER_MODEL || "claude-haiku-5-5";
+      const params = buildAnswerParams(question, chunks, model, env.ANSWER_EFFORT || "low");
+      const usd = reserveUsd(model, { system: params.system, messages: params.messages, max_tokens: params.max_tokens }); // throws on an unknown model: no price, no call
+      budget = getBudget();
+      const granted = await budget.reserve(ip, usd);
+      if (!granted.ok) {
+        await send("error", { message: REFUSALS[granted.reason] });
+        return;
+      }
+      reservation = { id: granted.id, usd };
       let firstTokenAt: number | undefined;
       const pending: Promise<void>[] = [];
       const message = await streamAnswer(params, (text) => {
@@ -85,6 +126,7 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps): Pro
         p.catch(() => {});
         pending.push(p);
       }, controller.signal);
+      finalMessage = message;
       await Promise.all(pending);
       if (message.stop_reason === "refusal") {
         await send("error", { message: "Claude declined to answer this one." });
@@ -106,10 +148,22 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps): Pro
       console.error(err);
       try { await send("error", { message: GENERIC_ERROR }); } catch { /* client gone */ }
     } finally {
+      if (budget && reservation) {
+        try {
+          let actual = reservation.usd; // no final message (or no price for it): keep the whole reservation
+          if (finalMessage) {
+            try { actual = costUsd(finalMessage.model, finalMessage.usage); } catch (err) { console.error(err); }
+          }
+          await budget.settle(reservation.id, actual);
+        } catch (err) {
+          console.error(err);
+        }
+      }
       try { await writer.close(); } catch { /* already closed */ }
     }
   };
-  void run();
+  if (ctx) ctx.waitUntil(run());
+  else void run();
 
   return new Response(readable, {
     headers: { "content-type": "text/event-stream", "cache-control": "no-store" },

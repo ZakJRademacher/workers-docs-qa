@@ -1,3 +1,4 @@
+import type { BudgetDO } from "./budget-do";
 import { handleAsk } from "./ask";
 import { handleIngest } from "./ingest-route";
 import { handleRetrieve } from "./retrieve-route";
@@ -7,6 +8,10 @@ export interface Env {
   VECTORIZE: VectorizeIndex;
   DB: D1Database;
   ASSETS: Fetcher;
+  BUDGET: DurableObjectNamespace<BudgetDO>;
+  ASK_LIMITER: RateLimit;
+  DAILY_CAP_USD: string;
+  VISITOR_HOURLY_LIMIT: string;
   ANTHROPIC_API_KEY: string;
   ANSWER_MODEL: string;
   ANSWER_EFFORT: string;
@@ -18,11 +23,13 @@ export interface Env {
   DEBUG_RETRIEVE?: string;
 }
 
+export { BudgetDO } from "./budget-do";
+
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const { pathname } = new URL(request.url);
     if (request.method === "POST" && pathname === "/admin/ingest") return handleIngest(request, env);
-    if (request.method === "POST" && pathname === "/api/ask") return handleAsk(request, env);
+    if (request.method === "POST" && pathname === "/api/ask") return handleAsk(request, env, undefined, ctx);
     if (request.method === "POST" && pathname === "/api/retrieve") return handleRetrieve(request, env);
     return env.ASSETS.fetch(request);
   },

@@ -1,9 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 import { handleAsk, parseK } from "../src/ask";
+import { costUsd } from "../src/prices";
 import type { Chunk } from "../src/types";
 
 const chunk: Chunk = { id: "c1", url: "https://x/a/", pageTitle: "Page", headingPath: ["H"], anchor: "h", text: "Ten ms" };
-const env: any = { ANTHROPIC_API_KEY: "test", ANSWER_MODEL: "m", ANSWER_EFFORT: "low" };
+const okBudget = () => ({ reserve: vi.fn(async () => ({ ok: true as const, id: "r1" })), settle: vi.fn(async () => {}) });
+const env: any = {
+  ANTHROPIC_API_KEY: "test", ANSWER_MODEL: "claude-haiku-5-5", ANSWER_EFFORT: "low",
+  ASK_LIMITER: { limit: async () => ({ success: true }) },
+  BUDGET: { getByName: () => okBudget() },
+};
 
 const req = (body: unknown) =>
   new Request("https://x/api/ask", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) });
@@ -169,5 +175,131 @@ describe("handleAsk", () => {
     });
     await new Promise((r) => setTimeout(r, 50));
     expect(seen?.aborted).toBe(true);
+  });
+
+  describe("cost protection", () => {
+    const BURST = "Too many questions at once. Please wait a minute and try again.";
+    const VISITOR = "You've reached 10 questions this hour. Please come back later.";
+    const CAP = "The demo has reached today's spending limit. It resets at midnight UTC. The evaluation results on this page still work.";
+    const reqIp = (body: unknown, ip?: string) =>
+      new Request("https://x/api/ask", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: ip ? { "CF-Connecting-IP": ip } : {} });
+
+    it("burst limit: 429 with the copy, before reading the body or doing any work", async () => {
+      const retrieve = vi.fn();
+      const streamAnswer = vi.fn();
+      const limiter = { limit: vi.fn(async () => ({ success: false })) };
+      const res = await handleAsk(req("not json"), env, { retrieve, streamAnswer, limiter, budget: okBudget() });
+      expect(res.status).toBe(429);
+      expect(await res.json()).toEqual({ error: BURST });
+      expect(retrieve).not.toHaveBeenCalled();
+      expect(streamAnswer).not.toHaveBeenCalled();
+    });
+
+    it("fails closed when the limiter throws", async () => {
+      const streamAnswer = vi.fn();
+      const limiter = { limit: async () => { throw new Error("down"); } };
+      const res = await handleAsk(req({ question: "q" }), env, { retrieve: async () => [chunk], streamAnswer, limiter, budget: okBudget() });
+      expect(res.status).toBe(429);
+      expect(streamAnswer).not.toHaveBeenCalled();
+    });
+
+    it.each([["daily_cap", CAP], ["visitor_limit", VISITOR]] as const)("budget refusal %s sends the copy and never calls Claude", async (reason, copy) => {
+      const streamAnswer = vi.fn();
+      const budget = { reserve: vi.fn(async () => ({ ok: false as const, reason })), settle: vi.fn(async () => {}) };
+      const res = await handleAsk(req({ question: "q" }), env, { retrieve: async () => [chunk], streamAnswer, budget });
+      const ev = await events(res);
+      expect(ev).toEqual([{ event: "error", data: { message: copy } }]);
+      expect(streamAnswer).not.toHaveBeenCalled();
+      expect(budget.settle).not.toHaveBeenCalled();
+    });
+
+    it("settles once with the real cost, using the reserved id", async () => {
+      const budget = okBudget();
+      const msg = message({ model: "claude-haiku-5-5-20261201" });
+      const res = await handleAsk(req({ question: "q" }), env, { retrieve: async () => [chunk], streamAnswer: async () => msg, budget });
+      await events(res);
+      expect(budget.reserve).toHaveBeenCalledTimes(1);
+      expect(budget.settle).toHaveBeenCalledTimes(1);
+      expect(budget.settle).toHaveBeenCalledWith("r1", costUsd("claude-haiku-5-5-20261201", msg.usage));
+    });
+
+    it("settles with the full reservation when the stream throws, and sends the generic error", async () => {
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const budget = okBudget();
+      const res = await handleAsk(req({ question: "q" }), env, {
+        retrieve: async () => [chunk], streamAnswer: async () => { throw new Error("boom"); }, budget,
+      });
+      const ev = await events(res);
+      expect(ev).toEqual([{ event: "error", data: { message: "Something went wrong answering that. Please try again." } }]);
+      const reserved = (budget.reserve.mock.calls[0] as unknown as [string, number])[1];
+      expect(reserved).toBeGreaterThan(0);
+      expect(budget.settle).toHaveBeenCalledTimes(1);
+      expect(budget.settle).toHaveBeenCalledWith("r1", reserved);
+      spy.mockRestore();
+    });
+
+    it("a settle failure is logged and never reaches the visitor", async () => {
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const budget = { reserve: okBudget().reserve, settle: vi.fn(async () => { throw new Error("do down"); }) };
+      const res = await handleAsk(req({ question: "q" }), env, {
+        retrieve: async () => [chunk], streamAnswer: async () => message({ model: "claude-haiku-5-5" }), budget,
+      });
+      const ev = await events(res);
+      expect(ev.at(-1)!.event).toBe("done");
+      expect(spy).toHaveBeenCalled();
+      spy.mockRestore();
+    });
+
+    it("an unpriced answer model fails closed: generic error, no reserve, no Claude", async () => {
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const streamAnswer = vi.fn();
+      const budget = okBudget();
+      const res = await handleAsk(req({ question: "q" }), { ...env, ANSWER_MODEL: "nope" }, { retrieve: async () => [chunk], streamAnswer, budget });
+      const ev = await events(res);
+      expect(ev.map((e) => e.event)).toEqual(["error"]);
+      expect(ev[0].data.message).toBe("Something went wrong answering that. Please try again.");
+      expect(budget.reserve).not.toHaveBeenCalled();
+      expect(streamAnswer).not.toHaveBeenCalled();
+      spy.mockRestore();
+    });
+
+    it("a budget error fails closed: generic error, no Claude", async () => {
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const streamAnswer = vi.fn();
+      const budget = { reserve: vi.fn(async () => { throw new Error("DO unreachable"); }), settle: vi.fn(async () => {}) };
+      const res = await handleAsk(req({ question: "q" }), env, { retrieve: async () => [chunk], streamAnswer, budget });
+      const ev = await events(res);
+      expect(ev.map((e) => e.event)).toEqual(["error"]);
+      expect(streamAnswer).not.toHaveBeenCalled();
+      expect(budget.settle).not.toHaveBeenCalled();
+      spy.mockRestore();
+    });
+
+    it("the k=0 path also reserves", async () => {
+      const budget = okBudget();
+      const res = await handleAsk(req({ question: "q" }), { ...env, RETRIEVAL_K: "0" }, { retrieve: vi.fn(), streamAnswer: async () => message(), budget });
+      await events(res);
+      expect(budget.reserve).toHaveBeenCalledTimes(1);
+    });
+
+    it("uses CF-Connecting-IP as the key, or 'local' without it", async () => {
+      for (const [ip, key] of [["1.2.3.4", "1.2.3.4"], [undefined, "local"]] as const) {
+        const limiter = { limit: vi.fn(async (_o: { key: string }) => ({ success: true })) };
+        const budget = okBudget();
+        const res = await handleAsk(reqIp({ question: "q" }, ip), env, { retrieve: async () => [chunk], streamAnswer: async () => message(), limiter, budget });
+        await events(res);
+        expect(limiter.limit).toHaveBeenCalledWith({ key });
+        expect((budget.reserve.mock.calls[0] as unknown as [string, number])[0]).toBe(key);
+      }
+    });
+
+    it("starts the work under ctx.waitUntil when given", async () => {
+      const waited: Promise<unknown>[] = [];
+      const ctx = { waitUntil: (p: Promise<unknown>) => { waited.push(p); } };
+      const res = await handleAsk(req({ question: "q" }), env, { retrieve: async () => [chunk], streamAnswer: async () => message() }, ctx);
+      await events(res);
+      expect(waited).toHaveLength(1);
+      await waited[0];
+    });
   });
 });

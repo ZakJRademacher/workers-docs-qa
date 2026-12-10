@@ -16,12 +16,20 @@
       "remote": true
     }
   ],
+  "durable_objects": { "bindings": [{ "name": "BUDGET", "class_name": "BudgetDO" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BudgetDO"] }],
+  "ratelimits": [
+    { "name": "ASK_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+  ],
+  "observability": { "enabled": true },
   "vars": {
     "ANSWER_MODEL": "claude-haiku-5-5",
     "ANSWER_EFFORT": "low",
     "RETRIEVAL_K": "10",
     "RETRIEVAL_MODE": "hybrid",
     "RETRIEVAL_DEDUPE": "true",
-    "RETRIEVAL_RRF_K": "60"
+    "RETRIEVAL_RRF_K": "60",
+    "DAILY_CAP_USD": "2",
+    "VISITOR_HOURLY_LIMIT": "10"
   }
 }
