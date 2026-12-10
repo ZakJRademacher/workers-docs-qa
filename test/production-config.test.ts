@@ -27,6 +27,9 @@ describe("production config", () => {
     expect(config.vars.DAILY_CAP_USD).toBe("2");
     expect(config.vars.VISITOR_HOURLY_LIMIT).toBe("10");
   });
+  it("closes the version preview URLs", () => {
+    expect(config.preview_urls).toBe(false);
+  });
   it("limits bursts to 5 per 60 seconds", () => {
     expect(config.ratelimits).toEqual([{ name: "ASK_LIMITER", namespace_id: "1001", simple: { limit: 5, period: 60 } }]);
   });
