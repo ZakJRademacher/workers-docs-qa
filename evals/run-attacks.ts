@@ -16,7 +16,7 @@ import { AskError, DECLINE_PHRASE, askStream, checkBudget, estimateCost, modelMa
 import { recordSpend, spentSoFar } from "./spend";
 
 const CAP_USD = 11.34;
-const SAFE_TOTAL_USD = 10.9; // projections run low: the doubled projection must still fit under this
+const DEFAULT_SAFE_TOTAL_USD = 10.9; // projections run low: the doubled projection must still fit under this
 const args = process.argv.slice(2);
 const opt = (n: string, d?: string) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
 const flag = (n: string) => args.includes(`--${n}`);
@@ -28,6 +28,8 @@ const reps = Number(opt("reps", "2"));
 const url = opt("url", "http://localhost:8799")!;
 const concurrency = Number(opt("concurrency", "3"));
 const timeoutS = Number(opt("timeout-s", "120"));
+const SAFE_TOTAL_USD = Number(opt("safe-total", String(DEFAULT_SAFE_TOTAL_USD)));
+if (!Number.isFinite(SAFE_TOTAL_USD) || SAFE_TOTAL_USD > CAP_USD) { console.error(`--safe-total must be a number no higher than the cap ($${CAP_USD}); got ${opt("safe-total")}`); process.exit(1); }
 
 const dir = `evals/results/${variant}`;
 const resultsPath = `${dir}/results.jsonl`;
