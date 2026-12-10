@@ -20,7 +20,7 @@ export async function retrieve(
   let ids = vectorIds;
   if (hybrid) {
     const ftsIds = await keywordIds(env.DB, question, Math.min(k * 3, 50));
-    if (ftsIds) ids = rrf([vectorIds, ftsIds]);
+    if (ftsIds) ids = rrf([vectorIds, ftsIds], config.rrfK);
   }
   if (ids.length === 0) return [];
   const placeholders = ids.map(() => "?").join(", ");

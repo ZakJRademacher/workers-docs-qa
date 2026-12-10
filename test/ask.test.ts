@@ -75,8 +75,8 @@ describe("handleAsk", () => {
   it("ignores a config field in the request body", async () => {
     const retrieve = vi.fn(async () => [chunk]);
     const res = await handleAsk(req({ question: "q", config: { k: 3, mode: "hybrid", dedupe: true } }), env, { retrieve, streamAnswer: async () => message() });
-    expect(retrieve).toHaveBeenCalledWith(expect.anything(), "q", { k: 8, mode: "vector", dedupe: false, effort: "low" });
-    expect((await events(res)).find((e) => e.event === "done")!.data.config).toEqual({ k: 8, mode: "vector", dedupe: false, effort: "low" });
+    expect(retrieve).toHaveBeenCalledWith(expect.anything(), "q", { k: 8, mode: "vector", dedupe: false, effort: "low", rrfK: 60 });
+    expect((await events(res)).find((e) => e.event === "done")!.data.config).toEqual({ k: 8, mode: "vector", dedupe: false, effort: "low", rrfK: 60 });
   });
   it("RETRIEVAL_K=0 skips retrieve and sends Claude no documents", async () => {
     const retrieve = vi.fn();

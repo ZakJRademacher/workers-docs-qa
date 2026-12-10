@@ -1,5 +1,5 @@
 // Free retrieval-only check: no answer model, no judge, no Anthropic calls. Needs a dev server with DEBUG_RETRIEVE=true.
-// npx tsx evals/retrieval.ts --variant <name> [--split dev|holdout|all] [--url http://localhost:8792] [--k <n>] [--mode vector|hybrid] [--dedupe true|false]
+// npx tsx evals/retrieval.ts --variant <name> [--split dev|holdout|all] [--url http://localhost:8792] [--k <n>] [--mode vector|hybrid] [--dedupe true|false] [--rrf-k <1-200>]
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { loadCases, pageUrl } from "./cases";
 import { evidenceHit, factCoverage } from "./evidence";
@@ -16,6 +16,7 @@ const url = opt("url", "http://localhost:8792")!;
 const overrides: Record<string, unknown> = {};
 if (opt("k") !== undefined) overrides.k = Number(opt("k"));
 if (opt("mode") !== undefined) overrides.mode = opt("mode");
+if (opt("rrf-k") !== undefined) overrides.rrfK = Number(opt("rrf-k"));
 if (opt("dedupe") !== undefined) overrides.dedupe = opt("dedupe") === "true";
 
 const chunks = readFileSync("data/chunks.jsonl", "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { id: string; url: string; text: string });

@@ -21,6 +21,7 @@
     "ANSWER_EFFORT": "low",
     "RETRIEVAL_K": "8",
     "RETRIEVAL_MODE": "vector",
-    "RETRIEVAL_DEDUPE": "false"
+    "RETRIEVAL_DEDUPE": "false",
+    "RETRIEVAL_RRF_K": "60"
   }
 }

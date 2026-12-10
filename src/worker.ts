@@ -13,6 +13,7 @@ export interface Env {
   RETRIEVAL_K?: string;
   RETRIEVAL_MODE?: string;
   RETRIEVAL_DEDUPE?: string;
+  RETRIEVAL_RRF_K?: string;
   INGEST_ENABLED?: string;
   DEBUG_RETRIEVE?: string;
 }

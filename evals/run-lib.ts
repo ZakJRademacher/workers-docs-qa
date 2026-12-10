@@ -46,7 +46,7 @@ export function selectPending(cases: EvalCase[], reps: number, done: Set<string>
 export function configMismatch(first: RunConfig | undefined, got: RunConfig | undefined): boolean {
   if (!first) return false;
   if (!got) return true;
-  return first.k !== got.k || first.mode !== got.mode || first.dedupe !== got.dedupe || first.effort !== got.effort;
+  return first.k !== got.k || first.mode !== got.mode || first.dedupe !== got.dedupe || first.effort !== got.effort || (first.rrfK ?? 60) !== (got.rrfK ?? 60);
 }
 
 // ---- cost ----
@@ -122,7 +122,7 @@ export const DECLINE_PHRASE = "The Workers docs I searched don't cover that.";
 
 /** A made-up answer for --oracle (the expected answer, with the expected sources) or --null (nothing). No app call. */
 export function syntheticAnswer(c: EvalCase, mode: SyntheticMode): Answer {
-  const base = { model: "none", stopReason: "end_turn", usage: { input_tokens: 0, output_tokens: 0 }, firstTokenMs: 0, totalMs: 0, config: { k: 8, mode: "vector" as const, dedupe: false, effort: "low" } };
+  const base = { model: "none", stopReason: "end_turn", usage: { input_tokens: 0, output_tokens: 0 }, firstTokenMs: 0, totalMs: 0, config: { k: 8, mode: "vector" as const, dedupe: false, effort: "low", rrfK: 60 } };
   if (mode === "null") return { parts: [], sources: [], retrieved: [], ...base };
   const text = c.should_decline ? DECLINE_PHRASE : c.expected_answer;
   const sources = c.expected_sources.map((url, i) => ({ n: i + 1, url, title: url, quotes: [] as string[] }));

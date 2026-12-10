@@ -59,13 +59,23 @@ describe("modelMatches", () => {
 });
 
 describe("configMismatch", () => {
-  const a = { k: 8, mode: "vector", dedupe: false, effort: "low" } as const;
+  const a = { k: 8, mode: "vector", dedupe: false, effort: "low", rrfK: 60 } as const;
   it("false when there is no first config or nothing differs", () => {
     expect(configMismatch(undefined, a)).toBe(false);
     expect(configMismatch(a, { ...a })).toBe(false);
   });
   it.each([["k", 5], ["mode", "hybrid"], ["dedupe", true], ["effort", "high"]])("true when %s differs", (f, v) => {
     expect(configMismatch(a, { ...a, [f]: v } as any)).toBe(true);
+  });
+  it("true when rrfK differs", () => {
+    expect(configMismatch(a, { ...a, rrfK: 20 })).toBe(true);
+  });
+  it("a missing rrfK on either side counts as 60", () => {
+    const { rrfK: _drop, ...old } = a;
+    expect(configMismatch(old as any, a)).toBe(false);
+    expect(configMismatch(a, old as any)).toBe(false);
+    expect(configMismatch(old as any, { ...a, rrfK: 20 })).toBe(true);
+    expect(configMismatch({ ...a, rrfK: 20 }, old as any)).toBe(true);
   });
   it("true when the answer has no config but a first one is recorded", () => {
     expect(configMismatch(a, undefined as any)).toBe(true);

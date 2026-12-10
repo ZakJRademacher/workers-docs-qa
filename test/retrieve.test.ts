@@ -86,6 +86,16 @@ describe("retrieve", () => {
       expect(calls.sql[ftsIdx]).toMatch(/ORDER BY bm25\(chunks_fts\)/);
       expect(calls.binds[ftsIdx]).toEqual(['"workers" OR "cpu" OR "limit"', 9]);
     });
+    it("passes config.rrfK to the fusion: a small k lets one top rank beat two low ranks", async () => {
+      const ids = ["a", "x1", "x2", "b", "y1", "y2", "y3"];
+      const r = Object.fromEntries(ids.map((i) => [i, row(i)]));
+      // a: vector rank 1 only; b: vector rank 4 and FTS rank 4
+      const lists = () => fakeEnv(["a", "x1", "x2", "b"], r, ["y1", "y2", "y3", "b"]);
+      const big = await retrieve(lists().env, "workers", { ...hcfg(3), rrfK: 60 });
+      expect(big[0].id).toBe("b");
+      const small = await retrieve(lists().env, "workers", { ...hcfg(3), rrfK: 1 });
+      expect(small[0].id).toBe("a");
+    });
     it("caps at 50", async () => {
       const { env, calls } = fakeEnv(["a"], rows, ["a"]);
       await retrieve(env, "workers", hcfg(20));

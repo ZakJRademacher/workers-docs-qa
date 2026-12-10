@@ -16,13 +16,21 @@ export function parseK(raw: string | undefined): number {
   return n <= 20 ? n : 8;
 }
 
+/** Reciprocal-rank-fusion constant: an integer 1-200, otherwise 60. */
+export function parseRrfK(raw: string | undefined): number {
+  if (raw === undefined || !/^\d{1,3}$/.test(raw)) return 60;
+  const n = Number(raw);
+  return n >= 1 && n <= 200 ? n : 60;
+}
+
 /** The run settings, read from Wrangler vars. Recorded on every answer. */
-export function parseConfig(env: Pick<Env, "RETRIEVAL_K" | "RETRIEVAL_MODE" | "RETRIEVAL_DEDUPE" | "ANSWER_EFFORT">): RunConfig {
+export function parseConfig(env: Pick<Env, "RETRIEVAL_K" | "RETRIEVAL_MODE" | "RETRIEVAL_DEDUPE" | "RETRIEVAL_RRF_K" | "ANSWER_EFFORT">): RunConfig {
   return {
     k: parseK(env.RETRIEVAL_K),
     mode: env.RETRIEVAL_MODE === "hybrid" ? "hybrid" : "vector",
     dedupe: env.RETRIEVAL_DEDUPE === "true",
     effort: effectiveEffort(env.ANSWER_EFFORT),
+    rrfK: parseRrfK(env.RETRIEVAL_RRF_K),
   };
 }
 

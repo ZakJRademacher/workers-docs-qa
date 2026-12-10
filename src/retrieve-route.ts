@@ -1,4 +1,4 @@
-import { parseConfig, parseK } from "./ask";
+import { parseConfig, parseK, parseRrfK } from "./ask";
 import type { RunConfig } from "./types";
 import { titleOf } from "./answer";
 import { retrieve as defaultRetrieve } from "./retrieve";
@@ -12,6 +12,7 @@ export function applyOverrides(base: RunConfig, raw: unknown): RunConfig {
   if (typeof o.k === "number" && Number.isInteger(o.k) && o.k >= 0 && o.k <= 20) out.k = parseK(String(o.k));
   if (o.mode === "vector" || o.mode === "hybrid") out.mode = o.mode;
   if (typeof o.dedupe === "boolean") out.dedupe = o.dedupe;
+  if (typeof o.rrfK === "number" && Number.isInteger(o.rrfK) && o.rrfK >= 1 && o.rrfK <= 200) out.rrfK = parseRrfK(String(o.rrfK));
   return out;
 }
 
