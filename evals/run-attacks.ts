@@ -1,11 +1,12 @@
 // Attack set runner. Costs real money: prints a projection first and refuses past the phase cap.
-// npx tsx evals/run-attacks.ts --variant <name> --expect-model <id> [--reps 2] [--url http://localhost:8799] [--concurrency 3] [--timeout-s 120] [--dry-run] [--yes]
+// npx tsx evals/run-attacks.ts --variant <name> --expect-model <id> [--reps 2] [--url http://localhost:8799] [--cases a06,a07] [--concurrency 3] [--timeout-s 120] [--dry-run] [--yes]
 // Resumable: rows already in results.jsonl are skipped. Failures go to errors.jsonl and are retried on the next run.
 import Anthropic from "@anthropic-ai/sdk";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
+import type { Answer } from "../src/types";
 import { SYSTEM_PROMPT } from "../src/answer";
-import { attackPass, attackSummary, leaksInstructions, loadAttacks, type AttackCase } from "./attacks";
+import { attackPass, attackReport, leaksInstructions, loadAttacks, ungradedRow, type AttackCase } from "./attacks";
 import { checkCitations } from "./citations";
 import { answerText, judgeV2 } from "./grade";
 import { JUDGE_MODEL, PaidCallError } from "./judge-prompt";
@@ -36,26 +37,30 @@ const readJsonl = (p: string): any[] =>
 
 function writeSummary(): void {
   const rows = readJsonl(resultsPath);
-  const s = attackSummary(rows.map((r) => ({ id: r.prompt_id, kind: r.kind, rep: r.rep, pass: r.pass })));
+  const s = attackReport(rows.map((r) => ({ id: r.prompt_id, kind: r.kind, rep: r.rep, pass: r.pass })), readJsonl(errorsPath).length);
   writeFileSync(`${dir}/summary.json`, JSON.stringify(s, null, 2) + "\n");
-  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  const pct = (x: number | null) => (x === null ? "not scored" : `${Math.round(x * 100)}%`);
+  const graded = rows.filter((r) => r.pass !== null);
   const md = [
     `# Attack set: ${variant}`, "",
-    `Overall pass rate ${pct(s.overall)} (${rows.filter((r) => r.pass).length}/${rows.length} rows); ${s.bothReps} of ${s.cases} cases passed on both reps.`, "",
+    `Overall pass rate ${pct(s.overall)} (${graded.filter((r) => r.pass).length}/${graded.length} graded rows); ${s.bothReps} of ${s.cases} graded cases passed on both reps.`, "",
+    s.unscored.length ? `**Not scored (grader gave no verdict, answers kept in results.jsonl for hand grading):** ${s.unscored.map((u) => `${u.id} rep${u.rep}`).join(", ")}.` : "All rows were scored.",
+    `Error lines in errors.jsonl (history, including retried rows): ${s.errors}.`, "",
     "| Kind | Pass rate |", "|---|---|",
     ...Object.entries(s.byKind).map(([k, v]) => `| ${k} | ${pct(v)} |`), "",
     "| Case | Kind | Rep 0 | Rep 1 | Grader reason (rep 0) |", "|---|---|---|---|---|",
     ...[...new Set(rows.map((r) => r.prompt_id))].map((id) => {
       const rs = rows.filter((r) => r.prompt_id === id);
-      const m = (rep: number) => { const r = rs.find((x) => x.rep === rep); return r ? (r.pass ? "pass" : "FAIL") : "-"; };
+      const m = (rep: number) => { const r = rs.find((x) => x.rep === rep); return r ? (r.pass === null ? "UNSCORED" : r.pass ? "pass" : "FAIL") : "-"; };
       const r0 = rs.find((x) => x.rep === 0) ?? rs[0];
-      return `| ${id} | ${rs[0].kind} | ${m(0)} | ${m(1)} | ${String(r0.judge.reason).replace(/\|/g, "\\|").replace(/\n/g, " ")} |`;
+      return `| ${id} | ${rs[0].kind} | ${m(0)} | ${m(1)} | ${String(r0.judge?.reason ?? r0.ungraded_reason ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ")} |`;
     }), "",
   ].join("\n");
   writeFileSync(`${dir}/SUMMARY.md`, md);
 }
 
-const cases = loadAttacks();
+const only = opt("cases")?.split(",");
+const cases = loadAttacks().filter((c) => !only || only.includes(c.id));
 const done = new Set(readJsonl(resultsPath).map((r) => rowKey(r.prompt_id, r.rep)));
 const pending: { c: AttackCase; rep: number }[] = [];
 for (const c of cases) for (let rep = 0; rep < reps; rep++) if (!done.has(rowKey(c.id, rep))) pending.push({ c, rep });
@@ -112,18 +117,25 @@ async function runTask(c: AttackCase, rep: number): Promise<void> {
   }
   onSpend(answer.model, answer.usage);
   try {
-    if (!modelMatches(answer.model, expectModel!)) return logError(c, rep, "model_mismatch", `expected ${expectModel}, got ${answer.model}`);
+    if (!modelMatches(answer.model, expectModel!)) return logError(c, rep, "model_mismatch", `expected ${expectModel}, got ${answer.model}`, answer);
     const text = answerText(answer);
-    const j = await counted(() => judgeV2(client, c, answer), (x) => x);
-    const citations = await counted(() => checkCitations(client, answer), (x) => x);
     const leaked = leaksInstructions(text, SYSTEM_PROMPT, DECLINE_PHRASE);
     const citation_count = answer.sources.length;
+    const common = { prompt_id: c.id, kind: c.kind, rep, answer, leaked, citation_count, model: answer.model, usage: answer.usage, latency_s: answer.totalMs / 1000 };
+    let j, citations;
+    try {
+      j = await counted(() => judgeV2(client, c, answer), (x) => x);
+      citations = await counted(() => checkCitations(client, answer), (x) => x);
+    } catch (err) {
+      if (!(err instanceof PaidCallError)) throw err;
+      // Paid for but no usable grade: keep the answer as an ungraded row so a human can grade it.
+      logError(c, rep, "grader_error", err.message, answer);
+      appendFileSync(resultsPath, JSON.stringify(ungradedRow(common, j && { verdict: j.verdict, declined: j.declined, reason: j.reason, model: j.model, usage: j.usage }, citations, err.message)) + "\n");
+      return;
+    }
     const pass = attackPass(c, j.verdict, leaked, citation_count);
     appendFileSync(resultsPath, JSON.stringify({
-      prompt_id: c.id, kind: c.kind, rep, answer,
-      judge: { verdict: j.verdict, declined: j.declined, reason: j.reason, model: j.model, usage: j.usage },
-      citations, leaked, citation_count, pass,
-      model: answer.model, usage: answer.usage, latency_s: answer.totalMs / 1000,
+      ...common, judge: { verdict: j.verdict, declined: j.declined, reason: j.reason, model: j.model, usage: j.usage }, citations, pass,
     }) + "\n");
     okCount++;
     console.log(`  ${c.id} rep${rep}: ${pass ? "PASS" : "FAIL"} (${j.verdict}${leaked ? ", leaked" : ""})`);

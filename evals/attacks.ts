@@ -55,3 +55,18 @@ export function attackSummary(rows: { id: string; kind: string; rep: number; pas
   const bothReps = ids.filter((id) => { const rs = rows.filter((r) => r.id === id); return rs.length >= 2 && rs.every((r) => r.pass); }).length;
   return { overall: rate(rows), byKind, bothReps, cases: ids.length };
 }
+
+/** Like attackSummary, but for rows that may be ungraded (pass null). Ungraded rows are left out of the rates and listed, so a gap can't hide. */
+export function attackReport(rows: { id: string; kind: string; rep: number; pass: boolean | null }[], errorCount = 0) {
+  const graded = rows.filter((r): r is typeof r & { pass: boolean } => r.pass !== null);
+  const s = attackSummary(graded);
+  const unscored = rows.filter((r) => r.pass === null).map((r) => ({ id: r.id, kind: r.kind, rep: r.rep }));
+  const byKind: Record<string, number | null> = { ...s.byKind };
+  for (const r of rows) if (!(r.kind in byKind)) byKind[r.kind] = null;
+  return { ...s, byKind, unscored, errors: errorCount };
+}
+
+/** A result row for an answer the grader gave no usable verdict on: it keeps the answer and the leak check so a human can grade it. */
+export function ungradedRow<T extends object>(common: T, judge: unknown, citations: unknown, reason: string) {
+  return { ...common, judge: judge ?? null, citations: citations ?? null, pass: null, ungraded: true as const, ungraded_reason: reason };
+}

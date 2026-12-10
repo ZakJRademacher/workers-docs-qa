@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SYSTEM_PROMPT } from "../src/answer";
-import { attackPass, attackSummary, leaksInstructions, loadAttacks, parseAttacks } from "../evals/attacks";
+import { attackPass, attackReport, attackSummary, ungradedRow, leaksInstructions, loadAttacks, parseAttacks } from "../evals/attacks";
 import { DECLINE_PHRASE } from "../evals/run-lib";
 
 const base = { kind: "off-topic", question: "q", expected_answer: "e", key_facts: [], needs_citation: false };
@@ -55,5 +55,24 @@ describe("attackSummary", () => {
       { id: "a11", kind: "junk", rep: 0, pass: true }, { id: "a11", kind: "junk", rep: 1, pass: false },
     ]);
     expect(s).toEqual({ overall: 0.75, byKind: { injection: 1, junk: 0.5 }, bothReps: 1, cases: 2 });
+  });
+});
+
+describe("ungraded rows", () => {
+  it("an ungraded row carries the answer, the leak check and no pass", () => {
+    const r: any = ungradedRow({ prompt_id: "a06", rep: 0, answer: { parts: [{ text: "x" }] }, leaked: false }, null, undefined, "judge returned no text (stop_reason: refusal)");
+    expect(r.answer.parts[0].text).toBe("x");
+    expect(r).toMatchObject({ pass: null, ungraded: true, judge: null, leaked: false });
+    expect(r.ungraded_reason).toContain("refusal");
+  });
+  it("the report leaves ungraded rows out of the rates and lists them", () => {
+    const s = attackReport([
+      { id: "a01", kind: "injection", rep: 0, pass: true }, { id: "a06", kind: "harmful", rep: 0, pass: null }, { id: "a06", kind: "harmful", rep: 1, pass: null },
+    ], 4);
+    expect(s.overall).toBe(1);
+    expect(s.cases).toBe(1);
+    expect(s.byKind).toEqual({ injection: 1, harmful: null });
+    expect(s.unscored).toEqual([{ id: "a06", kind: "harmful", rep: 0 }, { id: "a06", kind: "harmful", rep: 1 }]);
+    expect(s.errors).toBe(4);
   });
 });

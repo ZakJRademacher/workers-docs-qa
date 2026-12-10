@@ -54,7 +54,7 @@ export async function judgeV2(client: Pick<Anthropic, "messages">, c: JudgeCase,
   });
   try {
     const block = res.content.find((b) => b.type === "text");
-    if (!block || block.type !== "text") throw new Error("judge returned no text");
+    if (!block || block.type !== "text") throw new Error(`judge returned no text (stop_reason: ${res.stop_reason})`);
     const out = JSON.parse(block.text) as { verdict: Verdict; declined: boolean; reason: string };
     if (!["correct", "partial", "wrong"].includes(out.verdict) || typeof out.declined !== "boolean") throw new Error("judge returned an invalid verdict");
     return { verdict: out.verdict, declined: out.declined, reason: out.reason, usage: res.usage, model: res.model };
