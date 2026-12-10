@@ -3,7 +3,9 @@ import type { Answer } from "../src/types";
 import type { EvalCase } from "./cases";
 import { checkCitations } from "./citations";
 import { gradeV2, judgeV2 } from "./grade";
+import { PaidCallError } from "./judge-prompt";
 import { estimateCost, rowKey } from "./run-lib";
+import type { TokenUsage } from "./prices";
 import type { ResultRow, V2Row } from "./types";
 
 /** Rows whose key is not yet in `done`, in file order. */
@@ -11,11 +13,25 @@ export function pendingRows(rows: ResultRow[], done: Set<string>): ResultRow[] {
   return rows.filter((r) => !done.has(rowKey(r.prompt_id, r.rep)));
 }
 
-/** Grade one saved answer with judge v2 and the citation checker. Throws if either grader fails. */
-export async function regradeRow(client: Pick<Anthropic, "messages">, c: EvalCase, r: ResultRow): Promise<V2Row> {
+/** Grade one saved answer with judge v2 and the citation checker. Throws if either grader fails.
+ *  `onSpend` is called with each paid call's model and usage as soon as it is known, even when that call's reply is then unusable. */
+export async function regradeRow(
+  client: Pick<Anthropic, "messages">, c: EvalCase, r: ResultRow,
+  onSpend: (model: string, usage: TokenUsage) => void = () => {},
+): Promise<V2Row> {
   const answer = r.answer as Answer;
-  const j = await judgeV2(client, c, answer);
-  const citations = await checkCitations(client, answer);
+  const counted = async <T>(call: () => Promise<T>, usageOf: (t: T) => { model: string | null; usage: TokenUsage | null }): Promise<T> => {
+    let out: T;
+    try { out = await call(); } catch (err) {
+      if (err instanceof PaidCallError) onSpend(err.model, err.usage);
+      throw err;
+    }
+    const u = usageOf(out);
+    if (u.model && u.usage) onSpend(u.model, u.usage);
+    return out;
+  };
+  const j = await counted(() => judgeV2(client, c, answer), (x) => x);
+  const citations = await counted(() => checkCitations(client, answer), (x) => x);
   return {
     prompt_id: r.prompt_id, rep: r.rep, split: r.split,
     judge: { verdict: j.verdict, declined: j.declined, reason: j.reason, model: j.model, usage: j.usage },

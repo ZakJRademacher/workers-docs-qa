@@ -6,7 +6,8 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { createInterface } from "node:readline/promises";
 import { loadCases } from "./cases";
 import { readKey } from "./key";
-import { costUsd } from "./prices";
+import { JUDGE_MODEL } from "./judge-prompt";
+import { costUsd, type TokenUsage } from "./prices";
 import { checkBudget, rowKey } from "./run-lib";
 import { pendingRows, regradeRow, estimateRegradeCost } from "./regrade-lib";
 import { recordSpend, spentSoFar } from "./spend";
@@ -43,15 +44,23 @@ if (!flag("yes")) {
 }
 
 const client = new Anthropic({ apiKey: readKey(), timeout: 60_000, maxRetries: 2 });
-let measured = 0, okCount = 0, errCount = 0;
+let measured = 0, flushed = 0, okCount = 0, errCount = 0;
+
+// Add each paid call's cost the moment it returns. An unknown model is priced at the grader's rate rather than dropped.
+const onSpend = (model: string, usage: TokenUsage) => {
+  try { measured += costUsd(model, usage); } catch { measured += costUsd(JUDGE_MODEL, usage); }
+};
+// Write the spend since the last flush to the ledger. Called after every row, so a kill loses at most in-flight calls.
+const flush = (what: string) => {
+  const delta = measured - flushed;
+  if (delta > 0) { recordSpend(what, delta); flushed = measured; }
+};
 
 async function one(r: ResultRow): Promise<void> {
   const c = cases.get(r.prompt_id);
   try {
     if (!c) throw new Error(`no case ${r.prompt_id}`);
-    const v = await regradeRow(client, c, r);
-    measured += costUsd(v.judge.model, v.judge.usage);
-    if (v.citations.model && v.citations.usage) measured += costUsd(v.citations.model, v.citations.usage);
+    const v = await regradeRow(client, c, r, onSpend);
     appendFileSync(`${dir}/grades-v2.jsonl`, JSON.stringify(v) + "\n");
     okCount++;
     console.log(`  ${r.prompt_id} rep${r.rep}: ${v.judge.verdict}`);
@@ -59,6 +68,8 @@ async function one(r: ResultRow): Promise<void> {
     errCount++;
     appendFileSync(`${dir}/regrade-errors.jsonl`, JSON.stringify({ prompt_id: r.prompt_id, rep: r.rep, message: (err as Error).message }) + "\n");
     console.log(`  ${r.prompt_id} rep${r.rep}: error - ${(err as Error).message}`);
+  } finally {
+    flush(`regrade ${variant} v2 ${r.prompt_id} rep${r.rep}`);
   }
 }
 
@@ -68,6 +79,6 @@ try {
     while (next < pending.length) await one(pending[next++]);
   }));
 } finally {
-  if (measured > 0) recordSpend(`regrade ${variant} v2 (${okCount} rows)`, measured);
+  flush(`regrade ${variant} v2 (remainder)`);
   console.log(`Done: ${okCount} rows, ${errCount} errors. Measured spend $${measured.toFixed(4)}; total now $${spentSoFar().toFixed(2)}.`);
 }

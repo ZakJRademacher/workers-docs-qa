@@ -1,6 +1,6 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { Answer } from "../src/types";
-import { JUDGE_MODEL, escapeTags } from "./judge-prompt";
+import { JUDGE_MODEL, PaidCallError, escapeTags } from "./judge-prompt";
 
 export interface CitedPart { index: number; text: string; quotes: { n: number; title: string; quote: string }[] }
 export type Support = "supported" | "partial" | "unsupported";
@@ -73,15 +73,19 @@ export async function checkCitations(client: Pick<Anthropic, "messages">, a: Ans
     messages: [{ role: "user", content: userMessage(cited) }],
     output_config: { format: { type: "json_schema", schema: CITATION_SCHEMA as unknown as Record<string, unknown> } },
   });
-  const block = res.content.find((b) => b.type === "text");
-  if (!block || block.type !== "text") throw new Error("citation checker returned no text");
-  const out = JSON.parse(block.text) as { parts: { index: number; verdict: Support; reason: string }[] };
-  if (!Array.isArray(out.parts)) throw new Error("citation checker returned no parts");
-  const want = cited.map((p) => p.index).sort((x, y) => x - y);
-  const got = out.parts.map((p) => p.index).sort((x, y) => x - y);
-  if (want.length !== got.length || want.some((v, i) => v !== got[i])) throw new Error(`citation checker returned indexes [${got}] but expected [${want}]`);
-  if (out.parts.some((p) => !VERDICTS.includes(p.verdict))) throw new Error("citation checker returned an invalid verdict");
-  return { parts: out.parts.map((p) => ({ index: p.index, verdict: p.verdict, reason: p.reason })), unchecked, model: res.model, usage: res.usage };
+  try {
+    const block = res.content.find((b) => b.type === "text");
+    if (!block || block.type !== "text") throw new Error("citation checker returned no text");
+    const out = JSON.parse(block.text) as { parts: { index: number; verdict: Support; reason: string }[] };
+    if (!Array.isArray(out.parts)) throw new Error("citation checker returned no parts");
+    const want = cited.map((p) => p.index).sort((x, y) => x - y);
+    const got = out.parts.map((p) => p.index).sort((x, y) => x - y);
+    if (want.length !== got.length || want.some((v, i) => v !== got[i])) throw new Error(`citation checker returned indexes [${got}] but expected [${want}]`);
+    if (out.parts.some((p) => !VERDICTS.includes(p.verdict))) throw new Error("citation checker returned an invalid verdict");
+    return { parts: out.parts.map((p) => ({ index: p.index, verdict: p.verdict, reason: p.reason })), unchecked, model: res.model, usage: res.usage };
+  } catch (err) {
+    throw new PaidCallError((err as Error).message, res.model, res.usage);
+  }
 }
 
 export function citationMetrics(results: CitationResult[]): { cited_parts: number; supported: number | null; partial: number | null; answers_with_unsupported: number | null } {

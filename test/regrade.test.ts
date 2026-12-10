@@ -29,7 +29,19 @@ describe("regradeRow", () => {
   it("propagates a citation-checker failure", async () => {
     const answer = { ...nullAnswer, parts: [{ text: "x", sources: [1] }], sources: [{ n: 1, url: "u", title: "t", quotes: ["q"] }] };
     // judge returns valid JSON; checker gets the same, which lacks parts -> throws
-    await expect(regradeRow(mockClient('{"verdict":"correct","declined":false,"reason":"r"}'), c, resRow("q01", 0, answer))).rejects.toThrow();
+    await expect(regradeRow(mockClient('{"verdict":"correct","declined":false,"reason":"r"}'), c, resRow("q01", 0, answer))).rejects.toThrow("citation checker returned no parts");
+  });
+  it("reports the judge's usage to onSpend even when the citation checker then throws", async () => {
+    const answer = { ...nullAnswer, parts: [{ text: "x", sources: [1] }], sources: [{ n: 1, url: "u", title: "t", quotes: ["q"] }] };
+    const spent: any[] = [];
+    await expect(regradeRow(mockClient('{"verdict":"correct","declined":false,"reason":"r"}'), c, resRow("q01", 0, answer), (m, u) => spent.push([m, u]))).rejects.toThrow();
+    // judge reply was valid (1 call counted); the checker's unusable reply is counted too (2nd call)
+    expect(spent).toEqual([["claude-sonnet-5-5", usage], ["claude-sonnet-5-5", usage]]);
+  });
+  it("counts a judge reply that cannot be parsed", async () => {
+    const spent: any[] = [];
+    await expect(regradeRow(mockClient("not json"), c, resRow("q01", 0), (m, u) => spent.push([m, u]))).rejects.toThrow();
+    expect(spent).toEqual([["claude-sonnet-5-5", usage]]);
   });
 });
 

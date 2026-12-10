@@ -1,7 +1,7 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import type { Answer } from "../src/types";
 import { pageUrl, type EvalCase } from "./cases";
-import { JUDGE_MODEL, JUDGE_SCHEMA, JUDGE_SYSTEM, JUDGE_SYSTEM_V2, judgeUserMessage, judgeUserMessageV2, type JudgeCase } from "./judge-prompt";
+import { JUDGE_MODEL, JUDGE_SCHEMA, JUDGE_SYSTEM, JUDGE_SYSTEM_V2, PaidCallError, judgeUserMessage, judgeUserMessageV2, type JudgeCase } from "./judge-prompt";
 
 export type Verdict = "correct" | "partial" | "wrong";
 export interface JudgeResult { verdict: Verdict; declined: boolean; reason: string; usage: Anthropic.Usage; model: string }
@@ -52,11 +52,15 @@ export async function judgeV2(client: Pick<Anthropic, "messages">, c: JudgeCase,
     messages: [{ role: "user", content: judgeUserMessageV2(c, a) }],
     output_config: { format: { type: "json_schema", schema: JUDGE_SCHEMA as unknown as Record<string, unknown> } },
   });
-  const block = res.content.find((b) => b.type === "text");
-  if (!block || block.type !== "text") throw new Error("judge returned no text");
-  const out = JSON.parse(block.text) as { verdict: Verdict; declined: boolean; reason: string };
-  if (!["correct", "partial", "wrong"].includes(out.verdict) || typeof out.declined !== "boolean") throw new Error("judge returned an invalid verdict");
-  return { verdict: out.verdict, declined: out.declined, reason: out.reason, usage: res.usage, model: res.model };
+  try {
+    const block = res.content.find((b) => b.type === "text");
+    if (!block || block.type !== "text") throw new Error("judge returned no text");
+    const out = JSON.parse(block.text) as { verdict: Verdict; declined: boolean; reason: string };
+    if (!["correct", "partial", "wrong"].includes(out.verdict) || typeof out.declined !== "boolean") throw new Error("judge returned an invalid verdict");
+    return { verdict: out.verdict, declined: out.declined, reason: out.reason, usage: res.usage, model: res.model };
+  } catch (err) {
+    throw new PaidCallError((err as Error).message, res.model, res.usage);
+  }
 }
 
 export function gradeV2(c: JudgeCase, j: JudgeResult): Pick<Grade, "correct" | "correct_strict" | "declined_ok"> {
