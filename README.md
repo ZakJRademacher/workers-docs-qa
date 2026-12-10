@@ -1,5 +1,7 @@
 # Workers Docs Q&A
 
+![The app answering a question about the Workers CPU time limit, with numbered citations and the docs passages they come from](docs/images/screenshot.png)
+
 **Live demo:** https://workers-docs-qa.zakjrademacher.workers.dev
 
 Ask a question about Cloudflare Workers and get a short answer. Every claim links to the docs section it came from.
