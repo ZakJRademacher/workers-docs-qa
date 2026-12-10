@@ -1,0 +1,282 @@
+{
+  "variant": "r-hybrid-dedupe-k8",
+  "split": "dev",
+  "config": {
+    "k": 8,
+    "mode": "hybrid",
+    "dedupe": true,
+    "effort": "low"
+  },
+  "cases": [
+    {
+      "id": "q01",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/platform/limits/#cpu-time",
+        "https://developers.cloudflare.com/workers/platform/limits/#account-plan-limits",
+        "https://developers.cloudflare.com/workers/platform/pricing/#workers",
+        "https://developers.cloudflare.com/workers/platform/pricing/#workers",
+        "https://developers.cloudflare.com/workers/cache/#pricing",
+        "https://developers.cloudflare.com/workers/platform/pricing/#workflows",
+        "https://developers.cloudflare.com/workers/platform/limits/#increasing-the-cpu-time-limit",
+        "https://developers.cloudflare.com/workers/platform/pricing/#example-1"
+      ]
+    },
+    {
+      "id": "q02",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/examples/cron-trigger/#set-cron-triggers-in-wrangler",
+        "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration-1",
+        "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration",
+        "https://developers.cloudflare.com/workers/wrangler/configuration/#triggers",
+        "https://developers.cloudflare.com/workers/local-development/local-explorer/#test-cron-triggers",
+        "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-dashboard-1",
+        "https://developers.cloudflare.com/workers/configuration/cron-triggers/#use-local-explorer",
+        "https://developers.cloudflare.com/workers/configuration/cron-triggers/#background"
+      ]
+    },
+    {
+      "id": "q03",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/best-practices/#use-waituntil-for-work-after-the-response",
+        "https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil",
+        "https://developers.cloudflare.com/workers/best-practices/#use-waituntil-for-work-after-the-response",
+        "https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil",
+        "https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#choose-when-work-should-stop",
+        "https://developers.cloudflare.com/workers/best-practices/#always-await-or-waituntil-your-promises",
+        "https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil",
+        "https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#lifecycle"
+      ]
+    },
+    {
+      "id": "q04",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#configuration",
+        "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#configuration",
+        "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#get-started",
+        "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#get-started",
+        "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#configuration",
+        "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#configuration",
+        "https://developers.cloudflare.com/workers/local-development/bindings-per-env/#local-development",
+        "https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/"
+      ]
+    },
+    {
+      "id": "q05",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+        "https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/#background",
+        "https://developers.cloudflare.com/workers/local-development/local-explorer/#test-cron-triggers",
+        "https://developers.cloudflare.com/workers/configuration/cron-triggers/#use-the-scheduled-route",
+        "https://developers.cloudflare.com/workers/configuration/cron-triggers/#test-cron-triggers-locally",
+        "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+        "https://developers.cloudflare.com/workers/framework-guides/web-apps/tanstack-start/#test-scheduled-handlers-locally",
+        "https://developers.cloudflare.com/workers/configuration/cron-triggers/#use-local-explorer"
+      ]
+    },
+    {
+      "id": "q06",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/platform/limits/#increasing-the-cpu-time-limit",
+        "https://developers.cloudflare.com/workers/platform/limits/#error-exceeded-cpu-time-limit",
+        "https://developers.cloudflare.com/workers/platform/limits/#cpu-time",
+        "https://developers.cloudflare.com/workers/platform/limits/#wall-time-limits-by-invocation-type",
+        "https://developers.cloudflare.com/workers/platform/limits/#worker-startup-time",
+        "https://developers.cloudflare.com/workers/observability/errors/#script-startup-exceeded-cpu-time-limit",
+        "https://developers.cloudflare.com/workers/wrangler/configuration/#limits",
+        "https://developers.cloudflare.com/workers/platform/spend-management/#resume-workers"
+      ]
+    },
+    {
+      "id": "q07",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/wrangler/deprecations/#other-deprecated-behavior",
+        "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+        "https://developers.cloudflare.com/workers/configuration/routing/workers-dev/#disabling-workersdev-in-the-wrangler-configuration-file",
+        "https://developers.cloudflare.com/workers/configuration/sites/start-from-scratch/#customize-the-wranglerjsonc-file",
+        "https://developers.cloudflare.com/workers/wrangler/configuration/#workersdev",
+        "https://developers.cloudflare.com/workers/wrangler/configuration/#inheritable-keys",
+        "https://developers.cloudflare.com/workers/framework-guides/web-apps/vike/#add-to-existing-app",
+        "https://developers.cloudflare.com/workers/static-assets/migration-guides/github-pages-to-workers/#2-create-a-wrangler-configuration-file"
+      ]
+    },
+    {
+      "id": "q08",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/runtime-apis/performance/#performancenow",
+        "https://developers.cloudflare.com/workers/runtime-apis/performance/#performancenow",
+        "https://developers.cloudflare.com/workers/runtime-apis/web-standards/#performancetimeorigin-and-performancenow",
+        "https://developers.cloudflare.com/workers/observability/dev-tools/cpu-usage/#an-example-profile",
+        "https://developers.cloudflare.com/workers/platform/limits/#cpu-time",
+        "https://developers.cloudflare.com/workers/platform/changelog/historical-changelog/#2020-02-28",
+        "https://developers.cloudflare.com/workers/wrangler/commands/workers/#startup",
+        "https://developers.cloudflare.com/workers/observability/logs/workers-logs/#invocation-log-fields"
+      ]
+    },
+    {
+      "id": "q10",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/runtime-apis/bindings/mTLS/",
+        "https://developers.cloudflare.com/workers/wrangler/commands/certificates/#mtls-certificate",
+        "https://developers.cloudflare.com/workers/wrangler/configuration/#mtls-certificates",
+        "https://developers.cloudflare.com/workers/runtime-apis/bindings/mTLS/",
+        "https://developers.cloudflare.com/workers/wrangler/commands/certificates/#cert",
+        "https://developers.cloudflare.com/workers/wrangler/commands/certificates/",
+        "https://developers.cloudflare.com/workers/configuration/integrations/external-services/#authentication",
+        "https://developers.cloudflare.com/workers/configuration/integrations/apis/#authentication"
+      ]
+    },
+    {
+      "id": "q11",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/local-development/environment-variables/",
+        "https://developers.cloudflare.com/workers/local-development/environment-variables/",
+        "https://developers.cloudflare.com/workers/wrangler/environments/#secrets-in-local-development",
+        "https://developers.cloudflare.com/workers/wrangler/environments/#staging-and-production-environments",
+        "https://developers.cloudflare.com/workers/local-development/environment-variables/#basic-setup",
+        "https://developers.cloudflare.com/workers/platform/deploy-buttons/#worker-environment-variables-and-secrets",
+        "https://developers.cloudflare.com/workers/testing/vitest-integration/configuration/#use-explicit-test-bindings",
+        "https://developers.cloudflare.com/workers/wrangler/system-environment-variables/#supported-environment-variables"
+      ]
+    },
+    {
+      "id": "q12",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/platform/limits/#error-exceeded-memory-limit",
+        "https://developers.cloudflare.com/workers/observability/errors/#script-startup-exceeded-memory-limit",
+        "https://developers.cloudflare.com/workers/observability/errors/#error-pages-generated-by-workers",
+        "https://developers.cloudflare.com/workers/observability/errors/#runtime-errors",
+        "https://developers.cloudflare.com/workers/best-practices/#stream-request-and-response-bodies",
+        "https://developers.cloudflare.com/workers/observability/dev-tools/memory-usage/",
+        "https://developers.cloudflare.com/workers/observability/errors/#error-pages-generated-by-workers",
+        "https://developers.cloudflare.com/workers/observability/errors/#script-startup-exceeded-cpu-time-limit"
+      ]
+    },
+    {
+      "id": "q13",
+      "retrieval_hit": 1,
+      "evidence_hit": 0,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/wrangler/commands/workers/#preview",
+        "https://developers.cloudflare.com/workers/wrangler/configuration/#top-level-only-keys",
+        "https://developers.cloudflare.com/workers/testing/test-server/migrate-from-create-test-harness/#declare-the-secrets-that-tests-read-from-files",
+        "https://developers.cloudflare.com/workers/best-practices/#configure-environments-deliberately",
+        "https://developers.cloudflare.com/workers/observability/issues/#enable-issues",
+        "https://developers.cloudflare.com/workers/wrangler/commands/workers/#deploy",
+        "https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/#project-configuration",
+        "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev"
+      ]
+    },
+    {
+      "id": "q14",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/runtime-apis/websockets/#events",
+        "https://developers.cloudflare.com/workers/examples/websockets/#write-a-websocket-server",
+        "https://developers.cloudflare.com/workers/examples/websockets/#write-a-websocket-server",
+        "https://developers.cloudflare.com/workers/examples/websockets/#write-a-websocket-server",
+        "https://developers.cloudflare.com/workers/examples/websockets/#connect-to-the-websocket-server-from-a-client",
+        "https://developers.cloudflare.com/workers/testing/miniflare/core/web-sockets/#server",
+        "https://developers.cloudflare.com/workers/platform/changelog/historical-changelog/#2022-02-11",
+        "https://developers.cloudflare.com/workers/examples/websockets/#write-a-websocket-server"
+      ]
+    },
+    {
+      "id": "q15",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/wrangler/environments/#service-bindings",
+        "https://developers.cloudflare.com/workers/previews/resources/#service-bindings",
+        "https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings",
+        "https://developers.cloudflare.com/workers/platform/infrastructure-as-code/#service-binding",
+        "https://developers.cloudflare.com/workers/best-practices/#configure-environments-deliberately",
+        "https://developers.cloudflare.com/workers/wrangler/migration/v1-to-v2/wrangler-legacy/configuration/#example",
+        "https://developers.cloudflare.com/workers/best-practices/#use-service-bindings-for-worker-to-worker-communication",
+        "https://developers.cloudflare.com/workers/previews/examples/#monorepo-with-multiple-workers"
+      ]
+    },
+    {
+      "id": "q16",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/local-development/local-data/#how-it-works",
+        "https://developers.cloudflare.com/workers/local-development/local-data/#where-local-data-gets-stored",
+        "https://developers.cloudflare.com/workers/local-development/local-data/#clearing-local-storage",
+        "https://developers.cloudflare.com/workers/local-development/local-data/#using-wrangler",
+        "https://developers.cloudflare.com/workers/wrangler/migration/update-v3-to-v4/#commands-default-to-local-mode",
+        "https://developers.cloudflare.com/workers/wrangler/configuration/#kv-namespaces",
+        "https://developers.cloudflare.com/workers/tutorials/deploy-an-express-app/#3-create-a-d1-database",
+        "https://developers.cloudflare.com/workers/wrangler/migration/update-v3-to-v4/#commands-default-to-local-mode"
+      ]
+    },
+    {
+      "id": "q17",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/configuration/routing/custom-domains/#worker-to-worker-communication",
+        "https://developers.cloudflare.com/workers/platform/limits/#worker-to-worker-subrequests",
+        "https://developers.cloudflare.com/workers/runtime-apis/fetch/#fetch-a-hostname-in-a-partial-cname-zone",
+        "https://developers.cloudflare.com/workers/observability/errors/#error-pages-generated-by-workers",
+        "https://developers.cloudflare.com/workers/runtime-apis/fetch/#fetch-a-hostname-in-a-partial-cname-zone",
+        "https://developers.cloudflare.com/workers/configuration/routing/custom-domains/#security-evaluation-of-same-zone-subrequests",
+        "https://developers.cloudflare.com/workers/previews/resources/#service-bindings",
+        "https://developers.cloudflare.com/workers/cache/examples/"
+      ]
+    },
+    {
+      "id": "q18",
+      "retrieval_hit": 0,
+      "evidence_hit": 0,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/examples/cron-trigger/#set-cron-triggers-in-wrangler",
+        "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration",
+        "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration-1",
+        "https://developers.cloudflare.com/workers/examples/multiple-cron-triggers/#test-cron-triggers-using-wrangler",
+        "https://developers.cloudflare.com/workers/configuration/cron-triggers/#related-resources",
+        "https://developers.cloudflare.com/workers/wrangler/migration/v1-to-v2/wrangler-legacy/configuration/#triggers",
+        "https://developers.cloudflare.com/workers/configuration/cron-triggers/#test-cron-triggers-locally",
+        "https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/#handle-multiple-cron-triggers"
+      ]
+    },
+    {
+      "id": "q19",
+      "retrieval_hit": 1,
+      "evidence_hit": 1,
+      "retrieved": [
+        "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+        "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+        "https://developers.cloudflare.com/workers/wrangler/system-environment-variables/",
+        "https://developers.cloudflare.com/workers/best-practices/#store-secrets-with-wrangler-secret-not-in-source",
+        "https://developers.cloudflare.com/workers/platform/limits/#environment-variables",
+        "https://developers.cloudflare.com/workers/local-development/environment-variables/#basic-setup",
+        "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+        "https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/#variables-secrets-and-bindings"
+      ]
+    }
+  ]
+}
