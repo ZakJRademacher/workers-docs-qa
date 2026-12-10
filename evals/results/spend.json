@@ -1,5 +1,5 @@
 {
-  "total_usd": 6.558956,
+  "total_usd": 6.568656,
   "entries": [
     {
       "what": "judge known-negatives checks",
@@ -68,6 +68,10 @@
     {
       "what": "judge-check v1 rerun (confirm unchanged)",
       "usd": 0.075052
+    },
+    {
+      "what": "swap-column probe (controller check of citation prompt fix)",
+      "usd": 0.0097
     }
   ]
 }
