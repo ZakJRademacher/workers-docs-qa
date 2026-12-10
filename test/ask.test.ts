@@ -1,3 +1,4 @@
+import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
 import { handleAsk, makeAnthropic, parseK } from "../src/ask";
 import { buildAnswerParams } from "../src/answer";
@@ -316,6 +317,46 @@ describe("handleAsk", () => {
       expect(budget.settle).toHaveBeenCalledWith("r1", costUsd("claude-haiku-5-5", msg.usage));
     });
 
+    it("registers the settle promise with ctx.waitUntil", async () => {
+      const waited: Promise<unknown>[] = [];
+      const ctx = { waitUntil: (p: Promise<unknown>) => { waited.push(p); } };
+      const budget = okBudget();
+      await events(await handleAsk(req({ question: "q" }), env, { retrieve: async () => [chunk], streamAnswer: async () => message({ model: "claude-haiku-5-5" }), budget }, ctx));
+      expect(waited).toHaveLength(2); // run() and the settle
+      await Promise.all(waited);
+      expect(budget.settle).toHaveBeenCalledTimes(1);
+    });
+
+    describe("API errors that carry a status", () => {
+      const apiErr = () => new Anthropic.APIError(529, { error: { message: "overloaded" } }, "overloaded", new Headers());
+      const reservedOf = (b: ReturnType<typeof okBudget>) => (b.reserve.mock.calls[0] as unknown as [string, number])[1];
+      it("before any text: settles at 0", async () => {
+        const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+        const budget = okBudget();
+        await events(await handleAsk(req({ question: "q" }), env, { retrieve: async () => [chunk], streamAnswer: async () => { throw apiErr(); }, budget }));
+        await new Promise((r) => setTimeout(r, 0));
+        expect(budget.settle).toHaveBeenCalledTimes(1);
+        expect(budget.settle).toHaveBeenCalledWith("r1", 0);
+        spy.mockRestore();
+      });
+      it("after a delta: settles the full reservation", async () => {
+        const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+        const budget = okBudget();
+        await events(await handleAsk(req({ question: "q" }), env, { retrieve: async () => [chunk], streamAnswer: async (_p, onText) => { onText("a"); throw apiErr(); }, budget }));
+        await new Promise((r) => setTimeout(r, 0));
+        expect(budget.settle).toHaveBeenCalledWith("r1", reservedOf(budget));
+        spy.mockRestore();
+      });
+      it("a plain Error before any text: settles the full reservation", async () => {
+        const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+        const budget = okBudget();
+        await events(await handleAsk(req({ question: "q" }), env, { retrieve: async () => [chunk], streamAnswer: async () => { throw new Error("boom"); }, budget }));
+        await new Promise((r) => setTimeout(r, 0));
+        expect(budget.settle).toHaveBeenCalledWith("r1", reservedOf(budget));
+        spy.mockRestore();
+      });
+    });
+
     it("settles with the full reservation when the stream throws, and sends the generic error", async () => {
       const spy = vi.spyOn(console, "error").mockImplementation(() => {});
       const budget = okBudget();
@@ -418,8 +459,8 @@ describe("handleAsk", () => {
       const ctx = { waitUntil: (p: Promise<unknown>) => { waited.push(p); } };
       const res = await handleAsk(req({ question: "q" }), env, { retrieve: async () => [chunk], streamAnswer: async () => message() }, ctx);
       await events(res);
-      expect(waited).toHaveLength(1);
-      await waited[0];
+      expect(waited).toHaveLength(2); // run() and its settle
+      await Promise.all(waited);
     });
   });
 });

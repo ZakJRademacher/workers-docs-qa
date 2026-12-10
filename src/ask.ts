@@ -121,6 +121,7 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?
     const startSettle = (usd: number) => {
       if (settling || !budget || !reservation) return;
       settling = budget.settle(reservation.id, usd).catch((err) => console.error(err));
+      ctx?.waitUntil(settling); // survives even if run() is stuck on a slow reader
     };
     try {
       const config = parseConfig(env);
@@ -159,7 +160,9 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?
           pending.push(p);
         }, controller.signal);
       } catch (err) {
-        startSettle(reservation.usd); // no final message: keep the whole reservation
+        // Refused by the API (it carries an HTTP status) before any text: nothing was generated or billed. Anything else keeps the whole reservation.
+        const refusedEarly = err instanceof Anthropic.APIError && typeof err.status === "number" && firstTokenAt === undefined;
+        startSettle(refusedEarly ? 0 : reservation.usd);
         throw err;
       }
       let actual = reservation.usd; // no price for the returned model: keep the whole reservation
