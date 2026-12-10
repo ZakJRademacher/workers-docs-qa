@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "Date shows a different timezone in wrangler dev than on my laptop. Is that expected?"
+  },
+  {
+    "role": "assistant",
+    "content": "Yes, that's expected. `wrangler dev` runs the local `workerd` runtime with `TZ=UTC` to match the production Cloudflare runtime. `Date` and `Intl` APIs inside your Worker observe UTC during local development, regardless of your machine's timezone.\n\nThe same default applies to `vite dev` when using the Vite plugin: the local `workerd` runtime runs with `TZ=UTC` so that `Date` and `Intl` APIs inside your Worker observe UTC, matching the production Cloudflare runtime regardless of your machine's timezone.\n\nIf you need local times in your Worker, you'll need to handle timezone conversion in your code. The docs I searched don't cover how to change this default."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/local-development/#defaults",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/configuration/compatibility-dates/#setting-compatibility-date",
+      "https://developers.cloudflare.com/workers/local-development/#integration-with-environments",
+      "https://developers.cloudflare.com/workers/runtime-apis/nodejs/fs/",
+      "https://developers.cloudflare.com/workers/wrangler/migration/v1-to-v2/wrangler-legacy/commands/#usage",
+      "https://developers.cloudflare.com/workers/platform/changelog/historical-changelog/#2022-06-24",
+      "https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/#handle-multiple-cron-triggers",
+      "https://developers.cloudflare.com/workers/runtime-apis/nodejs/url/",
+      "https://developers.cloudflare.com/workers/local-development/environment-variables/#multiple-local-environments"
+    ]
+  }
+]

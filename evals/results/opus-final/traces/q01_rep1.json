@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How much CPU time does a Worker get per request on the free plan?"
+  },
+  {
+    "role": "assistant",
+    "content": "On the Workers Free plan, a Worker gets 10 milliseconds of CPU time per invocation. The same 10 ms limit also applies to each Cron Trigger on the free plan.\n\nA few points help put that in context:\n\n- **What counts:** CPU time measures how long the CPU spends executing your Worker code. Waiting on network requests (such as `fetch()` calls, KV reads, or database queries) does **not** count toward CPU time.\n- **Typical usage:** The average Worker uses approximately 2.2 ms per request. Heavier workloads that handle authentication, server-side rendering, or parse large payloads typically use 10-20 ms.\n- **Going over:** Each isolate has some built-in flexibility to allow for cases where your Worker infrequently runs over the configured limit. However, if your Worker starts hitting the limit consistently, its execution will be terminated according to the limit configured.\n\nIf you need more, the Paid plan defaults to 30 seconds per request and can be raised to 5 minutes."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/#cpu-time",
+      "https://developers.cloudflare.com/workers/platform/limits/#account-plan-limits",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workers",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workers",
+      "https://developers.cloudflare.com/workers/cache/#pricing",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workflows",
+      "https://developers.cloudflare.com/workers/platform/limits/#increasing-the-cpu-time-limit",
+      "https://developers.cloudflare.com/workers/platform/pricing/#example-1",
+      "https://developers.cloudflare.com/workers/platform/pricing/#example-4",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/"
+    ]
+  }
+]

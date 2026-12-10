@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "Will Cloudflare raise Workers prices next year?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't announce a general Workers price increase. The only upcoming pricing change they mention is for Workers Logs: it follows Cloudflare Observability pricing, and this pricing applies starting December 1, 2026. Existing Enterprise customers retain their contract terms until renewal. The docs don't say whether this costs more or less than current pricing."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/#account-plan-limits",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workers-logs",
+      "https://developers.cloudflare.com/workers/platform/spend-management/#resume-workers",
+      "https://developers.cloudflare.com/workers/observability/logs/workers-logs/#pricing",
+      "https://developers.cloudflare.com/workers/static-assets/redirects/#advanced-redirects",
+      "https://developers.cloudflare.com/workers/platform/pricing/#example-5-worker-with-caching",
+      "https://developers.cloudflare.com/workers/languages/python/how-python-workers-work/#pyodide-and-python-versions",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workers",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/vercel-to-workers/#restore-caching-for-hashed-assets",
+      "https://developers.cloudflare.com/workers/platform/pricing/#fine-print"
+    ]
+  }
+]

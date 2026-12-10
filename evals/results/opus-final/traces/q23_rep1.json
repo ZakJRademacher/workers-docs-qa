@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "Why isn't my response with a Set-Cookie header being stored by cache.put(), and how can I work around it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Your response isn't stored because responses with `Set-Cookie` headers are never cached, because this sometimes indicates that the response contains unique data.\n\n**Workarounds:**\n- To store a response with a `Set-Cookie` header, either delete that header or set `Cache-Control: private=Set-Cookie` on the response before calling `cache.put()`. With the `Cache-Control` approach, the docs say to use the `Cache-Control` method to store the response without the `Set-Cookie` header.\n- In Workers Caching, `no-cache=\"set-cookie\"` works too. If `Cache-Control` includes `private=\"set-cookie\"` or `no-cache=\"set-cookie\"`, in which case the `Set-Cookie` is stripped from the cached copy.\n- If your Worker sets a cookie on every response (for example, a session cookie), the response will never be cached. Either remove the cookie from cacheable responses, or separate cookie-setting and cacheable responses into different routes.\n\nOne reason this can be easy to miss: `cache.put()` returns a promise that resolves to `undefined` regardless of whether the cache successfully stored the response."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/cache/#put",
+      "https://developers.cloudflare.com/workers/runtime-apis/cache/#headers",
+      "https://developers.cloudflare.com/workers/cache/configuration/#automatic-bypass-conditions",
+      "https://developers.cloudflare.com/workers/runtime-apis/headers/#set-cookie-handling",
+      "https://developers.cloudflare.com/workers/runtime-apis/cache/#errors",
+      "https://developers.cloudflare.com/workers/cache/debugging/#my-worker-runs-on-every-request",
+      "https://developers.cloudflare.com/workers/cache/cache-keys/#what-goes-into-the-cache-key",
+      "https://developers.cloudflare.com/workers/runtime-apis/cache/#invalid-parameters",
+      "https://developers.cloudflare.com/workers/cache/purge/#invalidate-cached-responses",
+      "https://developers.cloudflare.com/workers/cache/debugging/#my-cache-never-updates-after-content-changes"
+    ]
+  }
+]

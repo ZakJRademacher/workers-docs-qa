@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How many environment variables and secrets can a Worker have on the free plan, and where do I put secrets for local development?"
+  },
+  {
+    "role": "assistant",
+    "content": "**Limit on the free plan:** A Worker on Workers Free can have 64 variables per Worker (secrets + text), versus 128 on Workers Paid, with a variable size limit of 5 KB.\n\n**Secrets for local development:**\n- Put secrets for use in local development in either a `.dev.vars` file or a `.env` file, in the same directory as the Wrangler configuration file.\n- Choose to use either `.dev.vars` or `.env` but not both.\n- These files should be formatted using the dotenv syntax. For example:\n\n```bash\nSECRET_KEY=\"value\"\nAPI_TOKEN=\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\"\n```\n\n- The `.dev.vars` and `.env` files should not be committed to git. Add `.dev.vars*` and `.env*` to your project's `.gitignore` file.\n- For per-environment secrets, create files named `.dev.vars.<environment-name>` or `.env.<environment-name>`.\n- Do not use `vars` to store sensitive information in your Worker's Wrangler configuration file. Use secrets instead. For production, use `wrangler secret put` to store them securely, and access them through `env` at runtime."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/wrangler/system-environment-variables/",
+      "https://developers.cloudflare.com/workers/best-practices/#store-secrets-with-wrangler-secret-not-in-source",
+      "https://developers.cloudflare.com/workers/platform/limits/#environment-variables",
+      "https://developers.cloudflare.com/workers/local-development/environment-variables/#basic-setup",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/#variables-secrets-and-bindings",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets",
+      "https://developers.cloudflare.com/workers/platform/deploy-buttons/#worker-environment-variables-and-secrets",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/vercel-to-workers/#move-environment-variables-and-secrets"
+    ]
+  }
+]

@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "Why does performance.now() return 0 when I time a CPU-heavy loop in my deployed Worker?"
+  },
+  {
+    "role": "assistant",
+    "content": "This is intentional. When Workers are deployed to Cloudflare, as a security measure to mitigate against Spectre attacks, APIs that return timers, including `performance.now()` and `Date.now()`, only advance or increment after I/O occurs. A pure CPU loop does no I/O, so start will have the exact same value as end, and the difference is 0. Time only advances if something like a subrequest happens between the two calls. By wrapping a subrequest in calls to `performance.now()` or `Date.now()` APIs, you can measure the timing of a subrequest, fetching a key from KV, an object from R2, or any other form of I/O in your Worker.\n\nTo measure CPU-heavy code instead:\n- **Run it locally.** In local development, however, timers will increment regardless of whether I/O happens or not. You can run your Worker locally, via Wrangler, which uses the open-source Workers runtime, workerd.\n- **Use DevTools CPU profiling.** You open DevTools by pressing the `D` key after running `wrangler dev`. Then, you navigate to the \"Profiler\" tab and take a profile by pressing `Start` and sending a request.\n- **For an already-deployed Worker,** use Profiling in production to capture a CPU profile of a deployed Worker or Durable Object, rather than relying on the timer APIs."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/performance/#performancenow",
+      "https://developers.cloudflare.com/workers/runtime-apis/performance/#performancenow",
+      "https://developers.cloudflare.com/workers/runtime-apis/web-standards/#performancetimeorigin-and-performancenow",
+      "https://developers.cloudflare.com/workers/observability/dev-tools/cpu-usage/#an-example-profile",
+      "https://developers.cloudflare.com/workers/platform/limits/#cpu-time",
+      "https://developers.cloudflare.com/workers/platform/changelog/historical-changelog/#2020-02-28",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#startup",
+      "https://developers.cloudflare.com/workers/observability/logs/workers-logs/#invocation-log-fields",
+      "https://developers.cloudflare.com/workers/platform/limits/#error-exceeded-cpu-time-limit",
+      "https://developers.cloudflare.com/workers/observability/dev-tools/cpu-usage/#an-example-profile"
+    ]
+  }
+]

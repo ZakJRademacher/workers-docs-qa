@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How many Workers can I have in one account on the free plan versus paid?"
+  },
+  {
+    "role": "assistant",
+    "content": "Free plan accounts can have 100 Workers, while the Paid plan allows 500. The docs state: | Limit               | Workers Free | Workers Paid |\n| ------------------- | ------------ | ------------ |\n| Workers per account | 100          | 500[^1]      |\n\nThe same figures appear in the account plan limits table: [Number of Workers](#number-of-workers)                                          | 100          | 500[^1]        |\n\nFor very large deployments, the docs note that if you are building a platform where your end customers deploy their own sites or applications, use [Workers for Platforms](/cloudflare-for-platforms/workers-for-platforms/), which runs an unlimited number of user Workers."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/platform/limits/#account-plan-limits",
+      "https://developers.cloudflare.com/workers/platform/pricing/",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workers-kv",
+      "https://developers.cloudflare.com/workers/platform/limits/#account-plan-limits",
+      "https://developers.cloudflare.com/workers/platform/pricing/#hyperdrive",
+      "https://developers.cloudflare.com/workers/platform/pricing/#fine-print",
+      "https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/",
+      "https://developers.cloudflare.com/workers/platform/limits/#number-of-workers",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workers",
+      "https://developers.cloudflare.com/workers/platform/pricing/#workers-trace-events-logpush"
+    ]
+  }
+]

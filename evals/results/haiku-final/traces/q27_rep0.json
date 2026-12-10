@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "Date shows a different timezone in wrangler dev than on my laptop. Is that expected?"
+  },
+  {
+    "role": "assistant",
+    "content": "Yes, that's expected. By default, the local `workerd` runtime runs with `TZ=UTC` so that `Date` and `Intl` APIs inside your Worker observe UTC, matching the production Cloudflare runtime regardless of your machine's timezone. `Date` and `Intl` APIs inside your Worker observe UTC during local development, regardless of your machine's timezone.\n\nIf your Worker code needs to display your local time, you'll need to handle the timezone in your code. The documents I searched don't describe a setting to change this local timezone behavior."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/local-development/#defaults",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/configuration/compatibility-dates/#setting-compatibility-date",
+      "https://developers.cloudflare.com/workers/local-development/#integration-with-environments",
+      "https://developers.cloudflare.com/workers/runtime-apis/nodejs/fs/",
+      "https://developers.cloudflare.com/workers/wrangler/migration/v1-to-v2/wrangler-legacy/commands/#usage",
+      "https://developers.cloudflare.com/workers/platform/changelog/historical-changelog/#2022-06-24",
+      "https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/#handle-multiple-cron-triggers",
+      "https://developers.cloudflare.com/workers/runtime-apis/nodejs/url/",
+      "https://developers.cloudflare.com/workers/local-development/environment-variables/#multiple-local-environments"
+    ]
+  }
+]

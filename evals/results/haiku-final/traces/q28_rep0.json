@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "I want to label each deploy and read that label inside the Worker for analytics. How?"
+  },
+  {
+    "role": "assistant",
+    "content": "Yes. The version metadata binding exposes a version tag to your Worker, and the docs show how to set a tag on a Preview.\n\n**1. Enable the binding in your Wrangler file:**\nTo use the version metadata binding, update your Worker's Wrangler file:\n\n```jsonc\n{\n\t\"version_metadata\": {\n\t\t\"binding\": \"CF_VERSION_METADATA\"\n\t}\n}\n```\n\n**2. Set the label on the deploy:** For Preview deployments, `--tag` is a tag for this Preview deployment. Also, `--message` is a descriptive message for this Preview deployment. The docs I searched don't show a tag option for production `wrangler deploy` or `wrangler versions upload`, so I can't confirm how to set a tag on those.\n\n**3. Read the tag in your Worker:** Worker version ID, version tag and timestamp of when the version was created are available through the version metadata binding. An example destructures the tag from `env.CF_VERSION_METADATA` and passes it to Analytics Engine:\n\n```ts\ninterface Environment {\n  CF_VERSION_METADATA: WorkerVersionMetadata;\n  WAE: AnalyticsEngineDataset;\n}\n\nexport default {\n  async fetch(request, env, ctx) {\n    const { id: versionId, tag: versionTag } = env.CF_VERSION_METADATA;\n    env.WAE.writeDataPoint({\n      indexes: [versionId],\n      blobs: [versionTag],\n      //...\n    });\n    //...\n  },\n} satisfies ExportedHandler<Env>;\n```\n\nThey can be used in events sent to Workers Analytics Engine or to any third-party analytics/metrics service in order to aggregate by Worker version."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/ci-cd/builds/deploy-hooks/#verify-the-build",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#versions",
+      "https://developers.cloudflare.com/workers/previews/test-and-debug/#use-api",
+      "https://developers.cloudflare.com/workers/static-assets/routing/static-site-generation/#reference",
+      "https://developers.cloudflare.com/workers/examples/cache-tags/",
+      "https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/#reference",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#preview",
+      "https://developers.cloudflare.com/workers/static-assets/routing/single-page-application/#reference",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/#interface"
+    ]
+  }
+]

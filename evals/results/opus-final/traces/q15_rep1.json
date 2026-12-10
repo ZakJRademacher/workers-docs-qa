@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "I deployed a Worker with --env staging. What do I put in the service field of another Worker's service binding to reach it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Use the target Worker's name with the environment name appended: to bind to a Worker in a specific environment, you need to append the environment name to the Worker name. This should be in the format `<worker-name>-<environment-name>`. For example, to bind to a Worker called `worker-name` in its `staging` environment, `service` should be set to `worker-name-staging`.\n\n```jsonc\n{\n\t\"name\": \"worker-b\",\n\t\"services\": [\n\t\t{\n\t\t\t\"binding\": \"<BINDING_NAME>\",\n\t\t\t\"service\": \"worker-a\",\n\t\t},\n\t],\n\t\"env\": {\n\t\t\"staging\": {\n\t\t\t\"services\": [\n\t\t\t\t{\n\t\t\t\t\t\"binding\": \"<BINDING_NAME>\",\n\t\t\t\t\t\"service\": \"worker-a-staging\",\n\t\t\t\t},\n\t\t\t],\n\t\t},\n\t},\n}\n```\n\nDeclare the binding inside the calling Worker's own `staging` environment. This is necessary because bindings and vars need to be declared per environment and are not inherited."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/environments/#service-bindings",
+      "https://developers.cloudflare.com/workers/previews/resources/#service-bindings",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#service-bindings",
+      "https://developers.cloudflare.com/workers/platform/infrastructure-as-code/#service-binding",
+      "https://developers.cloudflare.com/workers/best-practices/#configure-environments-deliberately",
+      "https://developers.cloudflare.com/workers/wrangler/migration/v1-to-v2/wrangler-legacy/configuration/#example",
+      "https://developers.cloudflare.com/workers/best-practices/#use-service-bindings-for-worker-to-worker-communication",
+      "https://developers.cloudflare.com/workers/previews/examples/#monorepo-with-multiple-workers",
+      "https://developers.cloudflare.com/workers/wrangler/environments/#staging-environment-with-workersdev",
+      "https://developers.cloudflare.com/workers/local-development/#integration-with-environments"
+    ]
+  }
+]

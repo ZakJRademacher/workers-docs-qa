@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How do I turn on automatic failure grouping (Issues) in my Wrangler config, and which Wrangler version do I need?"
+  },
+  {
+    "role": "assistant",
+    "content": "You need Wrangler 4.134.0 or later. Requires Wrangler 4.134.0 or later.\n\nTo enable it, in your Worker's Wrangler configuration file, set `observability.issues.enabled` to `true`. Use this config:\n\n```toml\n[observability.issues]\nenabled = true\n```\n\nDeploy your Worker.\n\nNote that if you enable Issues in the dashboard, you should also set this in your config when deploying with Wrangler. If you deploy with Wrangler, also set `observability.issues.enabled` to `true` in your Wrangler configuration file. Otherwise, the next deployment turns off Issues.\n\nIssues processes new traffic after you enable it. It does not process historical failures."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/observability/issues/#enable-issues",
+      "https://developers.cloudflare.com/workers/testing/vitest-integration/isolation-and-concurrency/#modules",
+      "https://developers.cloudflare.com/workers/observability/issues/investigate/#review-issue-details",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#issues",
+      "https://developers.cloudflare.com/workers/observability/logs/workers-logs/#notify-on-failures-with-issues",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#triggers",
+      "https://developers.cloudflare.com/workers/observability/issues/#how-issues-works",
+      "https://developers.cloudflare.com/workers/testing/miniflare/migrations/from-v2/#removed-options",
+      "https://developers.cloudflare.com/workers/observability/logs/workers-logs/#alert-on-application-events",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#rollback"
+    ]
+  }
+]

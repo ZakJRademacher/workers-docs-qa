@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "Which keys do I have to set in my Wrangler config to deploy a Worker?"
+  },
+  {
+    "role": "assistant",
+    "content": "Based on the docs:\n\n- **`name`**: Set this to the name of the Worker you want to deploy to.\n- **`compatibility_date`**: Listed alongside `name` as one of the two mandatory fields. If you're coming from Pages Functions, set this to the same date configured there. Otherwise, set it to the current date. (This guidance comes from the Pages-to-Workers migration guide.)\n- **`main`**: Optional in the config file, but Wrangler needs an entry point. You can pass the path to `wrangler deploy` instead. That path argument is only required if your Wrangler configuration file does not include a `main` key (for example, `main = \"index.js\"`).\n\nNone of the `wrangler deploy` command-line options are required. None of the options for this command are required. Also, many can be set in your Wrangler file.\n\nIf you use environments, note that bindings and vars need to be declared per environment and are not inherited."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#preview",
+      "https://developers.cloudflare.com/workers/configuration/environment-variables/#configuring-different-environments-in-wrangler",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#top-level-only-keys",
+      "https://developers.cloudflare.com/workers/testing/test-server/migrate-from-create-test-harness/#declare-the-secrets-that-tests-read-from-files",
+      "https://developers.cloudflare.com/workers/best-practices/#configure-environments-deliberately",
+      "https://developers.cloudflare.com/workers/observability/issues/#enable-issues",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#deploy",
+      "https://developers.cloudflare.com/workers/static-assets/migration-guides/migrate-from-pages/#project-configuration",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/vite-plugin/reference/cloudflare-environments/"
+    ]
+  }
+]

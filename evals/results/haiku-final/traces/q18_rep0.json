@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How many Cron Triggers can I have on the free plan, and how do I declare them in wrangler.jsonc?"
+  },
+  {
+    "role": "assistant",
+    "content": "The Workers docs I searched don't cover that.\n\nI can answer the declaration part. In a Wrangler configuration file, Cron Triggers should be exclusively managed through the Wrangler configuration file. Declare them in a `crons` array under `triggers`:\n\n```jsonc\n{\n\t\"triggers\": {\n\t\t\"crons\": [\n\t\t\t\"*/3 * * * *\",\n\t\t\t\"0 15 1 * *\"\n\t\t]\n\t}\n}\n```\n\nA set of cron expressions, where each expression is a separate schedule to run the Worker on. Refer to the example below for a Cron Triggers configuration, which includes comments showing how each expression is scheduled."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/examples/cron-trigger/#set-cron-triggers-in-wrangler",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration-1",
+      "https://developers.cloudflare.com/workers/examples/multiple-cron-triggers/#test-cron-triggers-using-wrangler",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#related-resources",
+      "https://developers.cloudflare.com/workers/wrangler/migration/v1-to-v2/wrangler-legacy/configuration/#triggers",
+      "https://developers.cloudflare.com/workers/configuration/cron-triggers/#test-cron-triggers-locally",
+      "https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/#handle-multiple-cron-triggers",
+      "https://developers.cloudflare.com/workers/platform/limits/#unbound-and-bundled-plan-limits",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#triggers"
+    ]
+  }
+]
