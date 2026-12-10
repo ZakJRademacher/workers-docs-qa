@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { costUsd } from "../evals/prices";
-import { checkBudget, configMismatch, estimateCost, modelMatches, rowKey, selectPending, SseParser } from "../evals/run-lib";
+import { checkBudget, configMismatch, estimateCost, failedAttemptCost, modelMatches, rowKey, selectPending, SseParser } from "../evals/run-lib";
 
 describe("SseParser", () => {
   it("parses delta, done and error events", () => {
@@ -79,5 +79,13 @@ describe("configMismatch", () => {
   });
   it("true when the answer has no config but a first one is recorded", () => {
     expect(configMismatch(a, undefined as any)).toBe(true);
+  });
+});
+
+describe("failedAttemptCost", () => {
+  it("charges one answer per attempt: retries + 1", () => {
+    const one = failedAttemptCost("claude-haiku-5-5", 0);
+    expect(one).toBeCloseTo(estimateCost(1, 1, "claude-haiku-5-5") - estimateCost(1, 1, "none"), 10);
+    expect(failedAttemptCost("claude-haiku-5-5", 2)).toBeCloseTo(3 * one, 10);
   });
 });

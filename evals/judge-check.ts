@@ -5,9 +5,9 @@ import { loadCases } from "./cases";
 import { judge, judgeV2, type Verdict } from "./grade";
 import type { Answer } from "../src/types";
 import { costUsd } from "./prices";
-import { JUDGE_MODEL } from "./judge-prompt";
+import { JUDGE_MODEL, PaidCallError } from "./judge-prompt";
 import { spentSoFar, recordSpend, takePaidLockOrExit } from "./spend";
-import { checkBudget } from "./run-lib";
+import { checkBudget, estimateCost } from "./run-lib";
 
 function readKey(): string {
   const line = readFileSync(".dev.vars", "utf8").split(/\r?\n/).find((l) => l.startsWith("ANTHROPIC_API_KEY="));
@@ -16,7 +16,11 @@ function readKey(): string {
 }
 
 takePaidLockOrExit(`judge-check.ts ${process.argv.slice(2).join(" ")}`.trim());
-const client = new Anthropic({ apiKey: readKey() });
+// No in-client retries: a retry after a lost reply is a second bill the ledger never sees.
+const client = new Anthropic({ apiKey: readKey(), maxRetries: 0 });
+// Spend is written to the ledger after every graded row (even a failed one), so a crash loses at most the call in flight.
+let usd = 0, flushedUsd = 0;
+const flushSpend = (what: string) => { if (usd > flushedUsd) { recordSpend(what, usd - flushedUsd); flushedUsd = usd; } };
 const answerable = loadCases().filter((c) => !c.should_decline);
 const picks = answerable.slice(0, 3);
 
@@ -33,10 +37,19 @@ async function runV2(): Promise<never> {
   if (!gate.ok) process.exit(2);
   interface R2 { run: number; id: string; kind: string; verdict: Verdict; declined: boolean; expect: Verdict; expectDeclined: boolean; ok: boolean }
   const out: R2[] = [];
-  let usd = 0, tin = 0, tout = 0;
+  let tin = 0, tout = 0;
   const grade2 = async (run: number, c: typeof q05, kind: string, a: Answer, expect: Verdict, expectDeclined: boolean) => {
-    const r = await judgeV2(client, c, a);
-    usd += costUsd(JUDGE_MODEL, r.usage); tin += r.usage.input_tokens; tout += r.usage.output_tokens;
+    let r;
+    try {
+      r = await judgeV2(client, c, a);
+      usd += costUsd(JUDGE_MODEL, r.usage);
+    } catch (err) {
+      if (err instanceof PaidCallError) usd += costUsd(err.model, err.usage); // paid for, reply unusable
+      throw err;
+    } finally {
+      flushSpend("judge-check v2");
+    }
+    tin += r.usage.input_tokens; tout += r.usage.output_tokens;
     out.push({ run, id: c.id, kind, verdict: r.verdict, declined: r.declined, expect, expectDeclined, ok: r.verdict === expect && r.declined === expectDeclined });
   };
   for (let run = 1; run <= 2; run++) {
@@ -50,7 +63,7 @@ async function runV2(): Promise<never> {
     await grade2(run, q05, "q05 saved answer as-is", saved, "correct", false);
     await grade2(run, q05, "q05 saved answer, citations removed", stripped, "wrong", false);
   }
-  recordSpend("judge-check v2", usd);
+  flushSpend("judge-check v2");
   const m = out.filter((r) => r.ok).length;
   const md = [
     "# Judge v2 known-answer check", "",
@@ -79,7 +92,16 @@ for (let run = 1; run <= 2; run++) {
       [`expected answer of ${other.id}`, other.expected_answer, "wrong", false],
     ];
     for (const [kind, text, expect, expectDeclined] of inputs) {
-      const r = await judge(client, c, text);
+      let r;
+      try {
+        r = await judge(client, c, text);
+        usd += costUsd(JUDGE_MODEL, r.usage);
+      } catch (err) {
+        usd += estimateCost(1, 1, "none"); // v1 judge errors carry no usage: charge an estimate
+        throw err;
+      } finally {
+        flushSpend("judge-check v1");
+      }
       inTok += r.usage.input_tokens; outTok += r.usage.output_tokens;
       rows.push({ run, id: c.id, kind, verdict: r.verdict, declined: r.declined, expect, expectDeclined, ok: r.verdict === expect && r.declined === expectDeclined });
     }

@@ -8,7 +8,7 @@ import { createInterface } from "node:readline/promises";
 import { loadCases } from "./cases";
 import { answerText, grade, judge } from "./grade";
 import { costUsd } from "./prices";
-import { AskError, askStream, checkBudget, configMismatch, estimateCost, modelMatches, rowKey, selectPending, syntheticAnswer, type SyntheticMode, type Task } from "./run-lib";
+import { AskError, askStream, checkBudget, configMismatch, estimateCost, failedAttemptCost, modelMatches, rowKey, selectPending, syntheticAnswer, type SyntheticMode, type Task } from "./run-lib";
 import { BUDGET_USD, recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
 
 function readKey(): string {
@@ -66,9 +66,15 @@ if (!flag("yes")) {
   if (ans !== "y") { console.log("Cancelled."); process.exit(0); }
 }
 
-const client = new Anthropic({ apiKey: readKey(), timeout: 60_000, maxRetries: 2 });
-let measured = 0;
+const client = new Anthropic({ apiKey: readKey(), timeout: 60_000, maxRetries: 0 }); // no in-client retries: a retry after a lost reply is a second bill the ledger never sees (same as src/ask.ts)
+let measured = 0, flushed = 0;
 let okCount = 0, errCount = 0;
+
+// Write the spend since the last flush to the ledger. Called after every row, so a kill loses at most in-flight calls.
+const flush = (what: string) => {
+  const delta = measured - flushed;
+  if (delta > 0) { recordSpend(what, delta); flushed = measured; }
+};
 
 const logError = (t: Task, cls: string, message: string, retries: number) => {
   errCount++;
@@ -86,6 +92,8 @@ async function runTask(t: Task): Promise<void> {
     try {
       ({ answer, retries } = await askStream(url, c.question, AbortSignal.timeout(timeoutS * 1000)));
     } catch (err) {
+      // The Worker may have called the model before failing and no usage came back: charge an estimate per attempt.
+      measured += failedAttemptCost(expectModel!, err instanceof AskError ? err.retries : 0);
       if (err instanceof AskError) return logError(t, err.cls, err.message, err.retries);
       return logError(t, "http", (err as Error).message, 0);
     }
@@ -109,6 +117,7 @@ async function runTask(t: Task): Promise<void> {
   try {
     j = await judge(client, c, text);
   } catch (err) {
+    measured += estimateCost(1, 1, "none"); // a judge call that failed may still have been billed; usage unknown, so charge an estimate
     return logError(t, "judge_error", (err as Error).message, retries);
   }
   measured += costUsd(j.model, j.usage);
@@ -133,9 +142,9 @@ async function runTask(t: Task): Promise<void> {
 try {
   let next = 0;
   await Promise.all(Array.from({ length: Math.max(1, concurrency) }, async () => {
-    while (next < pending.length) await runTask(pending[next++]);
+    while (next < pending.length) { const t = pending[next++]; try { await runTask(t); } finally { flush(`run ${variant} ${t.case.id} rep${t.rep}`); } }
   }));
 } finally {
-  recordSpend(`run ${variant} (${okCount} rows, ${errCount} errors)`, measured);
+  flush(`run ${variant} (remainder; ${okCount} rows, ${errCount} errors)`);
   console.log(`Done: ${okCount} rows, ${errCount} errors. Measured spend $${measured.toFixed(4)}; total now $${spentSoFar().toFixed(2)} of $${BUDGET_USD}.`);
 }

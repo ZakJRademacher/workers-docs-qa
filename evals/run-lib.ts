@@ -59,6 +59,11 @@ export function estimateCost(nCases: number, reps: number, model: string): numbe
   return nCases * reps * perQuestion;
 }
 
+/** Estimated cost of a failed answer request: the Worker may have called the model on every attempt (retries + 1), and no usage came back. Over-counting is acceptable; under-counting is not. */
+export function failedAttemptCost(model: string, retries: number): number {
+  return (retries + 1) * costUsd(model, { input_tokens: ANSWER_IN, output_tokens: ANSWER_OUT });
+}
+
 export function checkBudget(projection: number, spent: number, cap = BUDGET_USD): { ok: boolean; message: string } {
   const total = projection + spent;
   return total > cap

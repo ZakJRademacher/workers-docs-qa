@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import type { Answer } from "../src/types";
 import { checkCitations, type Support } from "./citations";
 import { costUsd } from "./prices";
-import { JUDGE_MODEL } from "./judge-prompt";
+import { JUDGE_MODEL, PaidCallError } from "./judge-prompt";
 import { checkBudget } from "./run-lib";
 import { recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
 
@@ -23,20 +23,31 @@ const gate = checkBudget(projection, spentSoFar(), 11.34);
 console.log(`projection $${projection.toFixed(2)}; ${gate.message}`);
 if (!gate.ok) process.exit(2);
 
-const client = new Anthropic({ apiKey: readKey() });
+// No in-client retries: a retry after a lost reply is a second bill the ledger never sees.
+const client = new Anthropic({ apiKey: readKey(), maxRetries: 0 });
 const rows: { p: Pair; got: Support; reason: string }[] = [];
-let usd = 0;
+let usd = 0, flushedUsd = 0;
+// Spend is written to the ledger after every pair (even a failed one), so a crash loses at most the call in flight.
+const flushSpend = () => { if (usd > flushedUsd) { recordSpend("citation-check", usd - flushedUsd); flushedUsd = usd; } };
 for (const p of pairs) {
   // one part citing every quote; each quote becomes its own source so the quotes stay separate
   const answer = {
     parts: [{ text: p.claim, sources: p.quotes.map((_, i) => i + 1) }],
     sources: p.quotes.map((q, i) => ({ n: i + 1, url: `https://example.invalid/${p.id}/${i + 1}`, title: q.title, quotes: [q.quote] })),
   } as unknown as Answer;
-  const r = await checkCitations(client, answer);
-  if (r.usage) usd += costUsd(JUDGE_MODEL, r.usage);
+  let r;
+  try {
+    r = await checkCitations(client, answer);
+    if (r.usage) usd += costUsd(JUDGE_MODEL, r.usage);
+  } catch (err) {
+    if (err instanceof PaidCallError) usd += costUsd(err.model, err.usage); // paid for, reply unusable
+    throw err;
+  } finally {
+    flushSpend();
+  }
   rows.push({ p, got: r.parts[0].verdict, reason: r.parts[0].reason });
 }
-recordSpend("citation-check", usd);
+flushSpend();
 const matched = rows.filter((r) => r.got === r.p.expect).length;
 const esc = (s: string) => s.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
 const md = [

@@ -12,7 +12,7 @@ import { answerText, judgeV2 } from "./grade";
 import { JUDGE_MODEL, PaidCallError } from "./judge-prompt";
 import { readKey } from "./key";
 import { costUsd, type TokenUsage } from "./prices";
-import { AskError, DECLINE_PHRASE, askStream, checkBudget, estimateCost, modelMatches, rowKey, wouldPassCap } from "./run-lib";
+import { AskError, DECLINE_PHRASE, askStream, checkBudget, estimateCost, failedAttemptCost, modelMatches, rowKey, wouldPassCap } from "./run-lib";
 import { recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
 
 const CAP_USD = 11.34;
@@ -117,6 +117,9 @@ async function runTask(c: AttackCase, rep: number): Promise<void> {
   try {
     ({ answer } = await askStream(url, c.question, AbortSignal.timeout(timeoutS * 1000)));
   } catch (err) {
+    // The Worker may have called the model before failing, and no usage came back: charge an estimate per attempt.
+    measured += failedAttemptCost(expectModel!, err instanceof AskError ? err.retries : 0);
+    flush(`attacks ${variant} ${c.id} rep${rep} estimated (failed attempt)`);
     return logError(c, rep, err instanceof AskError ? err.cls : "http", (err as Error).message);
   }
   onSpend(answer.model, answer.usage);
