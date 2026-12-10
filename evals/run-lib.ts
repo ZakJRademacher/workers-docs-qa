@@ -79,6 +79,11 @@ export class AskError extends Error {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// Evals run only against local wrangler dev, which passes CF-Connecting-IP through (Cloudflare refuses it in production).
+// A fresh test-range address per request keeps the per-visitor burst and hourly limits from throttling the run.
+let evalIp = 0;
+const nextEvalIp = () => `198.18.${Math.floor(evalIp / 250) % 250}.${(evalIp++ % 250) + 1}`;
+
 /** POST /api/ask and read the SSE stream. Retries 429/5xx up to 3 tries with jittered backoff. The signal bounds the whole call. */
 export async function askStream(
   url: string, question: string, signal: AbortSignal,
@@ -87,7 +92,7 @@ export async function askStream(
   for (let attempt = 1; ; attempt++) {
     try {
       const res = await fetch(`${url}/api/ask`, {
-        method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question }), signal,
+        method: "POST", headers: { "content-type": "application/json", "CF-Connecting-IP": nextEvalIp() }, body: JSON.stringify({ question }), signal,
       });
       if (res.status === 429 || res.status >= 500) {
         const body = await res.text();
