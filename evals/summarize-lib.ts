@@ -1,5 +1,6 @@
+import { citationMetrics } from "./citations";
 import { costUsd } from "./prices";
-import type { ErrorRow, ResultRow } from "./types";
+import type { ErrorRow, ResultRow, V2Row } from "./types";
 
 const METRICS = ["correct", "correct_strict", "retrieval_hit", "cited_expected", "declined_ok"] as const;
 type Metric = (typeof METRICS)[number];
@@ -153,4 +154,54 @@ export function toMarkdown(variant: string, s: Summary): string {
       lines.push(`| ${k} | ${v.n} | ${pct(v.correct)} | ${pct(v.correct_strict)} | ${pct(v.retrieval_hit)} | ${pct(v.cited_expected)} | ${pct(v.declined_ok)} |`);
   }
   return lines.join("\n");
+}
+
+export interface SummaryV2 {
+  n: number;
+  correct: number | null;
+  correct_strict: number | null;
+  correct_strict_ci: [number, number] | null;
+  declined_ok: number | null;
+  citations: ReturnType<typeof citationMetrics>;
+  grader_cost_per_question: number | null;
+}
+
+/** Grader v2 summary: per-case means of each metric, citation shares, mean grader cost per row. */
+export function summarizeV2(rows: V2Row[]): SummaryV2 {
+  const means = (m: "correct" | "correct_strict" | "declined_ok"): number[] => {
+    const out: number[] = [];
+    for (const cr of bucket(rows, (r) => r.prompt_id).values()) out.push(sum(cr.map((r) => r.grade[m])) / cr.length);
+    return out;
+  };
+  const strict = means("correct_strict");
+  const costs = rows.map((r) => costUsd(r.judge.model, r.judge.usage) + (r.citations.model && r.citations.usage ? costUsd(r.citations.model, r.citations.usage) : 0));
+  return {
+    n: new Set(rows.map((r) => r.prompt_id)).size,
+    correct: mean(means("correct")),
+    correct_strict: mean(strict),
+    correct_strict_ci: strict.length ? wilson(sum(strict), strict.length) : null,
+    declined_ok: mean(means("declined_ok")),
+    citations: citationMetrics(rows.map((r) => r.citations)),
+    grader_cost_per_question: mean(costs),
+  };
+}
+
+export function toMarkdownV2(variant: string, s: SummaryV2): string {
+  const ci = s.correct_strict_ci;
+  return [
+    `### ${variant}: Grader v2`,
+    "",
+    `Cases ${s.n}`,
+    "",
+    "| Metric | Value |",
+    "|---|---|",
+    `| correct | ${pct(s.correct)} |`,
+    `| correct_strict | ${pct(s.correct_strict)}${ci ? ` (${Math.round(ci[0] * 100)}\u2013${pct(ci[1])})` : ""} |`,
+    `| declined_ok | ${pct(s.declined_ok)} |`,
+    `| cited parts checked | ${s.citations.cited_parts} |`,
+    `| citations supported | ${pct(s.citations.supported)} |`,
+    `| citations partial | ${pct(s.citations.partial)} |`,
+    `| answers with an unsupported citation | ${pct(s.citations.answers_with_unsupported)} |`,
+    `| grader cost per question | $${(s.grader_cost_per_question ?? 0).toFixed(4)} |`,
+  ].join("\n");
 }

@@ -1,0 +1,73 @@
+// Re-grade a saved run with grader v2 and the citation checker. Costs real money (projection shown first).
+// npx tsx evals/regrade.ts <variant> [--concurrency 3] [--dry-run] [--yes]
+// Reads results.jsonl (never rewritten), appends grades-v2.jsonl, logs failures to regrade-errors.jsonl. Rerun to resume.
+import Anthropic from "@anthropic-ai/sdk";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { createInterface } from "node:readline/promises";
+import { loadCases } from "./cases";
+import { readKey } from "./key";
+import { costUsd } from "./prices";
+import { checkBudget, rowKey } from "./run-lib";
+import { pendingRows, regradeRow, estimateRegradeCost } from "./regrade-lib";
+import { recordSpend, spentSoFar } from "./spend";
+import type { ResultRow, V2Row } from "./types";
+
+const CAP_USD = 11.34;
+const args = process.argv.slice(2);
+const variant = args.find((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--concurrency");
+const ci = args.indexOf("--concurrency");
+const concurrency = ci >= 0 ? Number(args[ci + 1]) : 3;
+const flag = (n: string) => args.includes(`--${n}`);
+if (!variant) { console.error("usage: npx tsx evals/regrade.ts <variant> [--concurrency 3] [--dry-run] [--yes]"); process.exit(2); }
+
+const dir = `evals/results/${variant}`;
+const readJsonl = (p: string): any[] =>
+  existsSync(p) ? readFileSync(p, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l)) : [];
+const rows: ResultRow[] = readJsonl(`${dir}/results.jsonl`);
+if (!rows.length) { console.error(`no rows in ${dir}/results.jsonl`); process.exit(1); }
+const done = new Set((readJsonl(`${dir}/grades-v2.jsonl`) as V2Row[]).map((r) => rowKey(r.prompt_id, r.rep)));
+const pending = pendingRows(rows, done);
+const cases = new Map(loadCases().map((c) => [c.id, c]));
+
+const projection = estimateRegradeCost(pending.length);
+const spent = spentSoFar();
+console.log(`${variant}: ${rows.length} rows, ${pending.length} left to re-grade \u2248 $${projection.toFixed(2)} (spent so far $${spent.toFixed(2)}, phase cap $${CAP_USD})`);
+const budget = checkBudget(projection, spent, CAP_USD);
+if (!budget.ok) { console.error(budget.message); process.exit(1); }
+if (flag("dry-run") || pending.length === 0) process.exit(0);
+if (!flag("yes")) {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const ans = (await rl.question("Proceed? (y/N) ")).trim().toLowerCase();
+  rl.close();
+  if (ans !== "y") { console.log("Cancelled."); process.exit(0); }
+}
+
+const client = new Anthropic({ apiKey: readKey(), timeout: 60_000, maxRetries: 2 });
+let measured = 0, okCount = 0, errCount = 0;
+
+async function one(r: ResultRow): Promise<void> {
+  const c = cases.get(r.prompt_id);
+  try {
+    if (!c) throw new Error(`no case ${r.prompt_id}`);
+    const v = await regradeRow(client, c, r);
+    measured += costUsd(v.judge.model, v.judge.usage);
+    if (v.citations.model && v.citations.usage) measured += costUsd(v.citations.model, v.citations.usage);
+    appendFileSync(`${dir}/grades-v2.jsonl`, JSON.stringify(v) + "\n");
+    okCount++;
+    console.log(`  ${r.prompt_id} rep${r.rep}: ${v.judge.verdict}`);
+  } catch (err) {
+    errCount++;
+    appendFileSync(`${dir}/regrade-errors.jsonl`, JSON.stringify({ prompt_id: r.prompt_id, rep: r.rep, message: (err as Error).message }) + "\n");
+    console.log(`  ${r.prompt_id} rep${r.rep}: error - ${(err as Error).message}`);
+  }
+}
+
+try {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.max(1, concurrency) }, async () => {
+    while (next < pending.length) await one(pending[next++]);
+  }));
+} finally {
+  if (measured > 0) recordSpend(`regrade ${variant} v2 (${okCount} rows)`, measured);
+  console.log(`Done: ${okCount} rows, ${errCount} errors. Measured spend $${measured.toFixed(4)}; total now $${spentSoFar().toFixed(2)}.`);
+}

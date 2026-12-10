@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { pendingRows, regradeRow, estimateRegradeCost } from "../evals/regrade-lib";
+import { summarizeV2 } from "../evals/summarize-lib";
+import { compareRuns } from "../evals/compare-lib";
+import { estimateCost } from "../evals/run-lib";
+import type { V2Row } from "../evals/types";
+
+const usage = { input_tokens: 1000, output_tokens: 100 };
+const c: any = { id: "q01", split: "dev", question: "Q?", should_decline: false, expected_answer: "A", key_facts: ["f"] };
+const nullAnswer: any = { parts: [], sources: [], retrieved: [], model: "none", stopReason: "end_turn", usage: { input_tokens: 0, output_tokens: 0 } };
+const resRow = (id: string, rep: number, answer: any = nullAnswer): any => ({ prompt_id: id, rep, split: "dev", answer });
+const mockClient = (text: string): any => ({ messages: { create: async () => ({ content: [{ type: "text", text }], model: "claude-sonnet-5-5", usage }) } });
+
+describe("pendingRows", () => {
+  it("skips done keys", () => {
+    const rows = [resRow("q01", 0), resRow("q01", 1), resRow("q02", 0)];
+    expect(pendingRows(rows, new Set(["q01:0"])).map((r) => `${r.prompt_id}:${r.rep}`)).toEqual(["q01:1", "q02:0"]);
+  });
+});
+
+describe("regradeRow", () => {
+  it("grades a null-mode row without a citation call", async () => {
+    const v = await regradeRow(mockClient('{"verdict":"wrong","declined":false,"reason":"r"}'), c, resRow("q01", 0));
+    expect(v.citations.model).toBeNull();
+    expect(v.judge.verdict).toBe("wrong");
+    expect(v.grade.correct).toBe(0);
+    expect(v.prompt_id).toBe("q01");
+  });
+  it("propagates a citation-checker failure", async () => {
+    const answer = { ...nullAnswer, parts: [{ text: "x", sources: [1] }], sources: [{ n: 1, url: "u", title: "t", quotes: ["q"] }] };
+    // judge returns valid JSON; checker gets the same, which lacks parts -> throws
+    await expect(regradeRow(mockClient('{"verdict":"correct","declined":false,"reason":"r"}'), c, resRow("q01", 0, answer))).rejects.toThrow();
+  });
+});
+
+const v2 = (id: string, rep: number, verdict: string): V2Row => ({
+  prompt_id: id, rep, split: "dev",
+  judge: { verdict, declined: false, reason: "", model: "claude-sonnet-5-5", usage },
+  grade: { correct: verdict === "correct" ? 1 : verdict === "partial" ? 0.5 : 0, correct_strict: verdict === "correct" ? 1 : 0, declined_ok: 0 },
+  citations: { parts: [], unchecked: 0, model: null, usage: null },
+});
+
+describe("summarizeV2", () => {
+  it("averages per case", () => {
+    const s = summarizeV2([v2("q01", 0, "correct"), v2("q01", 1, "partial"), v2("q02", 0, "wrong"), v2("q02", 1, "wrong")]);
+    expect(s.n).toBe(2);
+    expect(s.correct).toBeCloseTo(0.375);
+    expect(s.correct_strict).toBeCloseTo(0.25);
+    expect(s.grader_cost_per_question).toBeGreaterThan(0);
+  });
+});
+
+describe("compareRuns on V2 rows", () => {
+  it("works", () => {
+    const x = compareRuns([v2("q01", 0, "wrong")], [v2("q01", 0, "correct")]);
+    expect(x.fixed.map((d) => d.id)).toEqual(["q01"]);
+  });
+});
+
+describe("estimateRegradeCost", () => {
+  it("is two judge-only calls per row", () => expect(estimateRegradeCost(60)).toBeCloseTo(2 * estimateCost(60, 1, "none")));
+});
