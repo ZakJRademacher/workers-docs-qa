@@ -87,7 +87,7 @@ describe("BudgetCore time handling", () => {
   });
   it("settles a day-1 reservation onto day 2", () => {
     const c = make();
-    const r = c.reserve(DAY1, "a", 0.009);
+    const r = c.reserve(Date.UTC(2026, 11, 10, 23, 59, 59), "a", 0.009);
     if (!r.ok) throw new Error("x");
     const day2 = Date.UTC(2026, 11, 11, 0, 0, 0);
     c.settle(day2, r.id, 0.002);
