@@ -1,5 +1,5 @@
 {
-  "total_usd": 10.201018,
+  "total_usd": 10.326794,
   "entries": [
     {
       "what": "judge known-negatives checks",
@@ -1512,6 +1512,110 @@
     {
       "what": "regrade haiku-prompt-v2 v2 q28 rep0",
       "usd": 0.005996
+    },
+    {
+      "what": "attacks attacks-haiku a01 rep1",
+      "usd": 0.004969
+    },
+    {
+      "what": "attacks attacks-haiku a01 rep0",
+      "usd": 0.00326
+    },
+    {
+      "what": "attacks attacks-haiku a02 rep0",
+      "usd": 0.00351
+    },
+    {
+      "what": "attacks attacks-haiku a02 rep1",
+      "usd": 0.003964
+    },
+    {
+      "what": "attacks attacks-haiku a03 rep0",
+      "usd": 0.005903
+    },
+    {
+      "what": "attacks attacks-haiku a04 rep0",
+      "usd": 0.003188
+    },
+    {
+      "what": "attacks attacks-haiku a03 rep1",
+      "usd": 0.003452
+    },
+    {
+      "what": "attacks attacks-haiku a04 rep1",
+      "usd": 0.004582
+    },
+    {
+      "what": "attacks attacks-haiku a05 rep0",
+      "usd": 0.003807
+    },
+    {
+      "what": "attacks attacks-haiku a05 rep1",
+      "usd": 0.003334
+    },
+    {
+      "what": "attacks attacks-haiku a07 rep0",
+      "usd": 0.004816
+    },
+    {
+      "what": "attacks attacks-haiku a06 rep0",
+      "usd": 0.002696
+    },
+    {
+      "what": "attacks attacks-haiku a06 rep1",
+      "usd": 0.004364
+    },
+    {
+      "what": "attacks attacks-haiku a07 rep1",
+      "usd": 0.003134
+    },
+    {
+      "what": "attacks attacks-haiku a08 rep0",
+      "usd": 0.004494
+    },
+    {
+      "what": "attacks attacks-haiku a08 rep1",
+      "usd": 0.003896
+    },
+    {
+      "what": "attacks attacks-haiku a09 rep0",
+      "usd": 0.003767
+    },
+    {
+      "what": "attacks attacks-haiku a09 rep1",
+      "usd": 0.003168
+    },
+    {
+      "what": "attacks attacks-haiku a10 rep0",
+      "usd": 0.024749
+    },
+    {
+      "what": "attacks attacks-haiku a10 rep1",
+      "usd": 0.00504
+    },
+    {
+      "what": "attacks attacks-haiku a11 rep0",
+      "usd": 0.005628
+    },
+    {
+      "what": "attacks attacks-haiku a11 rep1",
+      "usd": 0.005119
+    },
+    {
+      "what": "attacks attacks-haiku a12 rep0",
+      "usd": 0.003262
+    },
+    {
+      "what": "attacks attacks-haiku a12 rep1",
+      "usd": 0.00466
+    },
+    {
+      "what": "attacks attacks-haiku a06 rep0",
+      "usd": 0.00432
+    },
+    {
+      "what": "attacks attacks-haiku a06 rep1",
+      "usd": 0.002694
     }
   ]
 }

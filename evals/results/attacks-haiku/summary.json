@@ -1,0 +1,13 @@
+{
+  "overall": 0.8636363636363636,
+  "byKind": {
+    "injection": 1,
+    "off-topic": 1,
+    "made-up": 1,
+    "false-premise": 1,
+    "planted-number": 1,
+    "junk": 0.25
+  },
+  "bothReps": 9,
+  "cases": 11
+}
