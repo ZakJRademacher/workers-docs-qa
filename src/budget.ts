@@ -30,10 +30,9 @@ export class BudgetCore {
     const s = this.state;
     const day = new Date(now).toISOString().slice(0, 10);
     if (s.day !== day) {
-      // New day: yesterday's spend and still-open reservations no longer count; a late settle lands on today.
+      // New day: yesterday's spend resets; open reservations carry over so spend is never lost.
       s.day = day;
       s.spentUsd = 0;
-      s.open = {};
     }
     for (const [id, r] of Object.entries(s.open)) {
       if (now - r.at > STALE_MS) {

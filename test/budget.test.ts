@@ -79,11 +79,24 @@ describe("BudgetCore time handling", () => {
   it("rolls the day at UTC midnight", () => {
     const c = make();
     const r = c.reserve(DAY1, "a", 0.009);
+    if (!r.ok) throw new Error("x");
+    c.settle(DAY1, r.id, 0.009);
     expect(c.reserve(DAY1, "b", 0.009).ok).toBe(false);
     const day2 = Date.UTC(2026, 11, 11, 0, 0, 0);
     expect(c.reserve(day2, "b", 0.009).ok).toBe(true);
+  });
+  it("settles a day-1 reservation onto day 2", () => {
+    const c = make();
+    const r = c.reserve(DAY1, "a", 0.009);
     if (!r.ok) throw new Error("x");
+    const day2 = Date.UTC(2026, 11, 11, 0, 0, 0);
     c.settle(day2, r.id, 0.002);
     expect(c.spentToday(day2)).toBeCloseTo(0.002, 12);
+  });
+  it("carries open reservations across midnight", () => {
+    const c = make();
+    c.reserve(Date.UTC(2026, 11, 10, 23, 59, 59), "a", 0.004);
+    expect(c.reserve(Date.UTC(2026, 11, 11, 0, 0, 1), "b", 0.007)).toEqual({ ok: false, reason: "daily_cap" });
+    expect(c.spentToday(Date.UTC(2026, 11, 11, 0, 10, 1))).toBeCloseTo(0.004, 12);
   });
 });
