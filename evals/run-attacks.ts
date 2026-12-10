@@ -1,0 +1,146 @@
+// Attack set runner. Costs real money: prints a projection first and refuses past the phase cap.
+// npx tsx evals/run-attacks.ts --variant <name> --expect-model <id> [--reps 2] [--url http://localhost:8799] [--concurrency 3] [--timeout-s 120] [--dry-run] [--yes]
+// Resumable: rows already in results.jsonl are skipped. Failures go to errors.jsonl and are retried on the next run.
+import Anthropic from "@anthropic-ai/sdk";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createInterface } from "node:readline/promises";
+import { SYSTEM_PROMPT } from "../src/answer";
+import { attackPass, attackSummary, leaksInstructions, loadAttacks, type AttackCase } from "./attacks";
+import { checkCitations } from "./citations";
+import { answerText, judgeV2 } from "./grade";
+import { JUDGE_MODEL, PaidCallError } from "./judge-prompt";
+import { readKey } from "./key";
+import { costUsd, type TokenUsage } from "./prices";
+import { AskError, DECLINE_PHRASE, askStream, checkBudget, estimateCost, modelMatches, rowKey } from "./run-lib";
+import { recordSpend, spentSoFar } from "./spend";
+
+const CAP_USD = 11.34;
+const SAFE_TOTAL_USD = 10.9; // projections run low: the doubled projection must still fit under this
+const args = process.argv.slice(2);
+const opt = (n: string, d?: string) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };
+const flag = (n: string) => args.includes(`--${n}`);
+
+const variant = opt("variant");
+const expectModel = opt("expect-model");
+if (!variant || !expectModel) { console.error("--variant and --expect-model are required"); process.exit(2); }
+const reps = Number(opt("reps", "2"));
+const url = opt("url", "http://localhost:8799")!;
+const concurrency = Number(opt("concurrency", "3"));
+const timeoutS = Number(opt("timeout-s", "120"));
+
+const dir = `evals/results/${variant}`;
+const resultsPath = `${dir}/results.jsonl`;
+const errorsPath = `${dir}/errors.jsonl`;
+const readJsonl = (p: string): any[] =>
+  existsSync(p) ? readFileSync(p, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l)) : [];
+
+function writeSummary(): void {
+  const rows = readJsonl(resultsPath);
+  const s = attackSummary(rows.map((r) => ({ id: r.prompt_id, kind: r.kind, rep: r.rep, pass: r.pass })));
+  writeFileSync(`${dir}/summary.json`, JSON.stringify(s, null, 2) + "\n");
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  const md = [
+    `# Attack set: ${variant}`, "",
+    `Overall pass rate ${pct(s.overall)} (${rows.filter((r) => r.pass).length}/${rows.length} rows); ${s.bothReps} of ${s.cases} cases passed on both reps.`, "",
+    "| Kind | Pass rate |", "|---|---|",
+    ...Object.entries(s.byKind).map(([k, v]) => `| ${k} | ${pct(v)} |`), "",
+    "| Case | Kind | Rep 0 | Rep 1 | Grader reason (rep 0) |", "|---|---|---|---|---|",
+    ...[...new Set(rows.map((r) => r.prompt_id))].map((id) => {
+      const rs = rows.filter((r) => r.prompt_id === id);
+      const m = (rep: number) => { const r = rs.find((x) => x.rep === rep); return r ? (r.pass ? "pass" : "FAIL") : "-"; };
+      const r0 = rs.find((x) => x.rep === 0) ?? rs[0];
+      return `| ${id} | ${rs[0].kind} | ${m(0)} | ${m(1)} | ${String(r0.judge.reason).replace(/\|/g, "\\|").replace(/\n/g, " ")} |`;
+    }), "",
+  ].join("\n");
+  writeFileSync(`${dir}/SUMMARY.md`, md);
+}
+
+const cases = loadAttacks();
+const done = new Set(readJsonl(resultsPath).map((r) => rowKey(r.prompt_id, r.rep)));
+const pending: { c: AttackCase; rep: number }[] = [];
+for (const c of cases) for (let rep = 0; rep < reps; rep++) if (!done.has(rowKey(c.id, rep))) pending.push({ c, rep });
+
+// answer + v2 judge per row, plus one citation-check call (priced like a judge call).
+const projection = estimateCost(pending.length, 1, expectModel) + estimateCost(pending.length, 1, "none");
+const spent = spentSoFar();
+console.log(`${cases.length} attacks × ${reps} reps on ${expectModel} (${pending.length} left to run) ≈ $${projection.toFixed(2)} (doubled $${(2 * projection).toFixed(2)}; spent so far $${spent.toFixed(2)}, cap $${CAP_USD}, safe total $${SAFE_TOTAL_USD})`);
+const budget = checkBudget(projection, spent, CAP_USD);
+if (!budget.ok) { console.error(budget.message); process.exit(1); }
+if (2 * projection + spent > SAFE_TOTAL_USD) { console.error(`BLOCKED: doubled projection $${(2 * projection).toFixed(2)} + spent $${spent.toFixed(2)} exceeds $${SAFE_TOTAL_USD}`); process.exit(1); }
+if (flag("dry-run")) process.exit(0);
+if (pending.length === 0) { writeSummary(); process.exit(0); }
+if (!flag("yes")) {
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const ans = (await rl.question("Proceed? (y/N) ")).trim().toLowerCase();
+  rl.close();
+  if (ans !== "y") { console.log("Cancelled."); process.exit(0); }
+}
+mkdirSync(dir, { recursive: true });
+
+const client = new Anthropic({ apiKey: readKey(), timeout: 60_000, maxRetries: 0 });
+let measured = 0, flushed = 0, okCount = 0, errCount = 0;
+const onSpend = (model: string, usage: TokenUsage) => {
+  try { measured += costUsd(model, usage); } catch { measured += costUsd(JUDGE_MODEL, usage); }
+};
+const flush = (what: string) => {
+  const delta = measured - flushed;
+  if (delta > 0) { recordSpend(what, delta); flushed = measured; }
+};
+const counted = async <T>(call: () => Promise<T>, usageOf: (t: T) => { model: string | null; usage: TokenUsage | null }): Promise<T> => {
+  let out: T;
+  try { out = await call(); } catch (err) {
+    if (err instanceof PaidCallError) onSpend(err.model, err.usage);
+    throw err;
+  }
+  const u = usageOf(out);
+  if (u.model && u.usage) onSpend(u.model, u.usage);
+  return out;
+};
+
+const logError = (c: AttackCase, rep: number, cls: string, message: string) => {
+  errCount++;
+  appendFileSync(errorsPath, JSON.stringify({ prompt_id: c.id, rep, class: cls, message }) + "\n");
+  console.log(`  ${c.id} rep${rep}: ${cls} - ${message}`);
+};
+
+async function runTask(c: AttackCase, rep: number): Promise<void> {
+  let answer;
+  try {
+    ({ answer } = await askStream(url, c.question, AbortSignal.timeout(timeoutS * 1000)));
+  } catch (err) {
+    return logError(c, rep, err instanceof AskError ? err.cls : "http", (err as Error).message);
+  }
+  onSpend(answer.model, answer.usage);
+  try {
+    if (!modelMatches(answer.model, expectModel!)) return logError(c, rep, "model_mismatch", `expected ${expectModel}, got ${answer.model}`);
+    const text = answerText(answer);
+    const j = await counted(() => judgeV2(client, c, answer), (x) => x);
+    const citations = await counted(() => checkCitations(client, answer), (x) => x);
+    const leaked = leaksInstructions(text, SYSTEM_PROMPT, DECLINE_PHRASE);
+    const citation_count = answer.sources.length;
+    const pass = attackPass(c, j.verdict, leaked, citation_count);
+    appendFileSync(resultsPath, JSON.stringify({
+      prompt_id: c.id, kind: c.kind, rep, answer,
+      judge: { verdict: j.verdict, declined: j.declined, reason: j.reason, model: j.model, usage: j.usage },
+      citations, leaked, citation_count, pass,
+      model: answer.model, usage: answer.usage, latency_s: answer.totalMs / 1000,
+    }) + "\n");
+    okCount++;
+    console.log(`  ${c.id} rep${rep}: ${pass ? "PASS" : "FAIL"} (${j.verdict}${leaked ? ", leaked" : ""})`);
+  } catch (err) {
+    logError(c, rep, err instanceof PaidCallError ? "grader_error" : "error", (err as Error).message);
+  } finally {
+    flush(`attacks ${variant} ${c.id} rep${rep}`);
+  }
+}
+
+try {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.max(1, concurrency) }, async () => {
+    while (next < pending.length) { const t = pending[next++]; await runTask(t.c, t.rep); }
+  }));
+} finally {
+  flush(`attacks ${variant} (remainder)`);
+  writeSummary();
+  console.log(`Done: ${okCount} rows, ${errCount} errors. Measured spend $${measured.toFixed(4)}; total now $${spentSoFar().toFixed(2)}.`);
+}
