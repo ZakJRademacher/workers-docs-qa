@@ -15,7 +15,7 @@ const env: any = {
 };
 
 const req = (body: unknown) =>
-  new Request("https://x/api/ask", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body) });
+  new Request("https://x/api/ask", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: { "content-type": "application/json" } });
 
 function message(over: any = {}): any {
   return {
@@ -56,12 +56,45 @@ describe("handleAsk", () => {
     expect(retrieve).not.toHaveBeenCalled();
   });
 
+  describe("cross-site guard", () => {
+    // Browsers send text/plain (and body-without-type) POSTs to other sites without asking first.
+    // Requiring JSON forces a preflight, which this Worker never grants, so other sites cannot spend the budget.
+    const raw = (headers: Record<string, string>) =>
+      new Request("https://x/api/ask", { method: "POST", body: JSON.stringify({ question: "q" }), headers });
+    const deps = () => ({ retrieve: vi.fn(async () => [chunk]), streamAnswer: vi.fn(async () => message()),
+      limiter: { limit: vi.fn(async () => ({ success: true })) }, budget: okBudget() });
+
+    it.each([[{ "content-type": "text/plain;charset=UTF-8" }], [{}], [{ "content-type": "application/x-www-form-urlencoded" }]])(
+      "415 for a non-JSON body %#, before the limiter or any work", async (headers) => {
+        const d = deps();
+        const res = await handleAsk(raw(headers), env, d);
+        expect(res.status).toBe(415);
+        expect(await res.json()).toEqual({ error: "Please send a JSON body with a question." });
+        expect(d.limiter.limit).not.toHaveBeenCalled();
+        expect(d.budget.reserve).not.toHaveBeenCalled();
+      });
+
+    it("403 for a POST from another site, before the limiter", async () => {
+      const d = deps();
+      const res = await handleAsk(raw({ "content-type": "application/json", origin: "https://evil.example" }), env, d);
+      expect(res.status).toBe(403);
+      expect(d.limiter.limit).not.toHaveBeenCalled();
+    });
+
+    it.each([[{ "content-type": "application/json; charset=utf-8", origin: "https://x" }], [{ "content-type": "Application/JSON" }]])(
+      "accepts same-site or no-Origin JSON %#", async (headers) => {
+        const res = await handleAsk(raw(headers), env, deps());
+        expect(res.status).toBe(200);
+        expect(res.headers.get("content-type")).toContain("text/event-stream");
+      });
+  });
+
   describe("request size cap", () => {
     const TOO_BIG = "Questions are limited to 500 characters.";
     it("413 on a large content-length, before reading, retrieving or reserving", async () => {
       const retrieve = vi.fn();
       const budget = okBudget();
-      const r = new Request("https://x/api/ask", { method: "POST", body: JSON.stringify({ question: "q" }), headers: { "content-length": "5000" } });
+      const r = new Request("https://x/api/ask", { method: "POST", body: JSON.stringify({ question: "q" }), headers: { "content-length": "5000", "content-type": "application/json" } });
       const res = await handleAsk(r, env, { retrieve, streamAnswer: vi.fn(), budget });
       expect(res.status).toBe(413);
       expect(await res.json()).toEqual({ error: TOO_BIG });
@@ -175,7 +208,7 @@ describe("handleAsk", () => {
     const ac = new AbortController();
     let seen: AbortSignal | undefined;
     const res = await handleAsk(
-      new Request("https://x/api/ask", { method: "POST", body: JSON.stringify({ question: "q" }), signal: ac.signal }),
+      new Request("https://x/api/ask", { method: "POST", body: JSON.stringify({ question: "q" }), headers: { "content-type": "application/json" }, signal: ac.signal }),
       env,
       {
         retrieve: async () => [chunk],
@@ -214,7 +247,7 @@ describe("handleAsk", () => {
     const VISITOR = "You've reached 10 questions this hour. Please come back later.";
     const CAP = "The demo has reached today's spending limit. It resets at midnight UTC. The evaluation results on this page still work.";
     const reqIp = (body: unknown, ip?: string) =>
-      new Request("https://x/api/ask", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: ip ? { "CF-Connecting-IP": ip } : {} });
+      new Request("https://x/api/ask", { method: "POST", body: typeof body === "string" ? body : JSON.stringify(body), headers: ip ? { "CF-Connecting-IP": ip, "content-type": "application/json" } : { "content-type": "application/json" } });
 
     it("burst limit: 429 with the copy, before reading the body or doing any work", async () => {
       const retrieve = vi.fn();
@@ -416,7 +449,7 @@ describe("handleAsk", () => {
       const ac = new AbortController();
       const budget = okBudget();
       const res = await handleAsk(
-        new Request("https://x/api/ask", { method: "POST", body: JSON.stringify({ question: "q" }), signal: ac.signal }),
+        new Request("https://x/api/ask", { method: "POST", body: JSON.stringify({ question: "q" }), headers: { "content-type": "application/json" }, signal: ac.signal }),
         env,
         {
           retrieve: async () => [chunk],

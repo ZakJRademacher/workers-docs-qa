@@ -64,6 +64,14 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?
   const start = Date.now();
   const ip = request.headers.get("CF-Connecting-IP") ?? "local";
 
+  // Cross-site guard, before anything counts or costs. Browsers send text/plain or untyped POSTs to other
+  // sites without a preflight; requiring JSON forces one, and this Worker never grants it. A foreign Origin
+  // is refused outright as a second lock. Scripts can still call the API: the visitor and daily limits cover them.
+  const type = (request.headers.get("content-type") ?? "").split(";")[0].trim().toLowerCase();
+  if (type !== "application/json") return Response.json({ error: "Please send a JSON body with a question." }, { status: 415 });
+  const origin = request.headers.get("origin");
+  if (origin !== null && origin !== new URL(request.url).origin) return Response.json({ error: "Forbidden" }, { status: 403 });
+
   // Burst limit first, before the body is read. Fail closed: a broken limiter counts as "no".
   let allowed = false;
   try {
