@@ -1,5 +1,5 @@
 {
-  "total_usd": 6.338152,
+  "total_usd": 6.558956,
   "entries": [
     {
       "what": "judge known-negatives checks",
@@ -52,6 +52,22 @@
     {
       "what": "run haiku-prompt-v2 (60 rows, 0 errors)",
       "usd": 0.277575
+    },
+    {
+      "what": "judge-check v2",
+      "usd": 0.107834
+    },
+    {
+      "what": "citation-check",
+      "usd": 0.019356
+    },
+    {
+      "what": "citation-check",
+      "usd": 0.018562
+    },
+    {
+      "what": "judge-check v1 rerun (confirm unchanged)",
+      "usd": 0.075052
     }
   ]
 }

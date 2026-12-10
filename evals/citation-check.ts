@@ -1,0 +1,50 @@
+// Known-answer check for the citation checker. Costs about $0.03. Run: npx tsx evals/citation-check.ts
+import Anthropic from "@anthropic-ai/sdk";
+import { readFileSync, writeFileSync } from "node:fs";
+import type { Answer } from "../src/types";
+import { checkCitations, type Support } from "./citations";
+import { costUsd } from "./prices";
+import { JUDGE_MODEL } from "./judge-prompt";
+import { checkBudget } from "./run-lib";
+import { recordSpend, spentSoFar } from "./spend";
+
+function readKey(): string {
+  const line = readFileSync(".dev.vars", "utf8").split(/\r?\n/).find((l) => l.startsWith("ANTHROPIC_API_KEY="));
+  if (!line) throw new Error("ANTHROPIC_API_KEY not found in .dev.vars");
+  return line.slice("ANTHROPIC_API_KEY=".length).trim().replace(/^["']|["']$/g, "");
+}
+
+interface Pair { id: string; kind: string; claim: string; quotes: { n: number; title: string; quote: string }[]; expect: Support }
+const pairs: Pair[] = readFileSync("evals/citation-pairs.jsonl", "utf8").trim().split(/\r?\n/).map((l) => JSON.parse(l));
+
+const projection = 0.05;
+const gate = checkBudget(projection, spentSoFar(), 11.34);
+console.log(`projection $${projection.toFixed(2)}; ${gate.message}`);
+if (!gate.ok) process.exit(2);
+
+const client = new Anthropic({ apiKey: readKey() });
+const rows: { p: Pair; got: Support; reason: string }[] = [];
+let usd = 0;
+for (const p of pairs) {
+  // one part citing every quote; each quote becomes its own source so the quotes stay separate
+  const answer = {
+    parts: [{ text: p.claim, sources: p.quotes.map((_, i) => i + 1) }],
+    sources: p.quotes.map((q, i) => ({ n: i + 1, url: `https://example.invalid/${p.id}/${i + 1}`, title: q.title, quotes: [q.quote] })),
+  } as unknown as Answer;
+  const r = await checkCitations(client, answer);
+  if (r.usage) usd += costUsd(JUDGE_MODEL, r.usage);
+  rows.push({ p, got: r.parts[0].verdict, reason: r.parts[0].reason });
+}
+recordSpend("citation-check", usd);
+const matched = rows.filter((r) => r.got === r.p.expect).length;
+const esc = (s: string) => s.replace(/\|/g, "\\|").replace(/\r?\n/g, " ");
+const md = [
+  "# Citation checker known-answer check", "",
+  `Model ${JUDGE_MODEL}. Cost about $${usd.toFixed(3)}.`, "",
+  `Matching rows: ${matched} of ${rows.length}.`, "",
+  "| id | kind | expected | got | reason |", "|---|---|---|---|---|",
+  ...rows.map((r) => `| ${r.p.id} | ${r.p.kind} | ${r.p.expect} | ${r.got}${r.got === r.p.expect ? "" : " (MISMATCH)"} | ${esc(r.reason)} |`), "",
+];
+writeFileSync("evals/citation-check.md", md.join("\n"));
+console.log(md.slice(0, 5).join("\n"));
+process.exit(matched === rows.length ? 0 : 1);

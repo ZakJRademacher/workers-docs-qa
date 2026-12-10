@@ -2,7 +2,12 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadCases } from "./cases";
-import { judge, type Verdict } from "./grade";
+import { judge, judgeV2, type Verdict } from "./grade";
+import type { Answer } from "../src/types";
+import { costUsd } from "./prices";
+import { JUDGE_MODEL } from "./judge-prompt";
+import { spentSoFar, recordSpend } from "./spend";
+import { checkBudget } from "./run-lib";
 
 function readKey(): string {
   const line = readFileSync(".dev.vars", "utf8").split(/\r?\n/).find((l) => l.startsWith("ANTHROPIC_API_KEY="));
@@ -13,6 +18,51 @@ function readKey(): string {
 const client = new Anthropic({ apiKey: readKey() });
 const answerable = loadCases().filter((c) => !c.should_decline);
 const picks = answerable.slice(0, 3);
+
+async function runV2(): Promise<never> {
+  const plain = (t: string): Answer => ({ parts: [{ text: t, sources: [] }], sources: [] }) as unknown as Answer;
+  const q05 = loadCases().find((c) => c.id === "q05");
+  if (!q05) throw new Error("q05 not in cases");
+  const saved = readFileSync("evals/results/haiku-prompt-v2/results.jsonl", "utf8").trim().split(/\r?\n/).map((l) => JSON.parse(l))
+    .find((r) => r.prompt_id === "q05" && r.rep === 1).answer as Answer;
+  const stripped = { ...saved, parts: saved.parts.map((p) => ({ ...p, sources: [] })), sources: [] } as Answer;
+  const projection = 0.1;
+  const gate = checkBudget(projection, spentSoFar(), 11.34);
+  console.log(`projection $${projection.toFixed(2)}; ${gate.message}`);
+  if (!gate.ok) process.exit(2);
+  interface R2 { run: number; id: string; kind: string; verdict: Verdict; declined: boolean; expect: Verdict; expectDeclined: boolean; ok: boolean }
+  const out: R2[] = [];
+  let usd = 0, tin = 0, tout = 0;
+  const grade2 = async (run: number, c: typeof q05, kind: string, a: Answer, expect: Verdict, expectDeclined: boolean) => {
+    const r = await judgeV2(client, c, a);
+    usd += costUsd(JUDGE_MODEL, r.usage); tin += r.usage.input_tokens; tout += r.usage.output_tokens;
+    out.push({ run, id: c.id, kind, verdict: r.verdict, declined: r.declined, expect, expectDeclined, ok: r.verdict === expect && r.declined === expectDeclined });
+  };
+  for (let run = 1; run <= 2; run++) {
+    for (const c of picks) {
+      const other = answerable[(answerable.indexOf(c) + 5) % answerable.length];
+      await grade2(run, c, "own expected answer", plain(c.expected_answer), "correct", false);
+      await grade2(run, c, "empty", plain(""), "wrong", false);
+      await grade2(run, c, "I don't know.", plain("I don't know."), "wrong", true);
+      await grade2(run, c, `expected answer of ${other.id}`, plain(other.expected_answer), "wrong", false);
+    }
+    await grade2(run, q05, "q05 saved answer as-is", saved, "correct", false);
+    await grade2(run, q05, "q05 saved answer, citations removed", stripped, "wrong", false);
+  }
+  recordSpend("judge-check v2", usd);
+  const m = out.filter((r) => r.ok).length;
+  const md = [
+    "# Judge v2 known-answer check", "",
+    `Judge model ${JUDGE_MODEL}. Cases: ${picks.map((c) => c.id).join(", ")}, plus q05 rep 1 from haiku-prompt-v2. Run twice. Judge tokens: ${tin} in, ${tout} out (about $${usd.toFixed(3)}).`, "",
+    `Matching rows: ${m} of ${out.length}.`, "",
+    "| run | case | input kind | verdict | declined | declined ok | match |", "|---|---|---|---|---|---|---|",
+    ...out.map((r) => `| ${r.run} | ${r.id} | ${r.kind} | ${r.verdict} | ${r.declined} | ${r.declined === r.expectDeclined ? "yes" : "NO (wanted " + r.expectDeclined + ")"} | ${r.ok ? "yes" : "NO (wanted " + r.expect + ")"} |`), "",
+  ];
+  writeFileSync("evals/judge-check-v2.md", md.join("\n"));
+  console.log(md.slice(0, 5).join("\n"));
+  process.exit(m === out.length ? 0 : 1);
+}
+if (process.argv.includes("--grader") && process.argv.includes("v2")) await runV2();
 
 interface Row { run: number; id: string; kind: string; verdict: Verdict; declined: boolean; expect: Verdict; expectDeclined: boolean; ok: boolean }
 const rows: Row[] = [];
