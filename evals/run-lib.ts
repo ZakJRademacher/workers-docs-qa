@@ -1,4 +1,4 @@
-import type { Answer } from "../src/types";
+import type { Answer, RunConfig } from "../src/types";
 import type { EvalCase } from "./cases";
 import { costUsd } from "./prices";
 import { BUDGET_USD } from "./spend";
@@ -39,6 +39,14 @@ export function selectPending(cases: EvalCase[], reps: number, done: Set<string>
   const out: Task[] = [];
   for (const c of cases) for (let rep = 0; rep < reps; rep++) if (!done.has(rowKey(c.id, rep))) out.push({ case: c, rep });
   return out;
+}
+
+// ---- run config ----
+/** True when an answer's config differs from the run's first one. No first config yet -> false. A missing config on the answer counts as a difference. */
+export function configMismatch(first: RunConfig | undefined, got: RunConfig | undefined): boolean {
+  if (!first) return false;
+  if (!got) return true;
+  return first.k !== got.k || first.mode !== got.mode || first.dedupe !== got.dedupe || first.effort !== got.effort;
 }
 
 // ---- cost ----
@@ -114,7 +122,7 @@ export const DECLINE_PHRASE = "The Workers docs I searched don't cover that.";
 
 /** A made-up answer for --oracle (the expected answer, with the expected sources) or --null (nothing). No app call. */
 export function syntheticAnswer(c: EvalCase, mode: SyntheticMode): Answer {
-  const base = { model: "none", stopReason: "end_turn", usage: { input_tokens: 0, output_tokens: 0 }, firstTokenMs: 0, totalMs: 0 };
+  const base = { model: "none", stopReason: "end_turn", usage: { input_tokens: 0, output_tokens: 0 }, firstTokenMs: 0, totalMs: 0, config: { k: 8, mode: "vector" as const, dedupe: false, effort: "low" } };
   if (mode === "null") return { parts: [], sources: [], retrieved: [], ...base };
   const text = c.should_decline ? DECLINE_PHRASE : c.expected_answer;
   const sources = c.expected_sources.map((url, i) => ({ n: i + 1, url, title: url, quotes: [] as string[] }));

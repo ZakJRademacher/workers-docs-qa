@@ -1,14 +1,16 @@
 import { embed } from "./embed";
 import type { Env } from "./worker";
-import type { Chunk } from "./types";
+import type { Chunk, RunConfig } from "./types";
 
 interface Row { id: string; url: string; page_title: string; heading_path: string; anchor: string; text: string }
 
 export async function retrieve(
   env: Pick<Env, "AI" | "VECTORIZE" | "DB">,
   question: string,
-  k = 8,
+  config: RunConfig,
 ): Promise<Chunk[]> {
+  const k = config.k;
+  if (k <= 0) return [];
   const [vector] = await embed(env.AI, [question]);
   const res = await env.VECTORIZE.query(vector, { topK: k });
   const ids = res.matches.map((m) => m.id);

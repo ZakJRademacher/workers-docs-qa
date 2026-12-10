@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { buildAnswerParams, titleOf, toAnswer } from "./answer";
+import { buildAnswerParams, effectiveEffort, titleOf, toAnswer } from "./answer";
 import { retrieve as defaultRetrieve } from "./retrieve";
-import type { Answer } from "./types";
+import type { Answer, RunConfig } from "./types";
 import type { Env } from "./worker";
 
 type StreamAnswer = (params: Anthropic.MessageStreamParams, onText: (t: string) => void, signal: AbortSignal) => Promise<Anthropic.Message>;
@@ -14,6 +14,16 @@ export function parseK(raw: string | undefined): number {
   if (raw === undefined || !/^\d{1,2}$/.test(raw)) return 8;
   const n = Number(raw);
   return n <= 20 ? n : 8;
+}
+
+/** The run settings, read from Wrangler vars. Recorded on every answer. */
+export function parseConfig(env: Pick<Env, "RETRIEVAL_K" | "RETRIEVAL_MODE" | "RETRIEVAL_DEDUPE" | "ANSWER_EFFORT">): RunConfig {
+  return {
+    k: parseK(env.RETRIEVAL_K),
+    mode: env.RETRIEVAL_MODE === "hybrid" ? "hybrid" : "vector",
+    dedupe: env.RETRIEVAL_DEDUPE === "true",
+    effort: effectiveEffort(env.ANSWER_EFFORT),
+  };
 }
 
 function badRequest(error: string): Response {
@@ -56,8 +66,8 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps): Pro
 
   const run = async () => {
     try {
-      const k = parseK(env.RETRIEVAL_K);
-      const chunks = k === 0 ? [] : await retrieve(env, question, k);
+      const config = parseConfig(env);
+      const chunks = config.k === 0 ? [] : await retrieve(env, question, config);
       const params = buildAnswerParams(question, chunks, env.ANSWER_MODEL || "claude-opus-5-5", env.ANSWER_EFFORT || "low");
       let firstTokenAt: number | undefined;
       const pending: Promise<void>[] = [];
@@ -81,6 +91,7 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps): Pro
         usage: { input_tokens: message.usage.input_tokens, output_tokens: message.usage.output_tokens },
         firstTokenMs: firstTokenAt === undefined ? totalMs : firstTokenAt - start,
         totalMs,
+        config,
       };
       await send("done", answer);
     } catch (err) {

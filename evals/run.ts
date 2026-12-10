@@ -3,11 +3,12 @@
 //   [--oracle|--null: grade synthetic answers, no app call] [--url http://localhost:8787] [--concurrency 3] [--timeout-s 120] [--cases q01,q02] [--dry-run] [--yes]
 import Anthropic from "@anthropic-ai/sdk";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import type { RunConfig } from "../src/types";
 import { createInterface } from "node:readline/promises";
 import { loadCases } from "./cases";
 import { answerText, grade, judge } from "./grade";
 import { costUsd } from "./prices";
-import { AskError, askStream, checkBudget, estimateCost, modelMatches, rowKey, selectPending, syntheticAnswer, type SyntheticMode, type Task } from "./run-lib";
+import { AskError, askStream, checkBudget, configMismatch, estimateCost, modelMatches, rowKey, selectPending, syntheticAnswer, type SyntheticMode, type Task } from "./run-lib";
 import { BUDGET_USD, recordSpend, spentSoFar } from "./spend";
 
 function readKey(): string {
@@ -42,6 +43,9 @@ mkdirSync(`${dir}/traces`, { recursive: true });
 
 const readJsonl = (p: string): any[] =>
   existsSync(p) ? readFileSync(p, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l)) : [];
+const configPath = `${dir}/config.json`;
+// The run's config: read back on resume, else set from the first answer. Later answers must match it.
+let firstConfig: RunConfig | undefined = existsSync(configPath) ? JSON.parse(readFileSync(configPath, "utf8")) : undefined;
 const done = new Set(readJsonl(resultsPath).map((r) => rowKey(r.prompt_id, r.rep)));
 
 const cases = loadCases().filter((c) => (split === "all" || c.split === split) && (!only || only.includes(c.id)));
@@ -87,6 +91,15 @@ async function runTask(t: Task): Promise<void> {
   if (!synthetic && !modelMatches(answer.model, expectModel!)) {
     try { measured += costUsd(answer.model, answer.usage); } catch { /* unknown model: not priced */ }
     return logError(t, "model_mismatch", `expected ${expectModel}, got ${answer.model}`, retries);
+  }
+  if (!synthetic) {
+    if (!firstConfig && answer.config) {
+      firstConfig = answer.config;
+      writeFileSync(configPath, JSON.stringify(firstConfig, null, 2));
+    } else if (configMismatch(firstConfig, answer.config)) {
+      measured += costUsd(answer.model, answer.usage);
+      return logError(t, "config_mismatch", `run config ${JSON.stringify(firstConfig)}, got ${JSON.stringify(answer.config)}`, retries);
+    }
   }
   measured += costUsd(answer.model, answer.usage);
   const text = answerText(answer);

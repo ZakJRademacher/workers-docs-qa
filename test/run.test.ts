@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { costUsd } from "../evals/prices";
-import { checkBudget, estimateCost, modelMatches, rowKey, selectPending, SseParser } from "../evals/run-lib";
+import { checkBudget, configMismatch, estimateCost, modelMatches, rowKey, selectPending, SseParser } from "../evals/run-lib";
 
 describe("SseParser", () => {
   it("parses delta, done and error events", () => {
@@ -55,5 +55,19 @@ describe("modelMatches", () => {
     expect(modelMatches("claude-opus-5-5-20261201", "claude-opus-5-5")).toBe(true);
     expect(modelMatches("claude-haiku-5-5", "claude-opus-5-5")).toBe(false);
     expect(modelMatches("claude-opus-5-50", "claude-opus-5-5")).toBe(false);
+  });
+});
+
+describe("configMismatch", () => {
+  const a = { k: 8, mode: "vector", dedupe: false, effort: "low" } as const;
+  it("false when there is no first config or nothing differs", () => {
+    expect(configMismatch(undefined, a)).toBe(false);
+    expect(configMismatch(a, { ...a })).toBe(false);
+  });
+  it.each([["k", 5], ["mode", "hybrid"], ["dedupe", true], ["effort", "high"]])("true when %s differs", (f, v) => {
+    expect(configMismatch(a, { ...a, [f]: v } as any)).toBe(true);
+  });
+  it("true when the answer has no config but a first one is recorded", () => {
+    expect(configMismatch(a, undefined as any)).toBe(true);
   });
 });

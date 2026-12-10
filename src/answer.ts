@@ -7,6 +7,11 @@ export const SYSTEM_PROMPT =
 type Effort = NonNullable<NonNullable<Anthropic.MessageStreamParams["output_config"]>["effort"]>;
 const EFFORTS: readonly Effort[] = ["low", "medium", "high", "xhigh", "max"];
 
+/** The effort actually sent: unknown values fall back to "low". */
+export function effectiveEffort(raw: string | undefined): Effort {
+  return EFFORTS.find((e) => e === raw) ?? "low";
+}
+
 export function titleOf(c: Chunk): string {
   return [c.pageTitle, ...c.headingPath].join(" › ");
 }
@@ -21,7 +26,7 @@ export function buildAnswerParams(question: string, chunks: Chunk[], model: stri
   return {
     model,
     max_tokens: 4000,
-    output_config: { effort: EFFORTS.find((e) => e === effort) ?? "low" },
+    output_config: { effort: effectiveEffort(effort) },
     system: SYSTEM_PROMPT,
     messages: [{ role: "user", content: [...docs, { type: "text", text: question }] }],
   };

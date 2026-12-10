@@ -18,10 +18,12 @@ function fakeEnv(ids: string[], rows: Record<string, any>) {
 }
 const row = (id: string) => ({ id, url: `https://x/${id}/`, page_title: "Page", heading_path: JSON.stringify(["H1", "H2"]), anchor: "h2", text: `text ${id}` });
 
+const cfg = (k = 8): any => ({ k, mode: "vector", dedupe: false, effort: "low" });
+
 describe("retrieve", () => {
   it("returns chunks in Vectorize rank order, skipping ids missing from D1", async () => {
     const { env, calls } = fakeEnv(["c3", "c1", "c9"], { c1: row("c1"), c3: row("c3") });
-    const out = await retrieve(env, "how do I?");
+    const out = await retrieve(env, "how do I?", cfg());
     expect(out.map((c) => c.id)).toEqual(["c3", "c1"]);
     expect(calls.query[0].opts).toEqual({ topK: 8 });
     expect(calls.ai[0].input.text).toEqual(["how do I?"]);
@@ -30,7 +32,7 @@ describe("retrieve", () => {
   });
   it("returns [] without querying D1 when there are no matches", async () => {
     const { env, calls } = fakeEnv([], {});
-    expect(await retrieve(env, "q")).toEqual([]);
+    expect(await retrieve(env, "q", cfg())).toEqual([]);
     expect(calls.sql).toHaveLength(0);
   });
 });
