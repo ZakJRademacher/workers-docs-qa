@@ -4,7 +4,6 @@ import { costUsd } from "./prices";
 import { buildAnswerParams, effectiveEffort, titleOf, toAnswer } from "./answer";
 import { retrieve as defaultRetrieve } from "./retrieve";
 import type { Answer, RunConfig } from "./types";
-import type { BudgetDO } from "./budget-do";
 import type { Refusal } from "./budget";
 import type { Env } from "./worker";
 
@@ -69,7 +68,7 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?
   if (!allowed) return Response.json({ error: BURST_MESSAGE }, { status: 429 });
 
   const retrieve = deps?.retrieve ?? defaultRetrieve;
-  const getBudget = () => deps?.budget ?? (env.BUDGET as DurableObjectNamespace<BudgetDO>).getByName("global");
+  const getBudget = () => deps?.budget ?? env.BUDGET.getByName("global");
   const streamAnswer: StreamAnswer =
     deps?.streamAnswer ??
     ((params, onText, signal) =>
@@ -148,6 +147,8 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?
       console.error(err);
       try { await send("error", { message: GENERIC_ERROR }); } catch { /* client gone */ }
     } finally {
+      // End the visitor's stream first; settling is a Durable Object round-trip they should not wait on.
+      try { await writer.close(); } catch { /* already closed */ }
       if (budget && reservation) {
         try {
           let actual = reservation.usd; // no final message (or no price for it): keep the whole reservation
@@ -159,7 +160,6 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?
           console.error(err);
         }
       }
-      try { await writer.close(); } catch { /* already closed */ }
     }
   };
   if (ctx) ctx.waitUntil(run());

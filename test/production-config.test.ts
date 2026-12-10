@@ -2,7 +2,16 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { priceFor } from "../src/prices";
 
-const config: any = JSON.parse(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
+// Simple comment stripper: fine while no string in the file contains "//" or "/*".
+const parseJsonc = (text: string): any =>
+  JSON.parse(text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, ""));
+const config = parseJsonc(readFileSync(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
+
+describe("parseJsonc", () => {
+  it("parses a commented sample", () => {
+    expect(parseJsonc('{\n  // line\n  "a": 1, /* block */ "b": 2 // tail\n}')).toEqual({ a: 1, b: 2 });
+  });
+});
 
 describe("production config", () => {
   it("leaves the admin and debug routes off", () => {

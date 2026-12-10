@@ -218,6 +218,7 @@ describe("handleAsk", () => {
       const msg = message({ model: "claude-haiku-5-5-20261201" });
       const res = await handleAsk(req({ question: "q" }), env, { retrieve: async () => [chunk], streamAnswer: async () => msg, budget });
       await events(res);
+      await new Promise((r) => setTimeout(r, 0)); // settle runs just after the stream closes
       expect(budget.reserve).toHaveBeenCalledTimes(1);
       expect(budget.settle).toHaveBeenCalledTimes(1);
       expect(budget.settle).toHaveBeenCalledWith("r1", costUsd("claude-haiku-5-5-20261201", msg.usage));
@@ -230,6 +231,7 @@ describe("handleAsk", () => {
         retrieve: async () => [chunk], streamAnswer: async () => { throw new Error("boom"); }, budget,
       });
       const ev = await events(res);
+      await new Promise((r) => setTimeout(r, 0));
       expect(ev).toEqual([{ event: "error", data: { message: "Something went wrong answering that. Please try again." } }]);
       const reserved = (budget.reserve.mock.calls[0] as unknown as [string, number])[1];
       expect(reserved).toBeGreaterThan(0);
@@ -245,6 +247,7 @@ describe("handleAsk", () => {
         retrieve: async () => [chunk], streamAnswer: async () => message({ model: "claude-haiku-5-5" }), budget,
       });
       const ev = await events(res);
+      await new Promise((r) => setTimeout(r, 0));
       expect(ev.at(-1)!.event).toBe("done");
       expect(spy).toHaveBeenCalled();
       spy.mockRestore();
@@ -272,6 +275,31 @@ describe("handleAsk", () => {
       expect(ev.map((e) => e.event)).toEqual(["error"]);
       expect(streamAnswer).not.toHaveBeenCalled();
       expect(budget.settle).not.toHaveBeenCalled();
+      spy.mockRestore();
+    });
+
+    it("settles with exactly the reserved amount when the client aborts mid-stream", async () => {
+      const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const ac = new AbortController();
+      const budget = okBudget();
+      const res = await handleAsk(
+        new Request("https://x/api/ask", { method: "POST", body: JSON.stringify({ question: "q" }), signal: ac.signal }),
+        env,
+        {
+          retrieve: async () => [chunk],
+          streamAnswer: (_p, onText, signal) => new Promise((_ok, fail) => {
+            onText("Ten ");
+            signal.addEventListener("abort", () => fail(new Error("aborted")));
+            ac.abort();
+          }),
+          budget,
+        },
+      );
+      await events(res).catch(() => {});
+      await new Promise((r) => setTimeout(r, 10));
+      const reserved = (budget.reserve.mock.calls[0] as unknown as [string, number])[1];
+      expect(budget.settle).toHaveBeenCalledTimes(1);
+      expect(budget.settle).toHaveBeenCalledWith("r1", reserved);
       spy.mockRestore();
     });
 
