@@ -108,8 +108,13 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?
   const run = async () => {
     let budget: ReturnType<typeof getBudget> | undefined;
     let reservation: { id: string; usd: number } | undefined;
-    let finalMessage: Anthropic.Message | undefined;
     let settleAtZero = false;
+    let settling: Promise<void> | undefined;
+    // Settle exactly once, as soon as the amount is known. The visitor's stream is never waited on.
+    const startSettle = (usd: number) => {
+      if (settling || !budget || !reservation) return;
+      settling = budget.settle(reservation.id, usd).catch((err) => console.error(err));
+    };
     try {
       const config = parseConfig(env);
       const model = env.ANSWER_MODEL || "claude-haiku-5-5";
@@ -131,19 +136,28 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?
       if (requestBytes(params) + OVERHEAD_TOKENS > boundTokens(baseBytes, config.k)) {
         // A chunk bigger than the bound the reservation assumed: refuse rather than risk costing more than reserved.
         console.error("retrieved chunks exceed the reserved bound");
+        startSettle(0);
         await send("error", { message: GENERIC_ERROR });
         return;
       }
       settleAtZero = false;
       let firstTokenAt: number | undefined;
       const pending: Promise<void>[] = [];
-      const message = await streamAnswer(params, (text) => {
-        firstTokenAt ??= Date.now();
-        const p = send("delta", { text });
-        p.catch(() => {});
-        pending.push(p);
-      }, controller.signal);
-      finalMessage = message;
+      let message: Anthropic.Message;
+      try {
+        message = await streamAnswer(params, (text) => {
+          firstTokenAt ??= Date.now();
+          const p = send("delta", { text });
+          p.catch(() => {});
+          pending.push(p);
+        }, controller.signal);
+      } catch (err) {
+        startSettle(reservation.usd); // no final message: keep the whole reservation
+        throw err;
+      }
+      let actual = reservation.usd; // no price for the returned model: keep the whole reservation
+      try { actual = costUsd(message.model, message.usage); } catch (err) { console.error(err); }
+      startSettle(actual);
       await Promise.all(pending);
       if (message.stop_reason === "refusal") {
         await send("error", { message: "Claude declined to answer this one." });
@@ -163,21 +177,15 @@ export async function handleAsk(request: Request, env: Env, deps?: AskDeps, ctx?
       await send("done", answer);
     } catch (err) {
       console.error(err);
+      if (reservation) startSettle(settleAtZero ? 0 : reservation.usd); // before the write, which may never finish
       try { await send("error", { message: GENERIC_ERROR }); } catch { /* client gone */ }
     } finally {
-      // End the visitor's stream first; settling is a Durable Object round-trip they should not wait on.
-      try { await writer.close(); } catch { /* already closed */ }
-      if (budget && reservation) {
-        try {
-          let actual = settleAtZero ? 0 : reservation.usd; // no final message (or no price for it): keep the whole reservation
-          if (finalMessage) {
-            try { actual = costUsd(finalMessage.model, finalMessage.usage); } catch (err) { console.error(err); }
-          }
-          await budget.settle(reservation.id, actual);
-        } catch (err) {
-          console.error(err);
-        }
-      }
+      // Anything not settled above (refusal-free early exits, retrieval failure, oversized chunk) settles here.
+      if (reservation) startSettle(settleAtZero ? 0 : reservation.usd);
+      // Close the stream without making the settle wait on it, then wait for the settle so waitUntil covers it.
+      const closing = writer.close().catch(() => { /* already closed */ });
+      await settling;
+      void closing;
     }
   };
   if (ctx) ctx.waitUntil(run());

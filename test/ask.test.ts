@@ -278,6 +278,21 @@ describe("handleAsk", () => {
       expect(budget.settle).toHaveBeenCalledWith("r1", costUsd("claude-haiku-5-5-20261201", msg.usage));
     });
 
+    it("settles as soon as the answer resolves, even if the visitor never reads the stream", async () => {
+      const budget = okBudget();
+      const msg = message({ model: "claude-haiku-5-5" });
+      // Nobody reads the response body and 2 MB of deltas back up the stream, so SSE writes and close never finish.
+      const res = await handleAsk(req({ question: "q" }), env, {
+        retrieve: async () => [chunk],
+        streamAnswer: async (_p, onText) => { for (let i = 0; i < 20; i++) onText("y".repeat(100_000)); return msg; },
+        budget,
+      });
+      void res;
+      await new Promise((r) => setTimeout(r, 20));
+      expect(budget.settle).toHaveBeenCalledTimes(1);
+      expect(budget.settle).toHaveBeenCalledWith("r1", costUsd("claude-haiku-5-5", msg.usage));
+    });
+
     it("settles with the full reservation when the stream throws, and sends the generic error", async () => {
       const spy = vi.spyOn(console, "error").mockImplementation(() => {});
       const budget = okBudget();
