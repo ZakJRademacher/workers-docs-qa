@@ -1,0 +1,60 @@
+# Workers Docs Q&A
+
+**Live demo:** https://workers-docs-qa.zakjrademacher.workers.dev
+
+Ask a question about Cloudflare Workers and get a short answer. Every claim links to the docs section it came from.
+
+Unofficial demo, built on Cloudflare's open documentation.
+
+## How it works
+
+- Retrieval: keyword search (D1 FTS5) and vector search (Workers AI bge-base-en-v1.5 embeddings in Vectorize) are fused by reciprocal rank. Duplicate passages are removed and the top 10 go to the model.
+- Answers: Claude Haiku 5.5, using Anthropic citations, so each claim points to its docs section.
+
+## Eval results
+
+30 questions, each run twice: 20 used for tuning and 10 held back.
+
+- Haiku 5.5 answered 95% correctly (90% fully correct, 95% interval 74-97%). Opus 5.5 scored 93%.
+- On the 10 held-back questions both models scored 95%, before and after tuning.
+- The passage holding every key fact was retrieved for 88% of answerable questions, up from 77%.
+- Answers were graded by a different model (Sonnet 5.5) plus code checks.
+
+Details: [evals/results/PHASE3.md](evals/results/PHASE3.md) (before and after tuning) and [evals/results/BASELINE.md](evals/results/BASELINE.md) (baseline).
+
+## Cost protection
+
+- A burst limit of 5 questions a minute per visitor.
+- 10 questions per visitor per hour.
+- A $2 daily spending cap, held in a Durable Object. It reserves each answer's worst-case cost before calling the model and records the real cost afterwards.
+
+Visitors are counted by a salted hash, never by raw IP address.
+
+## Run and test
+
+```
+npm install
+# put ANTHROPIC_API_KEY=... in .dev.vars (see .dev.vars.example)
+npx wrangler dev
+npm test
+npm run typecheck
+```
+
+## Run the evals
+
+Evals call the real model and cost money. The runner prints a projection first and refuses to go past its budget. Start the dev server, then:
+
+```
+npx tsx evals/run.ts --variant <name> --expect-model <model-id> [--split dev|holdout|all] [--reps 2] [--dry-run]
+npx tsx evals/retrieval.ts --variant <name> [--split dev|holdout|all] [--mode vector|hybrid] [--k <n>]
+```
+
+`evals/retrieval.ts` checks retrieval only. It makes no model calls and costs nothing, but needs a dev server with `DEBUG_RETRIEVE=true`. Add `--dry-run` to `evals/run.ts` to see the cost projection without spending anything.
+
+## Docs source and licences
+
+Unofficial demo, built on Cloudflare's open documentation. Documentation text by Cloudflare and the [docs contributors](https://github.com/cloudflare/cloudflare-docs/graphs/contributors), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The docs code is [MIT](https://opensource.org/licenses/MIT) licensed.
+
+Source: [cloudflare/cloudflare-docs](https://github.com/cloudflare/cloudflare-docs), pinned to commit [ae1044c99e65fb32bd1c3d7f32dd8aacb1013ced](https://github.com/cloudflare/cloudflare-docs/tree/ae1044c99e65fb32bd1c3d7f32dd8aacb1013ced). The text was split into chunks for search.
+
+The code in this repository is MIT licensed (see [LICENSE](LICENSE)). The docs text keeps its own CC BY 4.0 licence.
