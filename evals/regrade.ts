@@ -43,7 +43,8 @@ if (!flag("yes")) {
   if (ans !== "y") { console.log("Cancelled."); process.exit(0); }
 }
 
-const client = new Anthropic({ apiKey: readKey(), timeout: 60_000, maxRetries: 2 });
+// No in-client retries: a retry after a lost reply is a second bill the ledger never sees; failed rows are retried on the next run.
+const client = new Anthropic({ apiKey: readKey(), timeout: 60_000, maxRetries: 0 });
 let measured = 0, flushed = 0, okCount = 0, errCount = 0;
 
 // Add each paid call's cost the moment it returns. An unknown model is priced at the grader's rate rather than dropped.
