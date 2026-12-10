@@ -12,8 +12,9 @@ export function requestBytes(params: { system?: unknown; messages: unknown }): n
 
 /**
  * An upper bound on the input tokens of a request with `k` retrieved chunks, known before retrieval runs.
- * A token is never shorter than one byte of text, so bytes bound tokens. The bound is the question-and-prompt
- * size, plus k chunks at the largest allowed size, plus fixed overhead.
+ * A token is never shorter than one byte of text, so the byte count of the request text bounds its tokens:
+ * the question-and-prompt size, plus k chunks at the largest allowed size. Citation-enabled documents also add
+ * some structural tokens that the request JSON does not show; OVERHEAD_TOKENS is there to cover them.
  */
 export function boundTokens(baseBytes: number, k: number): number {
   return baseBytes + k * MAX_CHUNK_BYTES + OVERHEAD_TOKENS;
