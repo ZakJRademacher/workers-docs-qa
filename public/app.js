@@ -1,4 +1,4 @@
-import { renderMarkdown, toDom, withMarkers, clipQuote } from "/markdown.js";
+import { renderMarkdown, toDom, withMarkers, clipQuote, cleanQuote } from "/markdown.js";
 
 const form = document.getElementById("form");
 const input = document.getElementById("question");
@@ -9,10 +9,20 @@ const result = document.getElementById("result");
 const answerEl = document.getElementById("answer");
 const metaEl = document.getElementById("meta");
 const sourcesEl = document.getElementById("sources");
+const statusEl = document.getElementById("status");
+const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let requestId = 0;
+
+function scrollTo(el) {
+  el.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "start" });
+}
 
 function showError(message) {
   errorBox.textContent = message;
   errorBox.hidden = false;
+  result.removeAttribute("aria-busy");
+  statusEl.textContent = message;
+  scrollTo(errorBox);
 }
 
 function parseEvent(block) {
@@ -62,7 +72,7 @@ function renderSources(sources) {
     title.textContent = s.title;
     li.append(title);
     if (s.quotes && s.quotes.length > 0) {
-      const clip = clipQuote(String(s.quotes[0]));
+      const clip = clipQuote(cleanQuote(String(s.quotes[0])));
       const q = document.createElement("div");
       q.className = "quote";
       try {
@@ -98,8 +108,18 @@ function renderDone(answer) {
 }
 
 async function ask(question) {
+  const myId = ++requestId;
+  let scrolled = false;
+  const reveal = () => {
+    if (!scrolled) {
+      scrolled = true;
+      scrollTo(result);
+    }
+  };
   errorBox.hidden = true;
+  statusEl.textContent = "";
   result.hidden = false;
+  result.setAttribute("aria-busy", "true");
   answerEl.textContent = "";
   sourcesEl.replaceChildren();
   metaEl.textContent = "";
@@ -108,18 +128,24 @@ async function ask(question) {
   let frame = 0;
   const paint = () => {
     frame = 0;
+    if (myId !== requestId) return;
     setAnswer(() => renderMarkdown(streamed), streamed);
   };
 
   const handle = (ev) => {
     if (ev.event === "delta") {
       streamed += ev.data.text;
+      reveal();
       if (!frame) frame = requestAnimationFrame(paint);
     } else if (ev.event === "done") {
       finished = true;
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       renderDone(ev.data);
+      reveal();
+      result.removeAttribute("aria-busy");
+      const n = ev.data.sources.length;
+      statusEl.textContent = "Answer ready, " + n + (n === 1 ? " source" : " sources");
     } else if (ev.event === "error") {
       finished = true;
       if (frame) cancelAnimationFrame(frame);
@@ -142,25 +168,31 @@ async function ask(question) {
     return;
   }
 
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = "";
-  for (;;) {
-    const { done, value } = await reader.read();
-    buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
-    buffer = buffer.replace(/\r\n/g, "\n");
-    let i;
-    while ((i = buffer.indexOf("\n\n")) !== -1) {
-      const ev = parseEvent(buffer.slice(0, i));
-      buffer = buffer.slice(i + 2);
-      if (ev) handle(ev);
+  try {
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    for (;;) {
+      const { done, value } = await reader.read();
+      buffer += decoder.decode(value || new Uint8Array(), { stream: !done });
+      buffer = buffer.replace(/\r\n/g, "\n");
+      let i;
+      while ((i = buffer.indexOf("\n\n")) !== -1) {
+        const ev = parseEvent(buffer.slice(0, i));
+        buffer = buffer.slice(i + 2);
+        if (ev) handle(ev);
+      }
+      if (done) break;
     }
-    if (done) break;
-  }
-  if (!finished) {
+    if (!finished) {
+      if (frame) cancelAnimationFrame(frame);
+      result.hidden = true;
+      showError("The answer stopped early. Please try again.");
+    }
+  } finally {
     if (frame) cancelAnimationFrame(frame);
-    result.hidden = true;
-    showError("The answer stopped early. Please try again.");
+    frame = 0;
+    result.removeAttribute("aria-busy");
   }
 }
 
@@ -175,9 +207,6 @@ form.addEventListener("submit", async (e) => {
   const question = input.value.trim();
   if (!question) return;
   setBusy(true);
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  result.hidden = false;
-  result.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   try {
     await ask(question);
   } catch {

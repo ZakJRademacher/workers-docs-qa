@@ -450,6 +450,20 @@ export function renderMarkdown(text, opts) {
 }
 
 /**
+ * Display-only cleanup of docs text: line breaks become spaces, <sup>x</sup>
+ * becomes " (x)", any other tag markup is dropped and its inner text kept.
+ * The result is plain text for renderMarkdown; nothing is set as HTML.
+ * @param {string} text
+ * @returns {string}
+ */
+export function cleanQuote(text) {
+  return String(text)
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/\s*<sup>([^<>]*)<\/sup>/gi, " ($1)")
+    .replace(/<\/?[a-zA-Z][^<>]*>/g, "");
+}
+
+/**
  * Cut quoted text at a line boundary. A table always keeps its header and
  * separator rows.
  * @param {string} text

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clipQuote, MARK_CLOSE, MARK_OPEN, renderMarkdown, toDom, withMarkers } from "../public/markdown.js";
+import { cleanQuote, clipQuote, MARK_CLOSE, MARK_OPEN, renderMarkdown, toDom, withMarkers } from "../public/markdown.js";
 
 const t = (tag: string, children: unknown[], attrs?: Record<string, string>) =>
   attrs ? { tag, attrs, children } : { tag, children };
@@ -262,5 +262,20 @@ describe("clipQuote", () => {
   });
   it("cuts plain text at a line boundary", () => {
     expect(clipQuote("a\nb\nc\nd", 2)).toEqual({ text: "a\nb", clipped: true });
+  });
+});
+
+describe("cleanQuote", () => {
+  it("turns br variants into spaces", () => {
+    expect(cleanQuote("a<br>b<br/>c<br />d")).toBe("a b c d");
+  });
+  it("renders sup as a parenthesised note", () => {
+    expect(cleanQuote("Requests<sup>1, 2, 3, 4</sup>")).toBe("Requests (1, 2, 3, 4)");
+  });
+  it("drops other tags and keeps inner text", () => {
+    expect(cleanQuote("<strong>bold</strong> and <a href=\"x\">link</a>")).toBe("bold and link");
+  });
+  it("leaves comparisons and plain text alone", () => {
+    expect(cleanQuote("if a < b and c > d")).toBe("if a < b and c > d");
   });
 });

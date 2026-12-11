@@ -100,3 +100,11 @@ describe("example questions", () => {
     expect(html).toContain(`data-example="${id}"`);
   });
 });
+
+describe("accessibility wiring", () => {
+  const html = read("index.html");
+  it("result is not a live region; a status element announces the outcome", () => {
+    expect(html).not.toMatch(/aria-live/);
+    expect(html).toMatch(/<p id="status"[^>]*role="status"/);
+  });
+});
