@@ -1,8 +1,9 @@
+import { fileURLToPath } from "node:url";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { buildPageData, loadPageInput, LIVE_RUN } from "../evals/page-data-lib";
 
-const root = new URL("..", import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1");
+const root = fileURLToPath(new URL("..", import.meta.url));
 const fresh = () => structuredClone(loadPageInput(root));
 
 describe("page data", () => {
