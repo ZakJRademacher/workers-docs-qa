@@ -221,7 +221,8 @@ form.addEventListener("submit", async (e) => {
 for (const b of exampleButtons) {
   b.addEventListener("click", () => {
     input.value = b.textContent.trim();
-    form.requestSubmit();
+    if (form.requestSubmit) form.requestSubmit();
+    else form.dispatchEvent(new Event("submit", { cancelable: true }));
   });
 }
 

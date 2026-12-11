@@ -89,13 +89,36 @@ function textOf(nodes: unknown[]): string {
   return nodes.map((n) => (typeof n === "string" ? n : textOf((n as { children: unknown[] }).children))).join("");
 }
 
+// Generous: the guarded regressions took seconds or more, and CI runners are slow.
+const BUDGET_MS = 2000;
+
 describe("hardening", () => {
   const fast = (input: string) => {
     const t0 = performance.now();
     expect(() => renderMarkdown(input)).not.toThrow();
-    expect(performance.now() - t0).toBeLessThan(200);
+    expect(performance.now() - t0).toBeLessThan(BUDGET_MS);
   };
   it("heading with long space run is fast", () => fast("# a" + " ".repeat(20000) + "x"));
+  it("heading with a CR after a long space run is fast", () => fast("# " + " ".repeat(100000) + "\rx\r"));
+  it("list item with a CR after a long space run is fast", () => fast("- " + " ".repeat(100000) + "\rx\r"));
+  it("withMarkers on one long part is fast", () => {
+    const t0 = performance.now();
+    withMarkers([{ text: "a" + " ".repeat(100000) + "b", sources: [1] }]);
+    expect(performance.now() - t0).toBeLessThan(BUDGET_MS);
+  });
+  it("clipQuote on one long line is fast", () => {
+    const t0 = performance.now();
+    clipQuote("a" + " ".repeat(100000) + "b");
+    expect(performance.now() - t0).toBeLessThan(BUDGET_MS);
+  });
+  it("still parses headings and items that contain a CR", () => {
+    expect(textOf(renderMarkdown("# a\rb"))).toContain("b");
+    expect(textOf(renderMarkdown("- a\rb"))).toContain("b");
+  });
+  it("splits table rows on unescaped pipes only", () => {
+    const out = renderMarkdown("| a | b\\|c |\n|---|---|\n| x\\|y | z |");
+    expect(textOf(out)).toBe("ab|cx|yz");
+  });
   it("many unmatched emphasis openers are fast", () => {
     fast("*a ".repeat(20000));
     fast("_a ".repeat(20000));
@@ -245,7 +268,7 @@ describe("citation markers", () => {
     const text = ("word " + M(1) + " ").repeat(20000);
     const t0 = performance.now();
     renderMarkdown(text, { sources: src });
-    expect(performance.now() - t0).toBeLessThan(500);
+    expect(performance.now() - t0).toBeLessThan(BUDGET_MS);
   });
 });
 
@@ -285,6 +308,32 @@ describe("cleanQuote", () => {
     const input = " ".repeat(100000) + "<sup>x";
     const t = performance.now();
     cleanQuote(input);
-    expect(performance.now() - t).toBeLessThan(200);
+    expect(performance.now() - t).toBeLessThan(BUDGET_MS);
+  });
+});
+
+describe("code fences inside list items", () => {
+  const src = [{ url: "https://d/x" }];
+  const M = (n: number) => MARK_OPEN + n + MARK_CLOSE;
+  const code = (n: unknown) => JSON.stringify(n);
+  it("renders an indented fence as a nested pre", () => {
+    const out = renderMarkdown("1. Install:\n   ```sh\n   npx wrangler dev\n   ```\n2. Next") as any[];
+    expect(out).toHaveLength(1);
+    const [li1, li2] = out[0].children;
+    expect(li1.children[0]).toBe("Install:");
+    expect(li1.children[1]).toEqual({ tag: "pre", children: [{ tag: "code", children: ["npx wrangler dev"] }] });
+    expect(textOf(li2.children)).toBe("Next");
+    expect(code(out)).not.toContain("```");
+  });
+  it("keeps lines and dedents by the item indent", () => {
+    const out = renderMarkdown("- A\n  ```\n  a\n    b\n  ```\n") as any[];
+    expect(out[0].children[0].children[1].children[0].children).toEqual(["a\n  b"]);
+  });
+  it("puts a marker after the closing fence outside the pre", () => {
+    const out = renderMarkdown("- A\n  ```\n  x\n  ```" + M(1), { sources: src }) as any[];
+    const li = out[0].children[0];
+    expect(li.children[1].tag).toBe("pre");
+    expect(code(li.children.slice(2))).toContain("cite");
+    expect(code(out)).not.toContain(MARK_OPEN);
   });
 });

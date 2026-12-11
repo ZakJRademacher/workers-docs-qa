@@ -108,3 +108,11 @@ describe("accessibility wiring", () => {
     expect(html).toMatch(/<p id="status"[^>]*role="status"/);
   });
 });
+
+describe("browser compatibility", () => {
+  it("has no regex lookbehind in public/*.js (Safari < 16.4 cannot parse it)", () => {
+    for (const f of readdirSync(PUBLIC).filter((n) => n.endsWith(".js"))) {
+      expect(read(f), f).not.toMatch(/\(\?<[=!]/);
+    }
+  });
+});

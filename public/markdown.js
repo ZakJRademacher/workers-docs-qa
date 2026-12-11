@@ -153,15 +153,32 @@ function parseInline(s, depth = 0) {
 }
 
 const FENCE = /^\s*```/;
-const HEADING = /^\s{0,3}(#{1,6})\s+(.*)$/;
-const ITEM = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
+// `[^]*` (not `.*$`): a \r or U+2028 in the line must not make the match backtrack.
+const HEADING = /^\s{0,3}(#{1,6})\s+([^]*)/;
+const ITEM = /^(\s*)([-*]|\d+\.)\s+([^]*)/;
 
 /** @param {string} row @returns {string[]} */
 function splitRow(row) {
   let r = row.trim();
   if (r.startsWith("|")) r = r.slice(1);
   if (r.endsWith("|") && !r.endsWith("\\|")) r = r.slice(0, -1);
-  return r.split(/(?<!\\)\|/).map((c) => c.replace(/\\\|/g, "|").trim());
+  // Manual split: "\|" is a literal pipe. (No regex lookbehind: old Safari cannot parse it.)
+  /** @type {string[]} */
+  const cells = [];
+  let cell = "";
+  for (let k = 0; k < r.length; k++) {
+    if (r[k] === "\\" && r[k + 1] === "|") {
+      cell += "|";
+      k++;
+    } else if (r[k] === "|") {
+      cells.push(cell.trim());
+      cell = "";
+    } else {
+      cell += r[k];
+    }
+  }
+  cells.push(cell.trim());
+  return cells;
 }
 
 /** Heading text without a closing run of #s (only when separated by a space). @param {string} text */
@@ -204,29 +221,56 @@ function parseList(lines, depth) {
     if (!m || m[1].length !== base || /\d/.test(m[2]) !== ordered) break;
     let text = m[3];
     i++;
-    /** @type {string[]} */
-    const nested = [];
+    /** @type {(string[] | MdNode)[]} nested list lines, or a finished fenced block */
+    const blocks = [];
     while (i < lines.length && lines[i].trim() !== "") {
       const n = ITEM.exec(lines[i]);
       const indent = /^\s*/.exec(lines[i])?.[0].length ?? 0;
       if (indent <= base) break;
-      if (n) nested.push(lines[i]);
-      else if (nested.length === 0) text += " " + lines[i].trim();
-      else break;
-      i++;
+      if (FENCE.test(lines[i])) {
+        // An indented fence belongs to the item: keep every line up to the closing fence.
+        i++;
+        /** @type {string[]} */
+        const body = [];
+        while (i < lines.length && !FENCE.test(lines[i])) {
+          const l = lines[i++];
+          body.push(l.slice(Math.min(indent, /^\s*/.exec(l)?.[0].length ?? 0)));
+        }
+        const closing = i < lines.length ? markersIn(lines[i]) : "";
+        i++;
+        blocks.push({ tag: "pre", children: [{ tag: "code", children: body.length ? [body.join("\n")] : [] }] });
+        if (closing) blocks.push(closing);
+      } else if (n) {
+        const last = blocks[blocks.length - 1];
+        if (Array.isArray(last)) last.push(lines[i]);
+        else blocks.push([lines[i]]);
+        i++;
+      } else if (blocks.length === 0) {
+        text += " " + lines[i].trim();
+        i++;
+      } else {
+        break;
+      }
     }
+    const children = [];
     if (depth >= MAX_DEPTH) {
       // Too deep: keep the nested lines as text rather than recursing.
-      for (const l of nested) text += " " + l.trim();
-      nested.length = 0;
+      for (const b of blocks) if (Array.isArray(b)) for (const l of b) text += " " + l.trim();
     }
-    const children = parseInline(text);
-    // Nested lines may have uneven indentation: parse them all, never drop any.
-    let at = 0;
-    while (at < nested.length) {
-      const sub = parseList(nested.slice(at), depth + 1);
-      children.push(sub.node);
-      at += sub.used;
+    children.push(...parseInline(text));
+    for (const b of blocks) {
+      if (!Array.isArray(b)) {
+        children.push(b);
+        continue;
+      }
+      if (depth >= MAX_DEPTH) continue;
+      // Nested lines may have uneven indentation: parse them all, never drop any.
+      let at = 0;
+      while (at < b.length) {
+        const sub = parseList(b.slice(at), depth + 1);
+        children.push(sub.node);
+        at += sub.used;
+      }
     }
     items.push({ tag: "li", children });
   }
@@ -317,7 +361,7 @@ export function withMarkers(parts) {
   let out = "";
   for (const p of parts) {
     const text = String(p.text);
-    const body = text.replace(/\s+$/, "");
+    const body = text.trimEnd();
     out += body + (p.sources ?? []).map((n) => MARK_OPEN + n + MARK_CLOSE).join("") + text.slice(body.length);
   }
   return out;
@@ -369,6 +413,11 @@ function citeInline(nodes, sources) {
         last = m.index + m[0].length;
       }
       push(out, n.slice(last).replace(STRAY, ""));
+    } else if (n.tag === "pre") {
+      // A fenced block nested in a list item: markers in it move out after the pre.
+      const [code] = n.children;
+      const [clean, ...cites] = citeInline(typeof code === "string" || !code ? [] : [code], sources);
+      out.push({ ...n, children: clean ? [clean] : [] }, ...cites.filter((c) => typeof c !== "string" && c.tag === "sup"));
     } else if (n.tag === "code") {
       const text = n.children.map((c) => (typeof c === "string" ? c : "")).join("");
       const { text: clean, cites } = extract(text, sources);
@@ -471,7 +520,7 @@ export function cleanQuote(text) {
  * @returns {{ text: string, clipped: boolean }}
  */
 export function clipQuote(text, maxLines = 6) {
-  const lines = String(text).replace(/\s+$/, "").split(/\r?\n/);
+  const lines = String(text).trimEnd().split(/\r?\n/);
   const isTable = lines.length > 1 && lines[0].includes("|") && startsTable(lines, 0);
   const keep = Math.max(maxLines, isTable ? 2 : 1);
   if (lines.length <= keep) return { text: String(text), clipped: false };
