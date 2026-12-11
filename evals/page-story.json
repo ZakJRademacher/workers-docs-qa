@@ -63,7 +63,7 @@
     },
     {
       "title": "Haiku, not Opus",
-      "text": "On the same questions the two score level within noise. Haiku answers in {haikuLatency} for {haikuCost}; Opus took {opusLatency} and {opusCost}."
+      "text": "On the same questions the two score level within noise. In the side-by-side run, Haiku answered in {haikuLatency} for {haikuCost}; Opus took {opusLatency} and {opusCost}."
     },
     {
       "title": "A {dailyCap} daily spending cap",
