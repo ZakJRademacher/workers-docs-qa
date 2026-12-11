@@ -86,3 +86,17 @@ describe("no third-party requests from html or css", () => {
     }
   });
 });
+
+describe("example questions", () => {
+  const html = read("index.html");
+  const examples = JSON.parse(read("eval-data.json")).examples as { id: string; text: string }[];
+  it("has four examples", () => {
+    expect(examples).toHaveLength(4);
+  });
+  it.each(examples.map((e) => [e.id, e.text]))("%s appears verbatim in a button[data-example]", (id, text) => {
+    const buttons = [...html.matchAll(/<button\b[^>]*\bdata-example\b[^>]*>([\s\S]*?)<\/button>/g)];
+    const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    expect(buttons.map((m) => m[1].trim())).toContain(esc(text));
+    expect(html).toContain(`data-example="${id}"`);
+  });
+});

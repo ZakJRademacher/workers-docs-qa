@@ -3,24 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Workers docs Q&amp;A</title>
+  <title>Workers docs Q&amp;A, with every answer sourced</title>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <header class="band">
+    <div class="wrap">
+      <p class="intro">Workers docs Q&amp;A, with every answer sourced</p>
+      <h1><label for="question">What do you want to know about Cloudflare Workers?</label></h1>
+      <form id="form">
+        <input id="question" type="text" maxlength="500" required autocomplete="off">
+        <button id="ask" type="submit">Ask</button>
+      </form>
+      <div class="examples">
+        <p class="examples-label">Or try one of these:</p>
+        <ul>
+          <li><button type="button" class="example" data-example="q01">How much CPU time does a Worker get per request on the free plan?</button></li>
+          <li><button type="button" class="example" data-example="q03">If I use ctx.waitUntil() for background work, how long can it keep running after the response is sent?</button></li>
+          <li><button type="button" class="example" data-example="q05">How can I trigger my scheduled() handler locally while running wrangler dev?</button></li>
+          <li><button type="button" class="example" data-example="q16">Where does wrangler dev keep my local KV and D1 data, and how do I reset it?</button></li>
+        </ul>
+      </div>
+    </div>
+  </header>
   <main>
-    <h1>Workers docs Q&amp;A</h1>
-    <p class="lede">Ask a question about Cloudflare Workers and get an answer with links to the docs.</p>
-    <form id="form">
-      <label for="question">Your question</label>
-      <textarea id="question" rows="3" maxlength="500" required></textarea>
-      <button id="ask" type="submit">Ask</button>
-    </form>
     <div id="error" class="error" role="alert" hidden></div>
-    <section id="result" hidden>
+    <section id="result" aria-live="polite" hidden>
       <div id="answer"></div>
       <p id="meta" class="muted"></p>
-      <h2>Sources</h2>
-      <div id="sources"></div>
+      <ol id="sources"></ol>
+    </section>
+    <section id="how">
+      <h2>How well does it work?</h2>
+    </section>
+    <section id="tradeoffs">
+      <h2>Choices and trade-offs</h2>
     </section>
   </main>
   <footer>
@@ -35,6 +52,6 @@
       Text split into chunks for search.
     </p>
   </footer>
-  <script src="/app.js"></script>
+  <script type="module" src="/app.js"></script>
 </body>
 </html>
