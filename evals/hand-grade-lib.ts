@@ -54,8 +54,10 @@ export function parseHandGrade(md: string): Map<string, { grade: HumanGrade; uns
     if (!z || !id) continue;
     const raw = z[1].trim();
     if (!raw) continue;
-    const unsure = raw.endsWith("?");
-    const word = raw.replace(/\?$/, "").trim().toLowerCase();
+    // A full stop is allowed on either side of the "?" ("correct.", "partial ?.", "wrong. ?").
+    const noStop = raw.replace(/\.$/, "").trimEnd();
+    const unsure = noStop.endsWith("?");
+    const word = noStop.replace(/\?$/, "").trimEnd().replace(/\.$/, "").trim().toLowerCase();
     if (!GRADES.includes(word as HumanGrade)) throw new Error(`${id}: "${raw}" is not correct, partial or wrong`);
     out.set(id, { grade: word as HumanGrade, unsure });
   }

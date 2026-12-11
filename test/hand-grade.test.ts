@@ -43,6 +43,13 @@ describe("parseHandGrade", () => {
     expect(g.has("q03")).toBe(false);
   });
 
+  it("accepts a trailing full stop, before or after the ?", () => {
+    const g = parseHandGrade("## q01\nZak: correct.\n## q02\nZak: partial ?.\n## q03\nZak: wrong. ?\n");
+    expect(g.get("q01")).toEqual({ grade: "correct", unsure: false });
+    expect(g.get("q02")).toEqual({ grade: "partial", unsure: true });
+    expect(g.get("q03")).toEqual({ grade: "wrong", unsure: true });
+  });
+
   it("rejects a word that is not a grade", () => {
     expect(() => parseHandGrade("## q01\nZak: maybe\n")).toThrow(/q01/);
   });
