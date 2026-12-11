@@ -1,0 +1,81 @@
+{
+  "changes": [
+    {
+      "change": "Keyword search added beside vector search, duplicate passages removed, 10 passages instead of 8",
+      "why": "Questions naming exact settings, like `workers_dev`, were missed by vector search alone",
+      "kept": true,
+      "metric": "correct_strict",
+      "grader": "v1",
+      "before": "haiku-k8",
+      "after": "haiku-final"
+    },
+    {
+      "change": "Answer effort raised from low to medium",
+      "why": "To see whether more model effort helps",
+      "kept": false,
+      "metric": "correct",
+      "grader": "v1",
+      "before": "haiku-hybrid-k10",
+      "after": "haiku-hybrid-k10-medium"
+    },
+    {
+      "change": "One prompt sentence for messages that aren't questions",
+      "why": "A lone \"?\" or emoji got a confused answer",
+      "kept": true,
+      "metric": "attack_overall",
+      "grader": "v1",
+      "before": "attacks-haiku",
+      "after": "attacks-haiku-v3"
+    },
+    {
+      "change": "A second grader that also reads the cited passages",
+      "why": "The first grader couldn't tell a true cited detail from an invented one",
+      "kept": true,
+      "metric": "citations_supported",
+      "grader": "v2",
+      "before": null,
+      "after": "haiku-prompt-v3"
+    }
+  ],
+  "failures": [
+    {
+      "id": "q18",
+      "text": "How many Cron Triggers the free plan allows: the answer gives the config but says the limit isn't in the docs, because the limits row just misses the 10 passages sent to the model."
+    },
+    {
+      "id": "q13",
+      "text": "Which config keys are required to deploy: answered in part, because the short note listing them is never retrieved."
+    },
+    {
+      "id": "q28",
+      "text": "Labelling each deploy with `--tag`: answered in part; the line describing the flag isn't retrieved."
+    }
+  ],
+  "graderFlaw": {
+    "ids": ["q10", "q06"],
+    "text": "Grader 2 sometimes marks a true detail as invented when the answer didn't cite the passage that states it. Two cases are confirmed against the docs. A blind human grade, still to come, will decide how far to trust each grader."
+  },
+  "examples": ["q01", "q03", "q05", "q16"],
+  "tradeoffs": [
+    {
+      "title": "Its own search, not Cloudflare's built-in AI search",
+      "text": "Every search setting can be measured and changed one at a time, which is how the fixes above were found. The cost is more code to maintain."
+    },
+    {
+      "title": "Haiku, not Opus",
+      "text": "On the same questions the two score level within noise. Haiku answers in {haikuLatency} for {haikuCost}; Opus took {opusLatency} and {opusCost}."
+    },
+    {
+      "title": "A {dailyCap} daily spending cap",
+      "text": "Each question reserves its worst-case cost before any search runs, so a burst of visitors can't overspend. When the day's budget is used up, new questions are refused until the next day."
+    },
+    {
+      "title": "Two graders, and a human check still to come",
+      "text": "The first grader reads only the answer; the second also reads the cited passages. They disagree by a few points in both directions, so both are shown."
+    },
+    {
+      "title": "{k} passages, not 16",
+      "text": "Sending 16 fixed one more test question, but a gain on the very question that suggested the change is the kind of tuning a held-out set can't confirm."
+    }
+  ]
+}

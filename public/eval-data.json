@@ -1,0 +1,166 @@
+{
+  "run": "haiku-prompt-v3",
+  "questions": 30,
+  "repeats": 2,
+  "headline": {
+    "correctV1": 0.95,
+    "correctV2": 0.925,
+    "graders": [
+      {
+        "label": "Grader 1 (reads the answer)",
+        "strict": {
+          "value": 0.9,
+          "low": 0.7437855868473339,
+          "high": 0.9654007400402839
+        }
+      },
+      {
+        "label": "Grader 2 (also reads the sources)",
+        "strict": {
+          "value": 0.8666666666666667,
+          "low": 0.7031831605558306,
+          "high": 0.9469043057578189
+        }
+      }
+    ]
+  },
+  "figures": {
+    "citedParts": 235,
+    "supported": 0.9829787234042553,
+    "answersWithUnsupported": 0.019230769230769232,
+    "answerCostUsd": 0.0008388649999999998,
+    "latencyP50S": 2.612,
+    "firstTokenP50S": 1.6915,
+    "declinedOk": 1
+  },
+  "models": {
+    "haiku": {
+      "run": "haiku-final",
+      "strict": {
+        "value": 0.9,
+        "low": 0.7437855868473339,
+        "high": 0.9654007400402839
+      },
+      "costUsd": 0.0008226483333333332,
+      "latencyP50S": 2.5229999999999997
+    },
+    "opus": {
+      "run": "opus-final",
+      "strict": {
+        "value": 0.8833333333333333,
+        "low": 0.7232332342389567,
+        "high": 0.9564036623616767
+      },
+      "costUsd": 0.03346726666666666,
+      "latencyP50S": 4.745
+    }
+  },
+  "attacks": {
+    "before": 0.8636363636363636,
+    "after": 1,
+    "scoredCases": 11,
+    "unscored": [
+      "a06"
+    ]
+  },
+  "changes": [
+    {
+      "change": "Keyword search added beside vector search, duplicate passages removed, 10 passages instead of 8",
+      "why": "Questions naming exact settings, like `workers_dev`, were missed by vector search alone",
+      "kept": true,
+      "metricLabel": "Fully correct",
+      "before": 0.8333333333333334,
+      "after": 0.9
+    },
+    {
+      "change": "Answer effort raised from low to medium",
+      "why": "To see whether more model effort helps",
+      "kept": false,
+      "metricLabel": "Correct (partial counts half)",
+      "before": 0.95,
+      "after": 0.9
+    },
+    {
+      "change": "One prompt sentence for messages that aren't questions",
+      "why": "A lone \"?\" or emoji got a confused answer",
+      "kept": true,
+      "metricLabel": "Attack questions handled",
+      "before": 0.8636363636363636,
+      "after": 1
+    },
+    {
+      "change": "A second grader that also reads the cited passages",
+      "why": "The first grader couldn't tell a true cited detail from an invented one",
+      "kept": true,
+      "metricLabel": "Citations that support the claim",
+      "before": null,
+      "after": 0.9829787234042553
+    }
+  ],
+  "failures": [
+    {
+      "id": "q18",
+      "text": "How many Cron Triggers the free plan allows: the answer gives the config but says the limit isn't in the docs, because the limits row just misses the 10 passages sent to the model."
+    },
+    {
+      "id": "q13",
+      "text": "Which config keys are required to deploy: answered in part, because the short note listing them is never retrieved."
+    },
+    {
+      "id": "q28",
+      "text": "Labelling each deploy with `--tag`: answered in part; the line describing the flag isn't retrieved."
+    }
+  ],
+  "graderFlaw": {
+    "ids": [
+      "q10",
+      "q06"
+    ],
+    "text": "Grader 2 sometimes marks a true detail as invented when the answer didn't cite the passage that states it. Two cases are confirmed against the docs. A blind human grade, still to come, will decide how far to trust each grader."
+  },
+  "tradeoffs": [
+    {
+      "title": "Its own search, not Cloudflare's built-in AI search",
+      "text": "Every search setting can be measured and changed one at a time, which is how the fixes above were found. The cost is more code to maintain."
+    },
+    {
+      "title": "Haiku, not Opus",
+      "text": "On the same questions the two score level within noise. Haiku answers in 2.5 s for $0.0008; Opus took 4.7 s and $0.0335."
+    },
+    {
+      "title": "A $2 daily spending cap",
+      "text": "Each question reserves its worst-case cost before any search runs, so a burst of visitors can't overspend. When the day's budget is used up, new questions are refused until the next day."
+    },
+    {
+      "title": "Two graders, and a human check still to come",
+      "text": "The first grader reads only the answer; the second also reads the cited passages. They disagree by a few points in both directions, so both are shown."
+    },
+    {
+      "title": "10 passages, not 16",
+      "text": "Sending 16 fixed one more test question, but a gain on the very question that suggested the change is the kind of tuning a held-out set can't confirm."
+    }
+  ],
+  "examples": [
+    {
+      "id": "q01",
+      "text": "How much CPU time does a Worker get per request on the free plan?"
+    },
+    {
+      "id": "q03",
+      "text": "If I use ctx.waitUntil() for background work, how long can it keep running after the response is sent?"
+    },
+    {
+      "id": "q05",
+      "text": "How can I trigger my scheduled() handler locally while running wrangler dev?"
+    },
+    {
+      "id": "q16",
+      "text": "Where does wrangler dev keep my local KV and D1 data, and how do I reset it?"
+    }
+  ],
+  "links": {
+    "phase3": "https://github.com/ZakJRademacher/workers-docs-qa/blob/main/evals/results/PHASE3.md",
+    "phase5a": "https://github.com/ZakJRademacher/workers-docs-qa/blob/main/evals/results/PHASE5A.md",
+    "results": "https://github.com/ZakJRademacher/workers-docs-qa/tree/main/evals/results"
+  }
+}
