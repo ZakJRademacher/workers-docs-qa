@@ -1,6 +1,6 @@
 # Workers Docs Q&A
 
-![The app answering a question about the Workers CPU time limit, with numbered citations and the docs passages they come from](docs/images/screenshot.png)
+![The full page: an answer to a question about the Workers CPU time limit with numbered citations, the docs passages they come from, the eval results with charts, and the trade-offs](docs/images/screenshot.png)
 
 **Live demo:** https://workers-docs-qa.zakjrademacher.workers.dev
 
@@ -27,6 +27,14 @@ Unofficial demo, built on Cloudflare's open documentation.
 
 Details: [evals/results/PHASE5A.md](evals/results/PHASE5A.md) (grader v2, citation honesty, attack set), [evals/results/PHASE3.md](evals/results/PHASE3.md) (before and after tuning) and [evals/results/BASELINE.md](evals/results/BASELINE.md) (baseline).
 
+## Choices and trade-offs
+
+- **Its own search, not Cloudflare's built-in AI search.** Every search setting can be measured and changed one at a time, which is how the fixes above were found. The cost is more code to maintain.
+- **Haiku, not Opus.** On the same questions the two score level within noise, and Haiku is faster and far cheaper per answer.
+- **A $2 daily spending cap.** Each question reserves its worst-case cost before any search runs, so a burst of visitors can't overspend. When the day's budget is used up, new questions are refused until the next day.
+- **Two graders, and a human check still to come.** The first grader reads only the answer; the second also reads the cited passages. They disagree by a few points in both directions (95% and 93% on the 30 questions), so both are shown.
+- **10 passages, not 16.** Sending 16 fixed one more test question, but a gain on the very question that suggested the change is the kind of tuning a held-out set can't confirm.
+
 ## Cost protection
 
 - A burst limit of 5 questions a minute per visitor.
@@ -48,6 +56,8 @@ npm test
 npm run typecheck
 ```
 
+To retake the README screenshot (costs one answer, about $0.001): `npx tsx scripts/screenshot.ts --url http://localhost:8787 --question "<text>" --out docs/images/screenshot.png [--width 1280]`
+
 ## Run the evals
 
 Evals call the real model and cost money. The runner prints a cost projection first and will not start a run whose projection would take total eval spend past its budget; the projection is an estimate, so actual spend is recorded after each run. Start the dev server, then:
@@ -58,6 +68,8 @@ npx tsx evals/retrieval.ts --variant <name> [--split dev|holdout|all] [--mode ve
 ```
 
 `evals/retrieval.ts` checks retrieval only. It makes no answer-model calls, but it does use Workers AI and Vectorize, so it costs very little rather than nothing. It needs a dev server with `DEBUG_RETRIEVE=true`. Add `--dry-run` to `evals/run.ts` to see the cost projection without spending anything.
+
+After a new run, regenerate the page data with `npx tsx evals/page-data.ts`; a test fails if you forget.
 
 ## Docs source and licences
 
