@@ -1,0 +1,2 @@
+- Bricolage Grotesque: npm @fontsource-variable/bricolage-grotesque 5.3.1, file files/bricolage-grotesque-latin-wght-normal.woff2 (bricolage-grotesque.woff2); licence OFL-bricolage-grotesque.txt.
+- Public Sans: npm @fontsource-variable/public-sans 5.3.1, file files/public-sans-latin-wght-normal.woff2 (public-sans.woff2); licence OFL-public-sans.txt.
