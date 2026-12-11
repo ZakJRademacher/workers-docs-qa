@@ -42,6 +42,10 @@ function safeHref(url) {
 }
 
 const MAX_DEPTH = 8;
+const MARKER = /\uE000(\d+)\uE001/g;
+const STRAY = /[\uE000\uE001]/g;
+/** All citation markers found in a string, concatenated. @param {string} str */
+const markersIn = (str) => (str.match(MARKER) ?? []).join("");
 const MAX_URL_SCAN = 2000;
 
 /**
@@ -116,8 +120,17 @@ function parseInline(s, depth = 0) {
         }
         const k = cachedEnd;
         if (k !== null) {
-          const inner = parseInline(s.slice(i + 1, close), depth + 1);
-          const href = safeHref(s.slice(close + 2, k - 1));
+          const rawUrl = s.slice(close + 2, k - 1);
+          const urlMarks = markersIn(rawUrl);
+          const href = safeHref(rawUrl.replace(MARKER, "").replace(STRAY, ""));
+          let rawText = s.slice(i + 1, close);
+          let textMarks = "";
+          if (href) {
+            // Markers in link text move to just after the link (no nested anchors).
+            textMarks = markersIn(rawText);
+            rawText = rawText.replace(MARKER, "");
+          }
+          const inner = parseInline(rawText, depth + 1);
           if (href) {
             out.push({
               tag: "a",
@@ -127,6 +140,7 @@ function parseInline(s, depth = 0) {
           } else {
             for (const n of inner) push(out, n);
           }
+          push(out, textMarks + urlMarks);
           i = k;
           continue;
         }
@@ -239,8 +253,11 @@ function parseBlocks(lines, depth) {
       /** @type {string[]} */
       const body = [];
       while (i < lines.length && !FENCE.test(lines[i])) body.push(lines[i++]);
+      // A marker glued to the closing fence is kept and ends up after the pre.
+      const closing = i < lines.length ? markersIn(lines[i]) : "";
       i++;
       out.push({ tag: "pre", children: [{ tag: "code", children: body.length ? [body.join("\n")] : [] }] });
+      if (closing) out.push({ tag: "p", children: [closing] });
     } else if (HEADING.test(line)) {
       const m = /** @type {RegExpExecArray} */ (HEADING.exec(line));
       out.push({ tag: m[1].length <= 2 ? "h3" : "h4", children: parseInline(headingText(m[2])) });
@@ -252,6 +269,10 @@ function parseBlocks(lines, depth) {
       const rows = [];
       while (i < lines.length && lines[i].trim() !== "" && lines[i].includes("|")) {
         const cells = splitRow(lines[i]);
+        // A marker after the row's last "|" lands in an extra cell: fold it back.
+        if (cells.length > head.length) {
+          cells[head.length - 1] += markersIn(cells.slice(head.length).join(""));
+        }
         const tds = head.map((_, c) => ({ tag: "td", children: parseInline(cells[c] ?? "") }));
         rows.push({ tag: "tr", children: tds });
         i++;
@@ -285,8 +306,6 @@ function parseBlocks(lines, depth) {
 
 export const MARK_OPEN = "\uE000";
 export const MARK_CLOSE = "\uE001";
-const MARKER = /\uE000(\d+)\uE001/g;
-const STRAY = /[\uE000\uE001]/g;
 
 /**
  * Join answer parts into one string, with a citation marker per source placed

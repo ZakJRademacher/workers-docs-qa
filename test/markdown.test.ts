@@ -217,6 +217,30 @@ describe("citation markers", () => {
     ]);
     expect(renderMarkdown(M(1) + "\n\nnext", { sources: src })).toEqual([t("p", ["next"])]);
   });
+  it("keeps a marker that ends a part with a closing fence", () => {
+    const parts = [{ text: "```js\nfoo()\n```", sources: [1] }, { text: "\n\nafter", sources: [] }];
+    expect(renderMarkdown(withMarkers(parts), { sources: src })).toEqual([
+      t("pre", [t("code", ["foo()"])]), sup(1), t("p", ["after"]),
+    ]);
+    expect(renderMarkdown(withMarkers(parts.slice(0, 1)), { sources: src })).toEqual([
+      t("pre", [t("code", ["foo()"])]), sup(1),
+    ]);
+  });
+  it("keeps a marker that ends a part with a table row", () => {
+    const out = renderMarkdown(withMarkers([{ text: "| a | b |\n|---|---|\n| x | y |", sources: [2] }]), { sources: src });
+    const tr = (out[0] as any).children[1].children[0];
+    expect(tr.children).toEqual([t("td", ["x"]), t("td", ["y", sup(2)])]);
+  });
+  it("keeps a marker inside a link url out of the href", () => {
+    expect(renderMarkdown("[a](https://e.com/p" + M(1) + ")", { sources: src })).toEqual([
+      t("p", [t("a", ["a"], { href: "https://e.com/p", target: "_blank", rel: "noopener noreferrer" }), sup(1)]),
+    ]);
+  });
+  it("moves a marker in link text to after the link", () => {
+    expect(renderMarkdown("[docs" + M(1) + "](https://d/x)", { sources: src })).toEqual([
+      t("p", [t("a", ["docs"], { href: "https://d/x", target: "_blank", rel: "noopener noreferrer" }), sup(1)]),
+    ]);
+  });
   it("stays fast with many markers", () => {
     const text = ("word " + M(1) + " ").repeat(20000);
     const t0 = performance.now();
