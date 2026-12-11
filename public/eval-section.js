@@ -18,6 +18,19 @@ const range = (/** @type {{value:number,low:number,high:number}} */ i) =>
   `${pct(i.value)} (${Math.round(i.low * 100)}–${pct(i.high)})`;
 const el = (/** @type {string} */ tag, /** @type {Node[]} */ children, /** @type {Record<string,string>} */ attrs) =>
   attrs ? { tag, attrs, children } : { tag, children };
+/** Split text on backtick pairs into text and code nodes; unpaired backticks stay literal. @param {string} s @returns {Node[]} */
+export function codeSpans(s) {
+  /** @type {Node[]} */
+  const out = [];
+  let last = 0;
+  for (const m of s.matchAll(/`([^`\n]+)`/g)) {
+    if (m.index > last) out.push(s.slice(last, m.index));
+    out.push(el("code", [m[1]]));
+    last = m.index + m[0].length;
+  }
+  if (last < s.length) out.push(s.slice(last));
+  return out;
+}
 const link = (/** @type {string} */ href, /** @type {string} */ label) =>
   el("a", [label], { href, target: "_blank", rel: "noopener noreferrer" });
 
@@ -52,7 +65,7 @@ export function buildEvalNodes(d) {
   const g2 = d.headline.graders[1] ?? d.headline.graders[0];
   const f = d.figures;
   const m = d.models;
-  const cell = (/** @type {string} */ t) => el("td", [t]);
+  const cell = (/** @type {string | Node[]} */ t) => el("td", typeof t === "string" ? [t] : t);
   const how = [
     el("p", [
       `On ${d.questions} test questions, each asked ${d.repeats} times, ${pct(g2.strict.value)} of answers were fully correct. With ${d.questions * d.repeats} answers that figure is fuzzy, so here it is with its likely range under two different graders.`,
@@ -89,8 +102,8 @@ export function buildEvalNodes(d) {
             "tbody",
             d.changes.map((/** @type {any} */ c) =>
               el("tr", [
-                cell(c.change),
-                cell(c.why),
+                cell(codeSpans(c.change)),
+                cell(codeSpans(c.why)),
                 cell(c.metricLabel),
                 cell(c.before === null ? "–" : pct(c.before)),
                 cell(pct(c.after)),
@@ -104,8 +117,8 @@ export function buildEvalNodes(d) {
     ),
     el("h3", ["Still failing"]),
     el("ul", [
-      ...d.failures.map((/** @type {any} */ x) => el("li", [`${x.id}: ${x.text}`])),
-      el("li", [d.graderFlaw.text]),
+      ...d.failures.map((/** @type {any} */ x) => el("li", [`${x.id}: `, ...codeSpans(x.text)])),
+      el("li", codeSpans(d.graderFlaw.text)),
     ]),
     el("p", [
       `Attack questions (prompt injection, made-up features, junk input): ${pct(d.attacks.before)} before the last prompt fix, ${pct(d.attacks.after)} after, on ${d.attacks.scoredCases} scored cases. A spot check, not proof of safety.`,
@@ -121,7 +134,7 @@ export function buildEvalNodes(d) {
     ]),
   ];
   const tradeoffs = [
-    el("dl", d.tradeoffs.flatMap((/** @type {any} */ t) => [el("dt", [t.title]), el("dd", [t.text])])),
+    el("dl", d.tradeoffs.flatMap((/** @type {any} */ t) => [el("dt", codeSpans(t.title)), el("dd", codeSpans(t.text))])),
   ];
   return { how, tradeoffs };
 }
@@ -146,9 +159,17 @@ export async function mountEvalSections(doc, fetchImpl = fetch) {
       r.style.setProperty("--hi", r.getAttribute("data-hi") + "%");
       r.style.setProperty("--v", r.getAttribute("data-v") + "%");
     }
+    const wrap = howFrag.querySelector(".table-wrap");
+    if (wrap) {
+      wrap.setAttribute("tabindex", "0");
+      wrap.setAttribute("role", "region");
+      wrap.setAttribute("aria-label", "What was changed");
+    }
     how?.appendChild(howFrag);
     tradeoffs?.appendChild(tradeFrag);
   } catch {
+    // Remove anything mounted so far (keep the h2), then show the fallback.
+    for (const c of Array.from(how?.children ?? [])) if (c.tagName !== "H2") c.remove();
     how?.appendChild(
       toDom(
         [el("p", ["The test results didn't load. They're in the repository's ", link(FALLBACK_URL, "write-up"), "."])],
