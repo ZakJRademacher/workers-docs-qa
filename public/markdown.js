@@ -558,3 +558,16 @@ function build(nodes, doc, parent) {
     parent.appendChild(el);
   }
 }
+
+/**
+ * Scroll boxes (pre, table) are not focusable in every browser: make them
+ * reachable by keyboard so wide content can be scrolled without a mouse.
+ * @param {ParentNode} root
+ */
+export function makeScrollable(root) {
+  for (const el of root.querySelectorAll("pre, table")) {
+    el.setAttribute("tabindex", "0");
+    el.setAttribute("role", "region");
+    el.setAttribute("aria-label", el.tagName === "PRE" ? "Code" : "Table");
+  }
+}

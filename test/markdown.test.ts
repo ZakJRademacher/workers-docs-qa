@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanQuote, clipQuote, MARK_CLOSE, MARK_OPEN, renderMarkdown, toDom, withMarkers } from "../public/markdown.js";
+import { cleanQuote, clipQuote, makeScrollable, MARK_CLOSE, MARK_OPEN, renderMarkdown, toDom, withMarkers } from "../public/markdown.js";
 
 const t = (tag: string, children: unknown[], attrs?: Record<string, string>) =>
   attrs ? { tag, attrs, children } : { tag, children };
@@ -335,5 +335,20 @@ describe("code fences inside list items", () => {
     expect(li.children[1].tag).toBe("pre");
     expect(code(li.children.slice(2))).toContain("cite");
     expect(code(out)).not.toContain(MARK_OPEN);
+  });
+});
+
+describe("makeScrollable", () => {
+  const el = (tag: string) => {
+    const attrs: Record<string, string> = {};
+    return { tagName: tag.toUpperCase(), attrs, setAttribute: (k: string, v: string) => { attrs[k] = v; } };
+  };
+  it("makes pre and table scroll boxes keyboard-focusable and labelled", () => {
+    const pre = el("pre");
+    const table = el("table");
+    const root = { querySelectorAll: (sel: string) => (sel === "pre, table" ? [pre, table] : []) };
+    makeScrollable(root as any);
+    expect(pre.attrs).toEqual({ tabindex: "0", role: "region", "aria-label": "Code" });
+    expect(table.attrs).toEqual({ tabindex: "0", role: "region", "aria-label": "Table" });
   });
 });

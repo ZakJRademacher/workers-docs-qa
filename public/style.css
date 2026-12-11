@@ -113,6 +113,8 @@ button:disabled { opacity: 0.6; cursor: wait; }
 
 /* Main */
 main { max-width: 908px; margin: 0 auto; padding: 48px 24px 8px; }
+#answer, .quote { overflow-wrap: anywhere; }
+#answer pre:focus-visible, #answer table:focus-visible, .quote pre:focus-visible, .quote table:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
 #answer > :first-child { margin-top: 0; }
 #answer p { margin: 0 0 16px; }
 #answer table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 16px; line-height: 1.5; }

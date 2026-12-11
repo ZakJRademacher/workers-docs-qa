@@ -1,4 +1,4 @@
-import { renderMarkdown, toDom, withMarkers, clipQuote, cleanQuote } from "/markdown.js";
+import { renderMarkdown, toDom, withMarkers, clipQuote, cleanQuote, makeScrollable } from "/markdown.js";
 import { mountEvalSections } from "/eval-section.js";
 
 const form = document.getElementById("form");
@@ -53,6 +53,7 @@ function safeUrl(url) {
 function setAnswer(nodesFn, fallbackText) {
   try {
     answerEl.replaceChildren(toDom(nodesFn(), document));
+    makeScrollable(answerEl);
   } catch {
     answerEl.textContent = fallbackText;
   }
@@ -81,6 +82,7 @@ function renderSources(sources) {
       } catch {
         q.textContent = clip.text;
       }
+      makeScrollable(q);
       li.append(q);
       if (clip.clipped && href) {
         const more = document.createElement("a");
