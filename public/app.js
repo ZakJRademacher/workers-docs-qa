@@ -1,4 +1,5 @@
 import { renderMarkdown, toDom, withMarkers, clipQuote, cleanQuote } from "/markdown.js";
+import { mountEvalSections } from "/eval-section.js";
 
 const form = document.getElementById("form");
 const input = document.getElementById("question");
@@ -223,3 +224,5 @@ for (const b of exampleButtons) {
     form.requestSubmit();
   });
 }
+
+mountEvalSections(document);
