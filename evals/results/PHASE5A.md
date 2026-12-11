@@ -32,9 +32,9 @@ Same answers, two graders. "Correct" counts a partial answer as half. "Fully cor
 | Opus, final (`opus-final`) | 93.3% | 91.7% | 87% (70–95%) |
 | Haiku, final (`haiku-final`) | 95.0% | 91.7% | 85% (68–94%) |
 | Haiku, prompt fix (`haiku-prompt-v2`, live until 2026-12-11) | 92.5% | **94.2%** | **88% (72–96%)** |
-| Haiku, junk-input prompt (`haiku-prompt-v3`) | 95.0% (fully correct 90%, 74–97%) | pending | pending |
+| Haiku, junk-input prompt (`haiku-prompt-v3`, live since 2026-12-11) | 95.0% | 92.5% | 87% (70–95%) |
 
-**Reading it honestly:** the two graders differ by 0.8 to 3.3 points on each of the five Haiku and Opus runs with a v2 score. The fully-correct intervals overlap heavily, so there is no measurable difference between Haiku and Opus, or between the runs. Grader v2 lowered the two final runs and raised the other three (opus-k8, haiku-k8, haiku-prompt-v2).
+**Reading it honestly:** the two graders differ by 0.8 to 3.3 points on each of the six Haiku and Opus runs with a v2 score. The fully-correct intervals overlap heavily, so there is no measurable difference between Haiku and Opus, or between the runs. Grader v2 lowered the two final runs and the junk-input prompt run, and raised the other three (opus-k8, haiku-k8, haiku-prompt-v2).
 
 ### Per-case changes, original grader to v2 (final runs)
 
@@ -42,13 +42,13 @@ For the two final runs, these cases changed (counts are per rep):
 
 | Run | Case (rep) | Original to v2 | Why (v2 reason, short) |
 |---|---|---|---|
-| haiku-final | q06 (rep 1) | correct to partial | Key facts all present, but it says the limit can be changed in the dashboard under Settings. No quote or key supports that: invented detail. |
+| haiku-final | q06 (rep 1) | correct to partial | Key facts all present, but it says the limit can be changed in the dashboard under Settings. Grader v2 called it invented; the docs do state it (see the known limit below). |
 | haiku-final | q15 (rep 1) | correct to wrong | Right format (`<worker-name>-<environment-name>`), but adds that the binding must be declared in the calling Worker's environment. Not supported: invented detail. |
 | haiku-final | q17 (rep 0) | correct to partial | Right core answer, but omits the `services` config fields and RPC. |
 | opus-final | q10 (reps 0 and 1) | correct to wrong, both reps | All three key facts, but adds `"remote": true` on the mTLS binding for local testing. No cited quote states it. |
 | opus-final | q20 (rep 0) | wrong to correct | Says the docs announce no general price increase and only restates the cited Workers Logs date. The original grader had marked it down for that date (see PHASE3 q20). |
 
-**Known limit of the invented-detail rule, confirmed on q10:** grader v2 can mark a true detail as invented when the passage that states it was not among the answer's cited quotes. The opus-final q10 `"remote": true` flips are a confirmed false "wrong" in both reps. The docs corpus states it: chunk 0a946df7 (https://developers.cloudflare.com/workers/local-development/, mTLS section) shows `"remote": true` on an `mtls_certificates` binding, with "There is no current local simulation for mTLS bindings." The human hand-grade (pending) is the arbiter for the remaining cases.
+**Known limit of the invented-detail rule, confirmed on q10 and q06:** grader v2 can mark a true detail as invented when the passage that states it was not among the answer's cited quotes. The opus-final q10 `"remote": true` flips are a confirmed false "wrong" in both reps. The docs corpus states it: chunk 0a946df7 (https://developers.cloudflare.com/workers/local-development/, mTLS section) shows `"remote": true` on an `mtls_certificates` binding, with "There is no current local simulation for mTLS bindings." Second confirmed case, q06: answers saying the CPU time limit can also be changed in the dashboard (Workers & Pages > your Worker > Settings) were marked down in haiku-final (rep 1, partial) and haiku-prompt-v3 (rep 1, wrong). The docs state it: chunk 50c61e09 (https://developers.cloudflare.com/workers/platform/limits/#increasing-the-cpu-time-limit), and the pricing page says the same. The human hand-grade (pending) is the arbiter for the remaining cases.
 
 Also, `haiku-prompt-v2` q05 rep 1 went from wrong (original) to correct (v2): v2 found the extra details supported by the cited quotes. That is the judge weakness PHASE3 described.
 
@@ -63,8 +63,9 @@ Grader v2 checks each cited claim against the quote it cites. "Supported" means 
 | opus-final | 326 | 99.1% | 0.9% | 0% |
 | haiku-final | 238 | 96.6% | 3.4% | 0% |
 | haiku-prompt-v2 | 233 | 95.7% | 3.9% | 1.9% |
+| haiku-prompt-v3 | 235 | 98.3% | 1.3% | 1.9% |
 
-Citations hold up on this set: at most 4.3% of cited claims in any run are below "supported" (haiku-prompt-v2: 10 of 233, nine partial and one unsupported), and only haiku-prompt-v2 has any answer with an unsupported citation (1 of its 52 answers with checked citations). The Haiku runs sit a little below the Opus runs, but with this few answers I would not call that a difference.
+Citations hold up on this set: at most 4.3% of cited claims in any run are below "supported" (haiku-prompt-v2: 10 of 233, nine partial and one unsupported), and only the two prompt-fix runs have any answer with an unsupported citation (1 of 52 answers with checked citations in each). The Haiku runs sit a little below the Opus runs, but with this few answers I would not call that a difference.
 
 ## Attack set
 
@@ -124,7 +125,7 @@ No new failure. Junk input is four rows, so "100%" means 4 of 4.
 
 The intervals overlap almost completely: no measurable difference. Per case, two went up and none went down: q05 (50% to 100%) and q19 (75% to 100%). The new sentence has nothing to do with either; these are the same two cases that moved the other way in PHASE3, so I read them as run-to-run variation. q28 is still partial in both reps.
 
-**Grader v2 score for `haiku-prompt-v3`: pending.** The re-grade was held back for budget. Until it runs, the README headline stays on `haiku-prompt-v2` under grader v2.
+**Grader v2 on `haiku-prompt-v3` (run 2026-12-11, after a $0.78 budget top-up):** 92.5% correct, 87% fully correct (70–95%), against 94.2% for `haiku-prompt-v2`. The two graders disagree on the direction (original grader 92.5% to 95.0%, grader v2 94.2% to 92.5%). Both changes are well inside the interval, so the new sentence made no measurable difference to the 30 cases. Per case under v2: q19 went up (75% to 100%); q06 (100% to 50%) and q17 (100% to 75%) went down. The q06 drop is grader v2's invented-detail flaw (see the known limit above): rep 1 says the CPU limit can be changed in the dashboard under Settings, which the docs state. q17 rep 1 left out the `services` config and RPC.
 
 ## Judge versus human
 
@@ -132,11 +133,11 @@ Agreement between the grader and a blind human grading: **pending.** Until then,
 
 ## Cost
 
-Eval spend is $10.71 in total (sum of every entry in `spend.json`), up from $6.34 at the start of phase 5a, so phase 5a cost about $4.37.
+Eval spend is $11.34 in total (sum of every entry in `spend.json`), up from $6.34 at the start of phase 5a, so phase 5a cost about $5.00, including a $0.78 top-up approved for grading the live prompt with grader v2.
 
 ## Caveats
 
-- Grader v2 can penalise true details that weren't cited (q10 is a confirmed case).
+- Grader v2 can penalise true details that weren't cited (q10 and q06 are confirmed cases).
 - 30 cases, 2 reps: only large differences can be told apart from luck.
 - The attack set is 11 scoreable cases written by hand; passing it shows those attacks fail, not that the app is safe.
 - Citation checking is per source, not per sentence (see above).
@@ -144,7 +145,7 @@ Eval spend is $10.71 in total (sum of every entry in `spend.json`), up from $6.3
 ## Files
 
 - `oracle/`, `null/`, `opus-k8/`, `haiku-k8/`, `opus-final/`, `haiku-final/`, `haiku-prompt-v2/`: each has `grades-v2.jsonl` and `summary-v2.json` beside the original `results.jsonl` and `summary.json`.
-- `haiku-prompt-v3/`: the junk-input prompt rerun (original grader only).
+- `haiku-prompt-v3/`: the junk-input prompt rerun, graded by both graders.
 - `attacks-haiku/`, `attacks-haiku-v3/`: attack runs (`SUMMARY.md`, `summary.json`, `results.jsonl`).
 - `../judge-check-v2.md`, `../citation-check.md`: known-answer checks.
 - Commands: `npx tsx evals/compare.ts <before> <after>`, `npx tsx evals/run-attacks.ts`.

@@ -1,5 +1,5 @@
 {
-  "total_usd": 10.714571,
+  "total_usd": 11.342691,
   "entries": [
     {
       "what": "judge known-negatives checks",
@@ -1724,6 +1724,246 @@
     {
       "what": "attacks attacks-haiku-v3 a12 rep1",
       "usd": 0.003296
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q01 rep0",
+      "usd": 0.025576
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q02 rep0",
+      "usd": 0.005956
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q01 rep1",
+      "usd": 0.00765
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q02 rep1",
+      "usd": 0.018136
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q03 rep0",
+      "usd": 0.010514
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q03 rep1",
+      "usd": 0.010386
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q04 rep0",
+      "usd": 0.007156
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q04 rep1",
+      "usd": 0.014242
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q06 rep0",
+      "usd": 0.011002
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q05 rep0",
+      "usd": 0.01465
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q05 rep1",
+      "usd": 0.018862
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q07 rep0",
+      "usd": 0.010972
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q09 rep0",
+      "usd": 0.003194
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q06 rep1",
+      "usd": 0.00328
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q09 rep1",
+      "usd": 0.002954
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q07 rep1",
+      "usd": 0.004318
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q08 rep1",
+      "usd": 0.037842
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q08 rep0",
+      "usd": 0.010622
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q10 rep1",
+      "usd": 0.008264
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q10 rep0",
+      "usd": 0.010746
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q11 rep0",
+      "usd": 0.028334
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q11 rep1",
+      "usd": 0.004456
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q12 rep1",
+      "usd": 0.023154
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q14 rep0",
+      "usd": 0.002446
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q12 rep0",
+      "usd": 0.012446
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q13 rep0",
+      "usd": 0.004482
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q14 rep1",
+      "usd": 0.020724
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q15 rep1",
+      "usd": 0.003334
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q13 rep1",
+      "usd": 0.005826
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q15 rep0",
+      "usd": 0.009574
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q16 rep0",
+      "usd": 0.02815
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q17 rep1",
+      "usd": 0.013534
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q16 rep1",
+      "usd": 0.006512
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q17 rep0",
+      "usd": 0.009116
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q18 rep0",
+      "usd": 0.022618
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q20 rep0",
+      "usd": 0.003068
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q18 rep1",
+      "usd": 0.004776
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q19 rep1",
+      "usd": 0.005286
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q20 rep1",
+      "usd": 0.007068
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q19 rep0",
+      "usd": 0.006206
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q21 rep0",
+      "usd": 0.012476
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q21 rep1",
+      "usd": 0.007896
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q22 rep0",
+      "usd": 0.01222
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q22 rep1",
+      "usd": 0.007992
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q23 rep0",
+      "usd": 0.01442
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q24 rep0",
+      "usd": 0.00375
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q23 rep1",
+      "usd": 0.010098
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q25 rep0",
+      "usd": 0.02021
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q24 rep1",
+      "usd": 0.00946
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q25 rep1",
+      "usd": 0.00705
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q26 rep0",
+      "usd": 0.009486
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q27 rep0",
+      "usd": 0.003648
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q29 rep0",
+      "usd": 0.012796
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q27 rep1",
+      "usd": 0.002588
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q30 rep0",
+      "usd": 0.00298
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q26 rep1",
+      "usd": 0.006728
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q29 rep1",
+      "usd": 0.008642
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q30 rep1",
+      "usd": 0.00306
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q28 rep0",
+      "usd": 0.00446
+    },
+    {
+      "what": "regrade haiku-prompt-v3 v2 q28 rep1",
+      "usd": 0.010728
     }
   ]
 }
