@@ -12,9 +12,9 @@ function arg(name: string): string | undefined {
   return i > 0 ? process.argv[i + 1] : undefined;
 }
 
-const url = arg("url");
-const question = arg("question");
-const out = arg("out");
+const url = arg("url") as string;
+const question = arg("question") as string;
+const out = arg("out") as string;
 const width = Number(arg("width") ?? "1280");
 if (!url || !question || !out || !Number.isInteger(width) || width < 200) {
   console.error('usage: npx tsx scripts/screenshot.ts --url <url> --question "<text>" --out <file.png> [--width 1280]');
@@ -40,7 +40,49 @@ const child = spawn(
 
 let ws: WebSocket | undefined;
 let code = 0;
-try {
+let cleaned = false;
+let spawnError: Error | undefined;
+const spawnFailed = new Promise<never>((_, rej) => {
+  child.on("error", (e) => {
+    spawnError = e;
+    rej(new Error(`could not start Edge: ${e.message}`));
+  });
+});
+spawnFailed.catch(() => {}); // handled through the race below
+
+async function cleanup(): Promise<void> {
+  if (cleaned) return;
+  cleaned = true;
+  try { ws?.close(); } catch { /* already closed */ }
+  if (child.pid !== undefined && !spawnError) {
+    if (process.platform === "win32") {
+      // child.kill() ends only the launcher on Windows; /T takes the tree this script started (our own PID only).
+      await new Promise<void>((res) => {
+        const k = spawn("taskkill", ["/T", "/F", "/PID", String(child.pid)], { stdio: "ignore" });
+        k.on("error", () => res());
+        k.on("exit", () => res());
+      });
+    } else {
+      child.kill();
+    }
+  }
+  for (let i = 0; i < 10; i++) {
+    try {
+      rmSync(profile, { recursive: true, force: true });
+      return;
+    } catch {
+      await sleep(500);
+    }
+  }
+  console.error(`warning: could not remove the temporary Edge profile ${profile}; delete it by hand`);
+}
+for (const sig of ["SIGINT", "SIGTERM"] as const) {
+  process.on(sig, () => {
+    cleanup().finally(() => process.exit(130));
+  });
+}
+
+async function run(): Promise<void> {
   // Edge writes the chosen port to DevToolsActivePort in the profile folder.
   const portFile = join(profile, "DevToolsActivePort");
   let port = "";
@@ -61,6 +103,12 @@ try {
   });
   let id = 0;
   const pending = new Map<number, { res: (v: any) => void; rej: (e: Error) => void }>();
+  const failAll = (why: string) => {
+    for (const p of pending.values()) p.rej(new Error(why));
+    pending.clear();
+  };
+  ws.onclose = () => failAll("Edge closed the DevTools connection");
+  ws.onerror = () => failAll("DevTools connection error");
   ws.onmessage = (ev) => {
     const msg = JSON.parse(String(ev.data));
     const p = msg.id !== undefined ? pending.get(msg.id) : undefined;
@@ -72,8 +120,15 @@ try {
   const send = (method: string, params: object = {}) =>
     new Promise<any>((res, rej) => {
       const n = ++id;
-      pending.set(n, { res, rej });
-      ws!.send(JSON.stringify({ id: n, method, params }));
+      const timer = setTimeout(() => {
+        pending.delete(n);
+        rej(new Error(`${method} timed out after 30 s`));
+      }, 30000);
+      pending.set(n, {
+        res: (v) => { clearTimeout(timer); res(v); },
+        rej: (e) => { clearTimeout(timer); rej(e); },
+      });
+      try { ws!.send(JSON.stringify({ id: n, method, params })); } catch (e) { clearTimeout(timer); pending.delete(n); rej(e as Error); }
     });
   const evaluate = async (expression: string) => {
     const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
@@ -115,13 +170,20 @@ try {
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, Buffer.from(shot.data, "base64"));
   console.log(`wrote ${out} (${width} x ${height})`);
+}
+
+let overall: ReturnType<typeof setTimeout> | undefined;
+try {
+  await Promise.race([
+    run(),
+    spawnFailed,
+    new Promise<never>((_, rej) => { overall = setTimeout(() => rej(new Error("overall limit of 120 s reached")), 120000); }),
+  ]);
 } catch (err) {
   console.error(`screenshot failed: ${err instanceof Error ? err.message : String(err)}`);
   code = 1;
 } finally {
-  ws?.close();
-  child.kill();
-  await sleep(1000);
-  try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 }); } catch { /* temp folder, harmless */ }
+  clearTimeout(overall);
+  await cleanup();
 }
 process.exit(code);
