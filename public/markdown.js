@@ -41,13 +41,26 @@ function safeHref(url) {
   }
 }
 
+const MAX_DEPTH = 8;
+const MAX_URL_SCAN = 2000;
+
 /**
  * @param {string} s
+ * @param {number} [depth]
  * @returns {MdNode[]}
  */
-function parseInline(s) {
+function parseInline(s, depth = 0) {
+  // Past the nesting cap the rest stays literal text (nothing is lost).
+  if (depth > MAX_DEPTH) return s === "" ? [] : [s];
   /** @type {MdNode[]} */
   const out = [];
+  // No valid closer exists at or after these indexes, so later openers skip the scan.
+  /** @type {Record<string, number>} */
+  const noCloser = { "*": Infinity, _: Infinity };
+  let nextClose = -2; // cached indexOf("](") result
+  let cachedClose = -1;
+  /** @type {number | null} */
+  let cachedEnd = null;
   let i = 0;
   while (i < s.length) {
     const c = s[i];
@@ -61,7 +74,7 @@ function parseInline(s) {
     } else if (c === "*" && s[i + 1] === "*") {
       const j = s.indexOf("**", i + 2);
       if (j > i + 2) {
-        out.push({ tag: "strong", children: parseInline(s.slice(i + 2, j)) });
+        out.push({ tag: "strong", children: parseInline(s.slice(i + 2, j), depth + 1) });
         i = j + 2;
         continue;
       }
@@ -70,7 +83,7 @@ function parseInline(s) {
       continue;
     } else if (c === "*" || c === "_") {
       const ok = c === "*" || !isAlnum(s[i - 1]);
-      if (ok && s[i + 1] !== undefined && !/\s/.test(s[i + 1]) && s[i + 1] !== c) {
+      if (ok && i + 1 < noCloser[c] && s[i + 1] !== undefined && !/\s/.test(s[i + 1]) && s[i + 1] !== c) {
         let j = i + 1;
         for (;;) {
           j = s.indexOf(c, j);
@@ -79,23 +92,31 @@ function parseInline(s) {
           j++;
         }
         if (j > i + 1) {
-          out.push({ tag: "em", children: parseInline(s.slice(i + 1, j)) });
+          out.push({ tag: "em", children: parseInline(s.slice(i + 1, j), depth + 1) });
           i = j + 1;
           continue;
         }
+        noCloser[c] = Math.min(noCloser[c], i + 1);
       }
     } else if (c === "[") {
-      const close = s.indexOf("](", i + 1);
+      if (nextClose !== -1 && nextClose < i + 1) nextClose = s.indexOf("](", i + 1);
+      const close = nextClose;
       if (close > i) {
-        let depth = 1;
-        let k = close + 2;
-        while (k < s.length && depth > 0) {
-          if (s[k] === "(") depth++;
-          else if (s[k] === ")") depth--;
-          k++;
+        if (cachedClose !== close) {
+          cachedClose = close;
+          let paren = 1;
+          let k = close + 2;
+          const stop = Math.min(s.length, close + 2 + MAX_URL_SCAN);
+          while (k < stop && paren > 0) {
+            if (s[k] === "(") paren++;
+            else if (s[k] === ")") paren--;
+            k++;
+          }
+          cachedEnd = paren === 0 ? k : null;
         }
-        if (depth === 0) {
-          const inner = parseInline(s.slice(i + 1, close));
+        const k = cachedEnd;
+        if (k !== null) {
+          const inner = parseInline(s.slice(i + 1, close), depth + 1);
           const href = safeHref(s.slice(close + 2, k - 1));
           if (href) {
             out.push({
@@ -118,9 +139,8 @@ function parseInline(s) {
 }
 
 const FENCE = /^\s*```/;
-const HEADING = /^\s{0,3}(#{1,6})\s+(.*?)\s*#*\s*$/;
+const HEADING = /^\s{0,3}(#{1,6})\s+(.*)$/;
 const ITEM = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
-const SEP = /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/;
 
 /** @param {string} row @returns {string[]} */
 function splitRow(row) {
@@ -130,25 +150,35 @@ function splitRow(row) {
   return r.split(/(?<!\\)\|/).map((c) => c.replace(/\\\|/g, "|").trim());
 }
 
+/** Heading text without a closing run of #s (only when separated by a space). @param {string} text */
+function headingText(text) {
+  const t = text.trimEnd();
+  let k = t.length;
+  while (k > 0 && t[k - 1] === "#") k--;
+  return k < t.length && (k === 0 || /\s/.test(t[k - 1])) ? t.slice(0, k).trimEnd() : t;
+}
+
 /** @param {string[]} lines @param {number} i */
 function startsTable(lines, i) {
   const a = lines[i];
   const b = lines[i + 1];
-  return b !== undefined && a.includes("|") && b.includes("|") && b.includes("-") && SEP.test(b);
+  return b !== undefined && a.includes("|") && b.includes("|") && b.includes("-") &&
+    splitRow(b).every((c) => /^:?-+:?$/.test(c));
 }
 
-/** @param {string[]} lines @param {number} i */
-function startsBlock(lines, i) {
+/** @param {string[]} lines @param {number} i @param {number} depth */
+function startsBlock(lines, i, depth) {
   const l = lines[i];
-  return FENCE.test(l) || HEADING.test(l) || /^\s{0,3}>/.test(l) || ITEM.test(l) || startsTable(lines, i);
+  return FENCE.test(l) || HEADING.test(l) || (depth < MAX_DEPTH && /^\s{0,3}>/.test(l)) || ITEM.test(l) || startsTable(lines, i);
 }
 
 /**
  * Parse a list starting at lines[0]; returns the node and lines consumed.
  * @param {string[]} lines
+ * @param {number} depth
  * @returns {{ node: MdNode, used: number }}
  */
-function parseList(lines) {
+function parseList(lines, depth) {
   const first = /** @type {RegExpMatchArray} */ (ITEM.exec(lines[0]));
   const base = first[1].length;
   const ordered = /\d/.test(first[2]);
@@ -171,8 +201,19 @@ function parseList(lines) {
       else break;
       i++;
     }
+    if (depth >= MAX_DEPTH) {
+      // Too deep: keep the nested lines as text rather than recursing.
+      for (const l of nested) text += " " + l.trim();
+      nested.length = 0;
+    }
     const children = parseInline(text);
-    if (nested.length) children.push(parseList(nested).node);
+    // Nested lines may have uneven indentation: parse them all, never drop any.
+    let at = 0;
+    while (at < nested.length) {
+      const sub = parseList(nested.slice(at), depth + 1);
+      children.push(sub.node);
+      at += sub.used;
+    }
     items.push({ tag: "li", children });
   }
   /** @type {MdNode} */
@@ -184,8 +225,8 @@ function parseList(lines) {
   return { node, used: Math.max(i, 1) };
 }
 
-/** @param {string[]} lines @returns {MdNode[]} */
-function parseBlocks(lines) {
+/** @param {string[]} lines @param {number} depth quote nesting @returns {MdNode[]} */
+function parseBlocks(lines, depth) {
   /** @type {MdNode[]} */
   const out = [];
   let i = 0;
@@ -202,7 +243,7 @@ function parseBlocks(lines) {
       out.push({ tag: "pre", children: [{ tag: "code", children: body.length ? [body.join("\n")] : [] }] });
     } else if (HEADING.test(line)) {
       const m = /** @type {RegExpExecArray} */ (HEADING.exec(line));
-      out.push({ tag: m[1].length <= 2 ? "h3" : "h4", children: parseInline(m[2]) });
+      out.push({ tag: m[1].length <= 2 ? "h3" : "h4", children: parseInline(headingText(m[2])) });
       i++;
     } else if (startsTable(lines, i)) {
       const head = splitRow(line);
@@ -222,20 +263,20 @@ function parseBlocks(lines) {
           { tag: "tbody", children: rows },
         ],
       });
-    } else if (/^\s{0,3}>/.test(line)) {
+    } else if (depth < MAX_DEPTH && /^\s{0,3}>/.test(line)) {
       /** @type {string[]} */
       const inner = [];
       while (i < lines.length && /^\s{0,3}>/.test(lines[i])) inner.push(lines[i++].replace(/^\s{0,3}> ?/, ""));
-      out.push({ tag: "blockquote", children: parseBlocks(inner) });
+      out.push({ tag: "blockquote", children: parseBlocks(inner, depth + 1) });
     } else if (ITEM.test(line)) {
-      const { node, used } = parseList(lines.slice(i));
+      const { node, used } = parseList(lines.slice(i), 0);
       out.push(node);
       i += used;
     } else {
       /** @type {string[]} */
       const para = [line.trim()];
       i++;
-      while (i < lines.length && lines[i].trim() !== "" && !startsBlock(lines, i)) para.push(lines[i++].trim());
+      while (i < lines.length && lines[i].trim() !== "" && !startsBlock(lines, i, depth)) para.push(lines[i++].trim());
       out.push({ tag: "p", children: parseInline(para.join(" ")) });
     }
   }
@@ -249,7 +290,7 @@ function parseBlocks(lines) {
  */
 export function renderMarkdown(text, opts) {
   void opts;
-  return parseBlocks(String(text).split(/\r?\n/));
+  return parseBlocks(String(text).split(/\r?\n/), 0);
 }
 
 /**
@@ -275,7 +316,9 @@ function build(nodes, doc, parent) {
     if (!n || !DOM_TAGS.has(n.tag)) continue;
     const el = doc.createElement(n.tag);
     for (const [k, v] of Object.entries(n.attrs ?? {})) {
-      if (ATTRS.has(k)) el.setAttribute(k, String(v));
+      if (!ATTRS.has(k)) continue;
+      if (k === "href" && safeHref(String(v)) === null) continue;
+      el.setAttribute(k, String(v));
     }
     build(n.children ?? [], doc, el);
     parent.appendChild(el);

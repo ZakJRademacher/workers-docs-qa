@@ -85,6 +85,49 @@ describe("renderMarkdown", () => {
   });
 });
 
+function textOf(nodes: unknown[]): string {
+  return nodes.map((n) => (typeof n === "string" ? n : textOf((n as { children: unknown[] }).children))).join("");
+}
+
+describe("hardening", () => {
+  const fast = (input: string) => {
+    const t0 = performance.now();
+    expect(() => renderMarkdown(input)).not.toThrow();
+    expect(performance.now() - t0).toBeLessThan(200);
+  };
+  it("heading with long space run is fast", () => fast("# a" + " ".repeat(20000) + "x"));
+  it("many unmatched emphasis openers are fast", () => {
+    fast("*a ".repeat(20000));
+    fast("_a ".repeat(20000));
+  });
+  it("many unclosed link openers are fast", () => {
+    fast("[a](".repeat(20000));
+    fast("[".repeat(20000) + "](x)");
+    fast("[a](https://x ".repeat(5000));
+  });
+  it("table separator lookahead with long spaces is fast", () => fast("a|b\n" + " ".repeat(20000) + "-x|"));
+  it("deep quote nesting does not throw and keeps text", () => {
+    fast(">".repeat(20000) + "x");
+    expect(textOf(renderMarkdown(">".repeat(20000) + "x"))).toContain("x");
+  });
+  it("deep list nesting does not throw", () => {
+    const lines = Array.from({ length: 3000 }, (_, i) => " ".repeat(i + 1) + "- n" + i).join("\n");
+    fast(lines);
+    expect(textOf(renderMarkdown(lines))).toContain("n2999");
+  });
+  it("deep inline nesting does not throw", () => fast("*a ".repeat(3000) + "*x".repeat(3000) + "**a".repeat(3000)));
+  it("keeps list items with uneven indentation", () => {
+    const text = textOf(renderMarkdown("- a\n    - b\n  - c"));
+    expect(text).toContain("a");
+    expect(text).toContain("b");
+    expect(text).toContain("c");
+  });
+  it("heading still strips closing hashes", () => {
+    expect(renderMarkdown("## Title ##")).toEqual([t("h3", ["Title"])]);
+    expect(renderMarkdown("# C#")).toEqual([t("h3", ["C#"])]);
+  });
+});
+
 function fakeDoc() {
   const mk = (tag: string) => ({
     tag, attrs: {} as Record<string, string>, kids: [] as unknown[],
@@ -108,6 +151,14 @@ describe("toDom", () => {
     const a = frag.kids[0] as ReturnType<typeof doc.createElement>;
     expect(a.attrs).toEqual({ href: "https://x", class: "c" });
     expect(a.kids).toEqual([{ text: "x" }]);
+  });
+  it("never sets a non-http(s) href", () => {
+    for (const href of ["javascript:alert(1)", "data:text/html,hi", "  JavaScript:x", "/relative"]) {
+      const doc = fakeDoc();
+      const frag = toDom([{ tag: "a", attrs: { href, class: "c" }, children: ["x"] }], doc as unknown as Document) as unknown as ReturnType<typeof doc.createElement>;
+      const a = frag.kids[0] as ReturnType<typeof doc.createElement>;
+      expect(a.attrs).toEqual({ class: "c" });
+    }
   });
   it("skips tags outside the allow-list but allows div/span/dl/dt/dd", () => {
     const doc = fakeDoc();
