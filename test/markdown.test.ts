@@ -278,4 +278,13 @@ describe("cleanQuote", () => {
   it("leaves comparisons and plain text alone", () => {
     expect(cleanQuote("if a < b and c > d")).toBe("if a < b and c > d");
   });
+  it("handles a space before sup without doubling it", () => {
+    expect(cleanQuote("Requests <sup>1</sup>")).toBe("Requests (1)");
+  });
+  it("is linear on whitespace runs ending in an unclosed sup", () => {
+    const input = " ".repeat(100000) + "<sup>x";
+    const t = performance.now();
+    cleanQuote(input);
+    expect(performance.now() - t).toBeLessThan(200);
+  });
 });

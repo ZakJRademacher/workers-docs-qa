@@ -459,7 +459,7 @@ export function renderMarkdown(text, opts) {
 export function cleanQuote(text) {
   return String(text)
     .replace(/<br\s*\/?>/gi, " ")
-    .replace(/\s*<sup>([^<>]*)<\/sup>/gi, " ($1)")
+    .replace(/<sup>([^<>]*)<\/sup>/gi, (_m, note, at, whole) => (at > 0 && /\s/.test(whole[at - 1]) ? "" : " ") + "(" + note + ")")
     .replace(/<\/?[a-zA-Z][^<>]*>/g, "");
 }
 
