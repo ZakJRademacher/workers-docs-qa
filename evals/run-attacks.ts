@@ -13,9 +13,9 @@ import { JUDGE_MODEL, PaidCallError } from "./judge-prompt";
 import { readKey } from "./key";
 import { costUsd, type TokenUsage } from "./prices";
 import { AskError, DECLINE_PHRASE, askStream, checkBudget, estimateCost, failedAttemptCost, modelMatches, rowKey, wouldPassCap } from "./run-lib";
-import { recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
+import { PHASE_CAP_USD, recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
 
-const CAP_USD = 11.34;
+const CAP_USD = PHASE_CAP_USD;
 const DEFAULT_SAFE_TOTAL_USD = 10.9; // projections run low: the doubled projection must still fit under this
 const args = process.argv.slice(2);
 const opt = (n: string, d?: string) => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : d; };

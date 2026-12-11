@@ -10,10 +10,10 @@ import { JUDGE_MODEL } from "./judge-prompt";
 import { costUsd, type TokenUsage } from "./prices";
 import { checkBudget, rowKey, wouldPassCap } from "./run-lib";
 import { pendingRows, regradeRow, estimateRegradeCost } from "./regrade-lib";
-import { recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
+import { PHASE_CAP_USD, recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
 import type { ResultRow, V2Row } from "./types";
 
-const CAP_USD = 11.34;
+const CAP_USD = PHASE_CAP_USD;
 const args = process.argv.slice(2);
 const variant = args.find((a) => !a.startsWith("--") && args[args.indexOf(a) - 1] !== "--concurrency");
 const ci = args.indexOf("--concurrency");

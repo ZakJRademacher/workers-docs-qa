@@ -6,7 +6,7 @@ import { checkCitations, type Support } from "./citations";
 import { costUsd } from "./prices";
 import { JUDGE_MODEL, PaidCallError } from "./judge-prompt";
 import { checkBudget } from "./run-lib";
-import { recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
+import { PHASE_CAP_USD, recordSpend, spentSoFar, takePaidLockOrExit } from "./spend";
 
 function readKey(): string {
   const line = readFileSync(".dev.vars", "utf8").split(/\r?\n/).find((l) => l.startsWith("ANTHROPIC_API_KEY="));
@@ -19,7 +19,7 @@ const pairs: Pair[] = readFileSync("evals/citation-pairs.jsonl", "utf8").trim().
 
 takePaidLockOrExit("citation-check.ts");
 const projection = 0.05;
-const gate = checkBudget(projection, spentSoFar(), 11.34);
+const gate = checkBudget(projection, spentSoFar(), PHASE_CAP_USD);
 console.log(`projection $${projection.toFixed(2)}; ${gate.message}`);
 if (!gate.ok) process.exit(2);
 

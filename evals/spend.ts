@@ -3,6 +3,8 @@ import { dirname } from "node:path";
 
 export const SPEND_PATH = "evals/results/spend.json";
 export const BUDGET_USD = 30;
+/** Phase 5a spending limit: $5 on top of the $6.34 already spent, plus a $0.78 top-up on 2026-12-11 to grade the live prompt with grader v2. */
+export const PHASE_CAP_USD = 12.12;
 
 interface SpendFile { total_usd: number; entries: { what: string; usd: number }[] }
 

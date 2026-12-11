@@ -6,7 +6,7 @@ import { judge, judgeV2, type Verdict } from "./grade";
 import type { Answer } from "../src/types";
 import { costUsd } from "./prices";
 import { JUDGE_MODEL, PaidCallError } from "./judge-prompt";
-import { spentSoFar, recordSpend, takePaidLockOrExit } from "./spend";
+import { PHASE_CAP_USD, spentSoFar, recordSpend, takePaidLockOrExit } from "./spend";
 import { checkBudget, estimateCost } from "./run-lib";
 
 function readKey(): string {
@@ -32,7 +32,7 @@ async function runV2(): Promise<never> {
     .find((r) => r.prompt_id === "q05" && r.rep === 1).answer as Answer;
   const stripped = { ...saved, parts: saved.parts.map((p) => ({ ...p, sources: [] })), sources: [] } as Answer;
   const projection = 0.1;
-  const gate = checkBudget(projection, spentSoFar(), 11.34);
+  const gate = checkBudget(projection, spentSoFar(), PHASE_CAP_USD);
   console.log(`projection $${projection.toFixed(2)}; ${gate.message}`);
   if (!gate.ok) process.exit(2);
   interface R2 { run: number; id: string; kind: string; verdict: Verdict; declined: boolean; expect: Verdict; expectDeclined: boolean; ok: boolean }
