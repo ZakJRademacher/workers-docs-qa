@@ -283,14 +283,166 @@ function parseBlocks(lines, depth) {
   return out;
 }
 
+export const MARK_OPEN = "\uE000";
+export const MARK_CLOSE = "\uE001";
+const MARKER = /\uE000(\d+)\uE001/g;
+const STRAY = /[\uE000\uE001]/g;
+
+/**
+ * Join answer parts into one string, with a citation marker per source placed
+ * before each part's trailing whitespace.
+ * @param {{ text: string, sources: number[] }[]} parts
+ * @returns {string}
+ */
+export function withMarkers(parts) {
+  let out = "";
+  for (const p of parts) {
+    const text = String(p.text);
+    const body = text.replace(/\s+$/, "");
+    out += body + (p.sources ?? []).map((n) => MARK_OPEN + n + MARK_CLOSE).join("") + text.slice(body.length);
+  }
+  return out;
+}
+
+/** @typedef {{ url: string }} Source */
+
+/** @param {number} n @param {Source[]} sources @returns {MdNode | null} */
+function citeNode(n, sources) {
+  const src = sources[n - 1];
+  const href = src && typeof src.url === "string" ? safeHref(src.url) : null;
+  if (!href) return null;
+  return {
+    tag: "sup",
+    attrs: { class: "cite" },
+    children: [{
+      tag: "a",
+      attrs: { href, target: "_blank", rel: "noopener noreferrer", "aria-label": "Source " + n },
+      children: ["[" + n + "]"],
+    }],
+  };
+}
+
+/** Strip markers from literal text; returns clean text and the cite nodes found. @param {string} str @param {Source[]} sources */
+function extract(str, sources) {
+  /** @type {MdNode[]} */
+  const cites = [];
+  const text = str.replace(MARKER, (_, d) => {
+    const c = citeNode(parseInt(d, 10), sources);
+    if (c) cites.push(c);
+    return "";
+  }).replace(STRAY, "");
+  return { text, cites };
+}
+
+/** Inline-level pass: markers become sups where they fall, except after code. @param {MdNode[]} nodes @param {Source[]} sources @returns {MdNode[]} */
+function citeInline(nodes, sources) {
+  /** @type {MdNode[]} */
+  const out = [];
+  for (const n of nodes) {
+    if (typeof n === "string") {
+      let last = 0;
+      let m;
+      MARKER.lastIndex = 0;
+      while ((m = MARKER.exec(n)) !== null) {
+        push(out, n.slice(last, m.index).replace(STRAY, ""));
+        const c = citeNode(parseInt(m[1], 10), sources);
+        if (c) out.push(c);
+        last = m.index + m[0].length;
+      }
+      push(out, n.slice(last).replace(STRAY, ""));
+    } else if (n.tag === "code") {
+      const text = n.children.map((c) => (typeof c === "string" ? c : "")).join("");
+      const { text: clean, cites } = extract(text, sources);
+      out.push({ ...n, children: clean === "" ? [] : [clean] }, ...cites);
+    } else {
+      out.push({ ...n, children: citeInline(n.children, sources) });
+    }
+  }
+  return out;
+}
+
+/** @param {MdNode} n @param {MdNode[]} cites @returns {boolean} true if attached */
+function attach(n, cites) {
+  if (typeof n === "string") return false;
+  switch (n.tag) {
+    case "p": case "h3": case "h4": case "td": case "th":
+      n.children.push(...cites);
+      return true;
+    case "li": {
+      const at = n.children.findIndex((c) => typeof c !== "string" && (c.tag === "ul" || c.tag === "ol"));
+      n.children.splice(at === -1 ? n.children.length : at, 0, ...cites);
+      return true;
+    }
+    case "ul": case "ol": case "tr": case "thead": case "tbody": case "table": {
+      const kids = n.tag === "table" ? [...n.children].reverse() : [n.children[n.children.length - 1]];
+      for (const k of kids) if (k && attach(k, cites)) return true;
+      return false;
+    }
+    case "blockquote": {
+      const k = n.children[n.children.length - 1];
+      if (k && attach(k, cites)) return true;
+      n.children.push(...cites);
+      return true;
+    }
+    default:
+      return false;
+  }
+}
+
+/** Block-level pass. @param {MdNode[]} blocks @param {Source[]} sources @returns {MdNode[]} */
+function citeBlocks(blocks, sources) {
+  /** @type {MdNode[]} */
+  const out = [];
+  for (const b of blocks) {
+    if (typeof b === "string") continue;
+    if (b.tag === "p" && b.children.every((c) => typeof c === "string" && c.replace(MARKER, "").replace(STRAY, "").trim() === "")) {
+      // Markers alone between blocks: attach to the previous block, or drop.
+      const { cites } = extract(b.children.join(""), sources);
+      const prev = out[out.length - 1];
+      if (cites.length && prev) {
+        if (!attach(prev, cites)) out.push(...cites);
+      }
+      continue;
+    }
+    if (b.tag === "pre") {
+      const [code] = b.children;
+      const [clean, ...cites] = citeInline(typeof code === "string" || !code ? [] : [code], sources);
+      out.push({ ...b, children: clean ? [clean] : [] }, ...cites.filter((c) => typeof c !== "string" && c.tag === "sup"));
+    } else if (b.tag === "blockquote") {
+      out.push({ ...b, children: citeBlocks(b.children, sources) });
+    } else {
+      out.push(...citeInline([b], sources));
+    }
+  }
+  return out;
+}
+
 /**
  * @param {string} text
- * @param {{ sources?: { url: string }[] }} [opts] accepted for citation markers (not used yet)
+ * @param {{ sources?: Source[] }} [opts] sources are 1-based targets of citation markers
  * @returns {MdNode[]}
  */
 export function renderMarkdown(text, opts) {
-  void opts;
-  return parseBlocks(String(text).split(/\r?\n/), 0);
+  const str = String(text);
+  const blocks = parseBlocks(str.split(/\r?\n/), 0);
+  if (!STRAY.test(str)) return blocks;
+  STRAY.lastIndex = 0;
+  return citeBlocks(blocks, opts?.sources ?? []);
+}
+
+/**
+ * Cut quoted text at a line boundary. A table always keeps its header and
+ * separator rows.
+ * @param {string} text
+ * @param {number} [maxLines]
+ * @returns {{ text: string, clipped: boolean }}
+ */
+export function clipQuote(text, maxLines = 6) {
+  const lines = String(text).replace(/\s+$/, "").split(/\r?\n/);
+  const isTable = lines.length > 1 && lines[0].includes("|") && startsTable(lines, 0);
+  const keep = Math.max(maxLines, isTable ? 2 : 1);
+  if (lines.length <= keep) return { text: String(text), clipped: false };
+  return { text: lines.slice(0, keep).join("\n"), clipped: true };
 }
 
 /**

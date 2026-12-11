@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderMarkdown, toDom } from "../public/markdown.js";
+import { clipQuote, MARK_CLOSE, MARK_OPEN, renderMarkdown, toDom, withMarkers } from "../public/markdown.js";
 
 const t = (tag: string, children: unknown[], attrs?: Record<string, string>) =>
   attrs ? { tag, attrs, children } : { tag, children };
@@ -167,5 +167,76 @@ describe("toDom", () => {
       doc as unknown as Document,
     ) as unknown as ReturnType<typeof doc.createElement>;
     expect(frag.kids.map((k) => (k as { tag: string }).tag)).toEqual(["div"]);
+  });
+});
+
+describe("citation markers", () => {
+  const src = [{ url: "https://d/x" }, { url: "https://d/y" }];
+  const sup = (n: number, url = src[n - 1].url) =>
+    t("sup", [t("a", [`[${n}]`], { href: url, target: "_blank", rel: "noopener noreferrer", "aria-label": "Source " + n })], { class: "cite" });
+  const M = (n: number) => MARK_OPEN + n + MARK_CLOSE;
+
+  it("withMarkers puts markers before trailing whitespace", () => {
+    expect(withMarkers([{ text: "gets 10 ms", sources: [1] }, { text: " of CPU.\n\n", sources: [2] }]))
+      .toBe("gets 10 ms\uE0001\uE001 of CPU.\uE0002\uE001\n\n");
+  });
+  it("turns a marker into a sup link", () => {
+    expect(renderMarkdown("a" + M(1), { sources: src })).toEqual([t("p", ["a", sup(1)])]);
+  });
+  it("moves a marker out of inline code", () => {
+    expect(renderMarkdown("`fetch()" + M(1) + "`", { sources: src })).toEqual([t("p", [t("code", ["fetch()"]), sup(1)])]);
+  });
+  it("moves a marker out of a fenced block", () => {
+    expect(renderMarkdown("```\nfoo" + M(2) + "\n```", { sources: src })).toEqual([
+      t("pre", [t("code", ["foo"])]), sup(2),
+    ]);
+  });
+  it("drops a marker with a missing source, leaving no stray characters", () => {
+    expect(renderMarkdown("a" + M(3) + " b", { sources: src })).toEqual([t("p", ["a b"])]);
+    expect(renderMarkdown("a" + M(1), {})).toEqual([t("p", ["a"])]);
+  });
+  it("drops a marker whose url is not http(s)", () => {
+    expect(renderMarkdown("a" + M(1), { sources: [{ url: "javascript:alert(1)" }] })).toEqual([t("p", ["a"])]);
+  });
+  it("removes stray marker characters", () => {
+    expect(renderMarkdown("\uE000abc\uE001 d", { sources: src })).toEqual([t("p", ["abc d"])]);
+    expect(renderMarkdown("x" + MARK_OPEN + "12", { sources: src })).toEqual([t("p", ["x12"])]);
+  });
+  it("keeps markers inside table cells and list items", () => {
+    const tbl = renderMarkdown("| a | b |\n|---|---|\n| x" + M(1) + " | y |", { sources: src });
+    const tr = (tbl[0] as any).children[1].children[0];
+    expect(tr.children[0]).toEqual(t("td", ["x", sup(1)]));
+    expect(renderMarkdown("- item" + M(2), { sources: src })).toEqual([t("ul", [t("li", ["item", sup(2)])])]);
+  });
+  it("attaches a between-blocks marker to the previous block, or drops it", () => {
+    expect(renderMarkdown("para\n\n" + M(1) + "\n\nnext", { sources: src })).toEqual([
+      t("p", ["para", sup(1)]), t("p", ["next"]),
+    ]);
+    expect(renderMarkdown("- a\n- b\n\n" + M(2), { sources: src })).toEqual([
+      t("ul", [t("li", ["a"]), t("li", ["b", sup(2)])]),
+    ]);
+    expect(renderMarkdown(M(1) + "\n\nnext", { sources: src })).toEqual([t("p", ["next"])]);
+  });
+  it("stays fast with many markers", () => {
+    const text = ("word " + M(1) + " ").repeat(20000);
+    const t0 = performance.now();
+    renderMarkdown(text, { sources: src });
+    expect(performance.now() - t0).toBeLessThan(500);
+  });
+});
+
+describe("clipQuote", () => {
+  it("leaves short text alone", () => {
+    expect(clipQuote("one line")).toEqual({ text: "one line", clipped: false });
+  });
+  it("clips a long table but keeps header and separator", () => {
+    const rows = ["| a | b |", "|---|---|", ...Array.from({ length: 18 }, (_, i) => `| ${i} | x |`)];
+    const r = clipQuote(rows.join("\n"), 6);
+    expect(r.clipped).toBe(true);
+    expect(r.text.split("\n")).toEqual(rows.slice(0, 6));
+    expect(clipQuote(rows.join("\n"), 1).text.split("\n")).toEqual(rows.slice(0, 2));
+  });
+  it("cuts plain text at a line boundary", () => {
+    expect(clipQuote("a\nb\nc\nd", 2)).toEqual({ text: "a\nb", clipped: true });
   });
 });
