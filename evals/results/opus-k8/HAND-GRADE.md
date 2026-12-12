@@ -33,7 +33,7 @@ Add ` ?` after the word if you're unsure (for example `Zak: partial ?`). Unsure 
 **Sources:**
 1. Limits › CPU time - https://developers.cloudflare.com/workers/platform/limits/#cpu-time
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -68,7 +68,7 @@ Zak:
 **Sources:**
 1. Cron Triggers › Remove a Cron Trigger › Via the dashboard › Via the [Wrangler configuration file](/workers/wrangler/configuration/) - https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration-1
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -97,7 +97,7 @@ Zak:
 2. Context (ctx) › `waitUntil` - https://developers.cloudflare.com/workers/runtime-apis/context/#waituntil
 3. Service bindings › Lifecycle › Choose when work should stop - https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#choose-when-work-should-stop
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -135,7 +135,7 @@ Zak:
 **Sources:**
 1. Rate Limiting › Configuration - https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/#configuration
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -178,7 +178,7 @@ Zak:
 4. Workers › `dev` - https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev
 5. Local Explorer › Test Cron Triggers - https://developers.cloudflare.com/workers/local-development/local-explorer/#test-cron-triggers
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -220,7 +220,7 @@ Zak:
 2. Limits › CPU time - https://developers.cloudflare.com/workers/platform/limits/#cpu-time
 3. Configuration › Limits - https://developers.cloudflare.com/workers/wrangler/configuration/#limits
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -256,7 +256,7 @@ Zak:
 1. workers.dev › Disabling `workers.dev` › Disabling `workers.dev` in the Wrangler configuration file - https://developers.cloudflare.com/workers/configuration/routing/workers-dev/#disabling-workersdev-in-the-wrangler-configuration-file
 2. Custom domains › Enable `workers.dev` Preview URLs - https://developers.cloudflare.com/workers/previews/custom-domains/#enable-workersdev-preview-urls
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -297,7 +297,7 @@ Zak:
 3. Security model › Freezing a Spectre attack › Step 1: Disallow timers and multi-threading - https://developers.cloudflare.com/workers/reference/security-model/#step-1-disallow-timers-and-multi-threading
 4. Performance and timers › Background › `performance.now()` - https://developers.cloudflare.com/workers/runtime-apis/performance/#performancenow
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -317,7 +317,7 @@ Zak:
 **Sources:**
 (none)
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -366,7 +366,7 @@ Zak:
 3. mTLS - https://developers.cloudflare.com/workers/runtime-apis/bindings/mTLS/
 4. Certificates - https://developers.cloudflare.com/workers/wrangler/commands/certificates/
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -392,7 +392,7 @@ Zak:
 1. Environment variables and secrets - https://developers.cloudflare.com/workers/local-development/environment-variables/
 2. Environment variables › Compare secrets and environment variables › Local development with secrets - https://developers.cloudflare.com/workers/configuration/environment-variables/#local-development-with-secrets
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -442,7 +442,7 @@ Zak:
 1. Limits › Memory › Error: exceeded memory limit - https://developers.cloudflare.com/workers/platform/limits/#error-exceeded-memory-limit
 2. Workers Best Practices › Request and response handling › Stream request and response bodies - https://developers.cloudflare.com/workers/best-practices/#stream-request-and-response-bodies
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -469,7 +469,7 @@ Zak:
 **Sources:**
 1. Workers › `deploy` - https://developers.cloudflare.com/workers/wrangler/commands/workers/#deploy
 
-Zak: 
+Zak: partial.
 
 ---
 
@@ -492,7 +492,7 @@ Zak:
 **Sources:**
 1. WebSockets › Events - https://developers.cloudflare.com/workers/runtime-apis/websockets/#events
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -541,7 +541,7 @@ Zak:
 2. Workers Best Practices › Configuration › Configure environments deliberately - https://developers.cloudflare.com/workers/best-practices/#configure-environments-deliberately
 3. Service bindings › Configuration - https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#configuration
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -573,7 +573,7 @@ Zak:
 2. Adding local data › Where local data gets stored › Clearing local storage - https://developers.cloudflare.com/workers/local-development/local-data/#clearing-local-storage
 3. Adding local data › Where local data gets stored › Changing the local data directory › Using Wrangler - https://developers.cloudflare.com/workers/local-development/local-data/#using-wrangler
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -624,7 +624,7 @@ Zak:
 3. HTTP - https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/http/
 4. Fetch - https://developers.cloudflare.com/workers/runtime-apis/fetch/
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -662,7 +662,7 @@ Zak:
 2. Scheduled Handler › Syntax › Handle multiple cron triggers - https://developers.cloudflare.com/workers/runtime-apis/handlers/scheduled/#handle-multiple-cron-triggers
 3. Cron Triggers › Remove a Cron Trigger › Via the dashboard › Via the [Wrangler configuration file](/workers/wrangler/configuration/) - https://developers.cloudflare.com/workers/configuration/cron-triggers/#via-the-wrangler-configuration-fileworkerswranglerconfiguration-1
 
-Zak: 
+Zak: partial.
 
 ---
 
@@ -696,7 +696,7 @@ Zak:
 1. Secrets › Local Development with Secrets - https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets
 2. Secrets › Local Development with Secrets - https://developers.cloudflare.com/workers/configuration/secrets/#local-development-with-secrets
 
-Zak: 
+Zak: partial.
 
 ---
 
@@ -716,7 +716,7 @@ Zak:
 **Sources:**
 1. Workers Logs › Pricing - https://developers.cloudflare.com/workers/observability/logs/workers-logs/#pricing
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -738,7 +738,7 @@ Zak:
 **Sources:**
 1. Limits › Number of Workers - https://developers.cloudflare.com/workers/platform/limits/#number-of-workers
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -776,7 +776,7 @@ Zak:
 1. Issues › Enable Issues - https://developers.cloudflare.com/workers/observability/issues/#enable-issues
 2. Configuration › Observability › Issues - https://developers.cloudflare.com/workers/wrangler/configuration/#issues
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -802,7 +802,7 @@ Zak:
 1. Cache › Headers - https://developers.cloudflare.com/workers/runtime-apis/cache/#headers
 2. Cache › Methods › `Put` - https://developers.cloudflare.com/workers/runtime-apis/cache/#put
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -837,7 +837,7 @@ Zak:
 **Sources:**
 1. Dynamic Worker Loaders › API Reference › `get` - https://developers.cloudflare.com/workers/runtime-apis/bindings/worker-loader/#get
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -864,7 +864,7 @@ Zak:
 **Sources:**
 1. Adding local data › Where local data gets stored › Changing the local data directory › Using Wrangler - https://developers.cloudflare.com/workers/local-development/local-data/#using-wrangler
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -894,7 +894,7 @@ Zak:
 2. Limits › Simultaneous open connections - https://developers.cloudflare.com/workers/platform/limits/#simultaneous-open-connections
 3. Service bindings › Limits - https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/#limits
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -918,7 +918,7 @@ Zak:
 1. Workers › `dev` - https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev
 2. Local development › Start a local development server › Defaults - https://developers.cloudflare.com/workers/local-development/#defaults
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -962,7 +962,7 @@ Zak:
 1. Workers › `preview` - https://developers.cloudflare.com/workers/wrangler/commands/workers/#preview
 2. Version metadata › Interface - https://developers.cloudflare.com/workers/runtime-apis/bindings/version-metadata/#interface
 
-Zak: 
+Zak: partial.
 
 ---
 
@@ -982,7 +982,7 @@ Zak:
 **Sources:**
 (none)
 
-Zak: 
+Zak: correct.
 
 ---
 
@@ -1002,4 +1002,4 @@ Zak:
 **Sources:**
 (none)
 
-Zak: 
+Zak: correct.
