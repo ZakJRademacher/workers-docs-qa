@@ -38,6 +38,22 @@ describe("page data", () => {
     expect(d.tradeoffs[4].title).toBe("10 passages, not 16");
   });
 
+  it("states the human check from the committed grades", () => {
+    const d = buildPageData(loadPageInput(root));
+    expect(d.tradeoffs[3].title).toBe("Two graders, checked against a person");
+    expect(d.tradeoffs[3].text).toContain("On 30 answers");
+    expect(JSON.stringify(d)).not.toContain("still to come");
+  });
+
+  it("throws when the grades no longer back the human-check wording", () => {
+    const a = fresh();
+    a.human.exactV2 = 0.9;
+    expect(() => buildPageData(a)).toThrow(/human check/);
+    const b = fresh();
+    b.human.wrong = 1;
+    expect(() => buildPageData(b)).toThrow(/human check/);
+  });
+
   it("throws when a listed failure is correct everywhere", () => {
     const input = fresh();
     const live = input.rows[LIVE_RUN];

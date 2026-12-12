@@ -53,7 +53,7 @@
   ],
   "graderFlaw": {
     "ids": ["q10", "q06"],
-    "text": "Grader 2 sometimes marks a true detail as invented when the answer didn't cite the passage that states it. Two cases are confirmed against the docs. A blind human grade, still to come, will decide how far to trust each grader."
+    "text": "Grader 2 sometimes marks a true detail as invented when the answer didn't cite the passage that states it. Two cases are confirmed against the docs. The human check didn't include a case like this, so it can't say which grader is better."
   },
   "examples": ["q01", "q03", "q05", "q16"],
   "tradeoffs": [
@@ -70,8 +70,8 @@
       "text": "Each question reserves its worst-case cost before any search runs, so a burst of visitors can't overspend. When the day's budget is used up, new questions are refused until the next day."
     },
     {
-      "title": "Two graders, and a human check still to come",
-      "text": "The first grader reads only the answer; the second also reads the cited passages. They disagree by a few points in both directions, so both are shown."
+      "title": "Two graders, checked against a person",
+      "text": "The first grader reads only the answer; the second also reads the cited passages. They disagree by a few points in both directions, so both are shown. On {humanN} answers from an earlier Opus run, a person graded without being shown their verdicts, and both graders matched every time. None of those answers was graded wrong, so this doesn't show how well they catch wrong answers."
     },
     {
       "title": "{k} passages, not 16",

@@ -77,7 +77,7 @@ Phase 3 eval spend: $2.89 (Haiku development runs $0.38, final runs $2.51). Tota
 
 ## Caveats
 
-- The judge-versus-human check is still pending (`opus-k8/HAND-GRADE.md`). Until it's done, the correctness figures rest on an unchecked judge. The retrieval figures don't use the judge.
+- The judge-versus-human check was done later, on 2026-12-12: the same grade on all 30 baseline Opus answers. It had no wrong answers in it, so it doesn't show how well the judge catches them. See [PHASE5A.md](PHASE5A.md). The retrieval figures don't use the judge.
 - 30 cases, 2 repeats: only large differences can be told apart from luck.
 
 ## Files

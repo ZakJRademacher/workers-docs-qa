@@ -129,7 +129,15 @@ The intervals overlap almost completely: no measurable difference. Per case, two
 
 ## Judge versus human
 
-Agreement between the grader and a blind human grading: **pending.** Until then, every correctness figure on this page, from either grader, rests on an unchecked judge. Retrieval figures do not use the judge.
+Done 2026-12-12. A person graded rep 0 of all 30 baseline Opus answers (`opus-k8/HAND-GRADE.md`) on a sheet without the graders' verdicts. Both graders gave the same grade on **30 of 30**: 26 correct, 4 partial (q13, q18, q19, q28). The 95% interval for agreement is 89-100%.
+
+What it doesn't show:
+
+- **Catching wrong answers.** None of the 30 was graded wrong.
+- **Which grader is better.** They gave identical verdicts on all 30. Across the six 60-row runs graded by both, they differ on 12 of 360 answers; grading those by hand would be the tie-breaker.
+- **The live model directly.** The graded answers are from Opus, not from Haiku with the live prompt.
+
+The grading wasn't perfectly blind: the overall agreement (100% both times) was shared after 10 and after 20 cases, and the public page already listed q13, q18 and q28 as answered in part for the live model. No verdict on an ungraded answer from this run was shown.
 
 ## Cost
 

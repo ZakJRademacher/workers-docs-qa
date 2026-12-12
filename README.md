@@ -23,7 +23,7 @@ Unofficial demo, built on Cloudflare's open documentation.
 - Attack set (12 hand-written cases: prompt injection, off-topic, made-up features, false premises, a planted wrong number, junk input, a harmful request): 86% passed on the earlier prompt. Junk input ("?", emoji) was the weak spot at 25%. One added prompt sentence raised it to 100% on a rerun, with no other attack kind getting worse; on the 30 questions the two graders disagree on the direction (95% vs 93%), both within noise. That prompt has been live since 2026-12-11. The harmful-request case could not be scored by the grading model and needs a human grade.
 - On the 10 held-back questions both models scored 95% under the original grader, before and after tuning.
 - The passage holding every key fact was retrieved for 88% of answerable questions, up from 77%.
-- Answers were graded by a different model (Sonnet 5.5) plus code checks. The grading model has not yet been checked against a blind human grading, so treat its scores as provisional.
+- Answers were graded by a different model (Sonnet 5.5) plus code checks. A person then graded 30 answers from the Opus baseline run without being shown the graders' verdicts, and both graders gave the same grade on all 30 (26 correct, 4 partial; 95% interval for agreement 89-100%). None was graded wrong, so this doesn't show how well the graders catch wrong answers, and it can't say which grader is better.
 
 Details: [evals/results/PHASE5A.md](evals/results/PHASE5A.md) (grader v2, citation honesty, attack set), [evals/results/PHASE3.md](evals/results/PHASE3.md) (before and after tuning) and [evals/results/BASELINE.md](evals/results/BASELINE.md) (baseline).
 
@@ -32,7 +32,7 @@ Details: [evals/results/PHASE5A.md](evals/results/PHASE5A.md) (grader v2, citati
 - **Its own search, not Cloudflare's built-in AI search.** Every search setting can be measured and changed one at a time, which is how the fixes above were found. The cost is more code to maintain.
 - **Haiku, not Opus.** On the same questions the two score level within noise, and Haiku is faster and far cheaper per answer.
 - **A $2 daily spending cap.** Each question reserves its worst-case cost before any search runs, so a burst of visitors can't overspend. When the day's budget is used up, new questions are refused until the next day.
-- **Two graders, and a human check still to come.** The first grader reads only the answer; the second also reads the cited passages. They disagree by a few points in both directions (95% and 93% on the 30 questions), so both are shown.
+- **Two graders, checked against a person.** The first grader reads only the answer; the second also reads the cited passages. They disagree by a few points in both directions (95% and 93% on the 30 questions), so both are shown. Both matched a person's grades on 30 answers, with the limits noted above.
 - **10 passages, not 16.** Sending 16 fixed one more test question, but a gain on the very question that suggested the change is the kind of tuning a held-out set can't confirm.
 
 ## Cost protection

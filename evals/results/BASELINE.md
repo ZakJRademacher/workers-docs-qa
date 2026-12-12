@@ -44,7 +44,7 @@ Measured cost of these three runs: **$2.48** (Opus $2.09, Haiku $0.26, control $
 
 ## Judge check against a human
 
-Pending. `opus-k8/HAND-GRADE.md` holds rep 0 of all 30 Opus answers without the judge's verdicts, for Zak to grade blind. `npx tsx evals/agreement.ts` then reports the agreement. Below 90% on clear-cut cases means the rubric is fixed before anything is tuned on these numbers.
+Done 2026-12-12, after the tuning in PHASE3. `opus-k8/HAND-GRADE.md` holds rep 0 of all 30 Opus answers, graded by a person without the judge's verdicts on the sheet. The judge gave the same grade on all 30 (`opus-k8/agreement.json`, from `npx tsx evals/agreement.ts`). Details and limits: [PHASE5A.md](PHASE5A.md).
 
 One case to watch: on q28 rep 0 the judge's reason says the answer "contradicts the key fact" but its verdict is partial, and the rubric says a contradiction means wrong.
 

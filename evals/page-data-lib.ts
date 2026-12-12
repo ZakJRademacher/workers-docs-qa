@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { agreement, parseHandGrade } from "./hand-grade-lib";
 
 export interface Interval {
   value: number;
@@ -64,11 +65,15 @@ export interface PageInput {
   /** Rows are needed only for the live run. */
   rows: Record<string, RunRows>;
   config: { DAILY_CAP_USD: string; RETRIEVAL_K: string };
+  /** Both graders against the blind human grades of HUMAN_RUN, rep 0. */
+  human: { n: number; exactV1: number; exactV2: number; wrong: number };
 }
 
 export const LIVE_RUN = "haiku-prompt-v3";
 export const HAIKU_RUN = "haiku-final";
 export const OPUS_RUN = "opus-final";
+/** The run whose answers a person graded (HAND-GRADE.md). */
+export const HUMAN_RUN = "opus-k8";
 export const ATTACKS_BEFORE = "attacks-haiku";
 export const ATTACKS_AFTER = "attacks-haiku-v3";
 export const GRADER_LABELS = ["Grader 1 (reads the answer)", "Grader 2 (also reads the sources)"];
@@ -193,6 +198,12 @@ export function buildPageData(input: PageInput): PageData {
     return { id, text };
   });
 
+  // The story says both graders matched on every answer and none was graded wrong.
+  const h = input.human;
+  if (!(h.n > 0 && h.exactV1 === 1 && h.exactV2 === 1 && h.wrong === 0)) {
+    throw new Error(`The grades no longer back the story's human check wording: ${JSON.stringify(h)}`);
+  }
+
   const values: Record<string, string> = {
     haikuCost: "$" + haiku.costUsd.toFixed(4),
     opusCost: "$" + opus.costUsd.toFixed(4),
@@ -200,6 +211,7 @@ export function buildPageData(input: PageInput): PageData {
     opusLatency: opus.latencyP50S.toFixed(1) + " s",
     dailyCap: "$" + input.config.DAILY_CAP_USD,
     k: input.config.RETRIEVAL_K,
+    humanN: String(h.n),
   };
   const tradeoffs = story.tradeoffs.map((t) => ({ title: fill(t.title, values), text: fill(t.text, values) }));
 
@@ -271,6 +283,19 @@ export function loadPageInput(root: string): PageInput {
   const rows = {
     [LIVE_RUN]: { results: readJsonl(join(liveDir, "results.jsonl")), grades2: readJsonl(join(liveDir, "grades-v2.jsonl")) },
   };
+  const humanDir = join(root, "evals/results", HUMAN_RUN);
+  const grades = parseHandGrade(readFileSync(join(humanDir, "HAND-GRADE.md"), "utf8"));
+  const verdicts = (file: string) =>
+    new Map<string, string>(readJsonl(join(humanDir, file)).filter((r) => r.rep === 0).map((r) => [r.prompt_id, r.judge.verdict]));
+  const a1 = agreement(grades, verdicts("results.jsonl"));
+  const a2 = agreement(grades, verdicts("grades-v2.jsonl"));
+  if (a1.n !== grades.size || a2.n !== grades.size) throw new Error("A hand-graded answer has no grader verdict");
+  const human = {
+    n: grades.size,
+    exactV1: a1.exact,
+    exactV2: a2.exact,
+    wrong: [...grades.values()].filter((g) => g.grade === "wrong").length,
+  };
   const vars = parseJsonc(readFileSync(join(root, "wrangler.jsonc"), "utf8")).vars;
-  return { story, summaries, rows, config: { DAILY_CAP_USD: String(vars.DAILY_CAP_USD), RETRIEVAL_K: String(vars.RETRIEVAL_K) } };
+  return { story, summaries, rows, config: { DAILY_CAP_USD: String(vars.DAILY_CAP_USD), RETRIEVAL_K: String(vars.RETRIEVAL_K) }, human };
 }
