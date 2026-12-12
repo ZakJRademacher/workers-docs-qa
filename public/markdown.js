@@ -513,6 +513,24 @@ export function cleanQuote(text) {
 }
 
 /**
+ * A docs heading as nodes for a source title. The title is itself a link, so
+ * a link inside it keeps only its label; code spans become code elements.
+ * @param {string} text
+ * @returns {MdNode[]}
+ */
+export function titleNodes(text) {
+  /** @type {MdNode[]} */
+  const out = [];
+  const flat = String(text).replace(/\[([^\[\]]*)\]\([^()\s]*\)/g, "$1");
+  // split keeps the captured code text at the odd positions.
+  flat.split(/`([^`\n]+)`/).forEach((s, i) => {
+    if (i % 2) push(out, { tag: "code", children: [s] });
+    else push(out, s.replace(/<\/?[a-zA-Z][^<>]*>/g, "").replace(/\\([*_`[\]<>#\\])/g, "$1"));
+  });
+  return out;
+}
+
+/**
  * Cut quoted text at a line boundary. A table always keeps its header and
  * separator rows.
  * @param {string} text

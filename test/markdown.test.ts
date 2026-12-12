@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanQuote, clipQuote, makeScrollable, MARK_CLOSE, MARK_OPEN, renderMarkdown, toDom, withMarkers } from "../public/markdown.js";
+import { cleanQuote, clipQuote, makeScrollable, MARK_CLOSE, MARK_OPEN, renderMarkdown, titleNodes, toDom, withMarkers } from "../public/markdown.js";
 
 const t = (tag: string, children: unknown[], attrs?: Record<string, string>) =>
   attrs ? { tag, attrs, children } : { tag, children };
@@ -309,6 +309,31 @@ describe("cleanQuote", () => {
     const t = performance.now();
     cleanQuote(input);
     expect(performance.now() - t).toBeLessThan(BUDGET_MS);
+  });
+});
+
+describe("titleNodes", () => {
+  const code = (s: string) => ({ tag: "code", children: [s] });
+  it("shows code spans as code, without backticks", () => {
+    expect(titleNodes("Context (ctx) › `waitUntil`")).toEqual(["Context (ctx) › ", code("waitUntil")]);
+  });
+  it("keeps only the label of a link, because the title is already a link", () => {
+    expect(titleNodes("Via the [Wrangler configuration file](/workers/wrangler/configuration/)")).toEqual(["Via the Wrangler configuration file"]);
+    expect(titleNodes("SQL API › [`kv_delete`](/x/#delete)")).toEqual(["SQL API › ", code("kv_delete")]);
+  });
+  it("drops tags and escapes outside code, and leaves code alone", () => {
+    expect(titleNodes("`WorkerCode` › <code>globalOutbound</code>")).toEqual([code("WorkerCode"), " › globalOutbound"]);
+    expect(titleNodes("with \\*.workers.dev")).toEqual(["with *.workers.dev"]);
+    expect(titleNodes("`env.<BINDING>`")).toEqual([code("env.<BINDING>")]);
+  });
+  it("leaves plain titles and lone backticks as they are", () => {
+    expect(titleNodes("Limits & pricing")).toEqual(["Limits & pricing"]);
+    expect(titleNodes("a ` b")).toEqual(["a ` b"]);
+  });
+  it("stays fast on hostile input", () => {
+    const t0 = performance.now();
+    for (const s of ["[", "`", "<a", "[x](", "\\"]) titleNodes(s.repeat(30000));
+    expect(performance.now() - t0).toBeLessThan(2000);
   });
 });
 

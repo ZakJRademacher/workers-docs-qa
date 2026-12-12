@@ -1,4 +1,4 @@
-import { renderMarkdown, toDom, withMarkers, clipQuote, cleanQuote, makeScrollable } from "/markdown.js";
+import { renderMarkdown, titleNodes, toDom, withMarkers, clipQuote, cleanQuote, makeScrollable } from "/markdown.js";
 import { mountEvalSections } from "/eval-section.js";
 
 const form = document.getElementById("form");
@@ -71,7 +71,7 @@ function renderSources(sources) {
       title.target = "_blank";
       title.rel = "noopener noreferrer";
     }
-    title.textContent = s.title;
+    title.append(toDom(titleNodes(s.title), document));
     li.append(title);
     if (s.quotes && s.quotes.length > 0) {
       const clip = clipQuote(cleanQuote(String(s.quotes[0])));
