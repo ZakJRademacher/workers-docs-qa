@@ -1,4 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
+import { longDate } from "../ingest/refresh-lib";
+import { FIRST_DOCS_DATE } from "./corpus";
 import { join } from "node:path";
 import { agreement, parseHandGrade } from "./hand-grade-lib";
 
@@ -15,6 +17,7 @@ export interface ModelFigures {
 }
 export interface PageData {
   run: string;
+  docsDate: string;
   questions: number;
   repeats: number;
   headline: { correctV1: number; correctV2: number; graders: { label: string; strict: Interval }[] };
@@ -67,6 +70,8 @@ export interface PageInput {
   config: { DAILY_CAP_USD: string; RETRIEVAL_K: string };
   /** Both graders against the blind human grades of HUMAN_RUN, rep 0. */
   human: { n: number; exactV1: number; exactV2: number; wrong: number };
+  /** Which docs the live run used. Runs saved before answers reported their docs version have neither field. */
+  docs: { docs?: string; docsDate?: string };
 }
 
 export const LIVE_RUN = "haiku-prompt-v3";
@@ -215,8 +220,11 @@ export function buildPageData(input: PageInput): PageData {
   };
   const tradeoffs = story.tradeoffs.map((t) => ({ title: fill(t.title, values), text: fill(t.text, values) }));
 
+  if (input.docs.docs && !input.docs.docsDate) throw new Error(`${LIVE_RUN} names its docs version but has no docs date`);
+
   return {
     run: LIVE_RUN,
+    docsDate: longDate(input.docs.docsDate ?? FIRST_DOCS_DATE),
     questions: num(live1.counts?.cases, "cases"),
     repeats: num(live1.counts?.rows, "rows") / num(live1.counts?.cases, "cases"),
     headline: {
@@ -283,6 +291,7 @@ export function loadPageInput(root: string): PageInput {
   const rows = {
     [LIVE_RUN]: { results: readJsonl(join(liveDir, "results.jsonl")), grades2: readJsonl(join(liveDir, "grades-v2.jsonl")) },
   };
+  const docs = readJson(join(liveDir, "config.json")) as PageInput["docs"];
   const humanDir = join(root, "evals/results", HUMAN_RUN);
   const grades = parseHandGrade(readFileSync(join(humanDir, "HAND-GRADE.md"), "utf8"));
   const verdicts = (file: string) =>
@@ -297,5 +306,5 @@ export function loadPageInput(root: string): PageInput {
     wrong: [...grades.values()].filter((g) => g.grade === "wrong").length,
   };
   const vars = parseJsonc(readFileSync(join(root, "wrangler.jsonc"), "utf8")).vars;
-  return { story, summaries, rows, config: { DAILY_CAP_USD: String(vars.DAILY_CAP_USD), RETRIEVAL_K: String(vars.RETRIEVAL_K) }, human };
+  return { story, summaries, rows, config: { DAILY_CAP_USD: String(vars.DAILY_CAP_USD), RETRIEVAL_K: String(vars.RETRIEVAL_K) }, human, docs };
 }

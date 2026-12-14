@@ -68,7 +68,7 @@ export function buildEvalNodes(d) {
   const cell = (/** @type {string | Node[]} */ t) => el("td", typeof t === "string" ? [t] : t);
   const how = [
     el("p", [
-      `On ${d.questions} test questions, each asked ${d.repeats} times, ${pct(g2.strict.value)} of answers were fully correct. With ${d.questions * d.repeats} answers that figure is fuzzy, so here it is with its likely range under two different graders.`,
+      `On ${d.questions} test questions, each asked ${d.repeats} times, ${pct(g2.strict.value)} of answers were fully correct. With ${d.questions * d.repeats} answers that figure is fuzzy, so here it is with its likely range under two different graders. Scored on the docs as of ${d.docsDate}.`,
     ]),
     el(
       "div",

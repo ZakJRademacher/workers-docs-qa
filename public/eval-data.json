@@ -1,5 +1,6 @@
 {
   "run": "haiku-prompt-v3",
+  "docsDate": "9 December 2026",
   "questions": 30,
   "repeats": 2,
   "headline": {

@@ -38,6 +38,9 @@ describe("buildEvalNodes", () => {
     expect(howText).toContain("On 30 test questions, each asked 2 times, 87% of answers");
     expect(howText).toContain("Grader 2 (also reads the sources): 87%, likely between 70% and 95%");
   });
+  it("says which copy of the docs the scores come from", () => {
+    expect(howText).toContain("Scored on the docs as of 9 December 2026.");
+  });
   it("shows figures", () => {
     expect(howText).toContain("235 citations");
     expect(howText).toContain("$0.0008");

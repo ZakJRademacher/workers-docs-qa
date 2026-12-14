@@ -45,6 +45,15 @@ describe("page data", () => {
     expect(JSON.stringify(d)).not.toContain("still to come");
   });
 
+  it("dates the docs the live run was scored on", () => {
+    expect(buildPageData(loadPageInput(root)).docsDate).toBe("9 December 2026");
+    const b = fresh();
+    b.docs = { docs: "b".repeat(40), docsDate: "2026-12-14T17:00:00Z" };
+    expect(buildPageData(b).docsDate).toBe("14 December 2026");
+    b.docs = { docs: "b".repeat(40) };
+    expect(() => buildPageData(b)).toThrow(/docs date/);
+  });
+
   it("throws when the grades no longer back the human-check wording", () => {
     const a = fresh();
     a.human.exactV2 = 0.9;

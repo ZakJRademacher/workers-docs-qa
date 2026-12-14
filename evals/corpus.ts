@@ -6,6 +6,8 @@ import type { DocsVersion } from "../ingest/refresh-lib";
 /** Runs saved before answers reported their docs version all used this commit. */
 export const FIRST_DOCS_COMMIT = "ae1044c99e65fb32bd1c3d7f32dd8aacb1013ced";
 
+export const FIRST_DOCS_DATE = "2026-12-09T21:35:49Z";
+
 /** `--data <dir>`: which copy of the docs to check against. `data` is the live copy; `data/next` is the one being tested. */
 export function dataDir(args = process.argv.slice(2)): string {
   const i = args.indexOf("--data");

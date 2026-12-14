@@ -36,7 +36,7 @@ const url = opt("url", "http://localhost:8787")!;
 const concurrency = Number(opt("concurrency", "3"));
 const timeoutS = Number(opt("timeout-s", "120"));
 const only = opt("cases")?.split(",");
-const docsCommit = loadManifest(dataDir()).commit;
+const { commit: docsCommit, committedAt: docsDate } = loadManifest(dataDir());
 
 const dir = `evals/results/${variant}`;
 const resultsPath = `${dir}/results.jsonl`;
@@ -114,7 +114,7 @@ async function runTask(t: Task): Promise<void> {
   if (!synthetic) {
     if (!firstConfig && answer.config) {
       firstConfig = answer.config;
-      writeFileSync(configPath, JSON.stringify(firstConfig, null, 2));
+      writeFileSync(configPath, JSON.stringify({ ...firstConfig, docsDate }, null, 2));
     } else if (configMismatch(firstConfig, answer.config)) {
       measured += costUsd(answer.model, answer.usage);
       return logError(t, "config_mismatch", `run config ${JSON.stringify(firstConfig)}, got ${JSON.stringify(answer.config)}`, retries);
