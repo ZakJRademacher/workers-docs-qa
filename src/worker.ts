@@ -19,6 +19,8 @@ export interface Env {
   RETRIEVAL_MODE?: string;
   RETRIEVAL_DEDUPE?: string;
   RETRIEVAL_RRF_K?: string;
+  /** The cloudflare-docs commit this index was built from. Reported with each answer, so an eval run proves which docs it used. */
+  DOCS_COMMIT?: string;
   INGEST_ENABLED?: string;
   DEBUG_RETRIEVE?: string;
 }

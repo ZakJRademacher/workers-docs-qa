@@ -1,10 +1,8 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { loadCases, validateCases, pageUrl, type EvalCase } from "./cases";
+import { dataDir, loadChunks } from "./corpus";
 
-const chunks = readFileSync("data/chunks.jsonl", "utf8")
-  .split("\n")
-  .filter((l) => l.trim())
-  .map((l) => JSON.parse(l) as { url: string; text: string });
+const chunks = loadChunks(dataDir()); // --data data/next checks the key against docs that aren't live yet
 const known = new Set(chunks.map((c) => pageUrl(c.url)));
 const cases = loadCases();
 const errors = validateCases(cases, known, chunks);

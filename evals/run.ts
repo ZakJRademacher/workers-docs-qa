@@ -1,11 +1,12 @@
 // Eval runner. Costs real money: prints a projection first and refuses past the $30 budget.
 // npx tsx evals/run.ts --variant <name> (--expect-model <id> | --oracle | --null) [--split dev|holdout|all] [--reps 2]
-//   [--oracle|--null: grade synthetic answers, no app call] [--url http://localhost:8787] [--concurrency 3] [--timeout-s 120] [--cases q01,q02] [--dry-run] [--yes]
+//   [--oracle|--null: grade synthetic answers, no app call] [--url http://localhost:8787] [--concurrency 3] [--timeout-s 120] [--cases q01,q02] [--dry-run] [--yes] [--data data/next]
 import Anthropic from "@anthropic-ai/sdk";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import type { RunConfig } from "../src/types";
 import { createInterface } from "node:readline/promises";
 import { loadCases } from "./cases";
+import { dataDir, loadManifest } from "./corpus";
 import { answerText, grade, judge } from "./grade";
 import { costUsd } from "./prices";
 import { AskError, askStream, checkBudget, configMismatch, estimateCost, failedAttemptCost, modelMatches, rowKey, selectPending, syntheticAnswer, type SyntheticMode, type Task } from "./run-lib";
@@ -35,6 +36,7 @@ const url = opt("url", "http://localhost:8787")!;
 const concurrency = Number(opt("concurrency", "3"));
 const timeoutS = Number(opt("timeout-s", "120"));
 const only = opt("cases")?.split(",");
+const docsCommit = loadManifest(dataDir()).commit;
 
 const dir = `evals/results/${variant}`;
 const resultsPath = `${dir}/results.jsonl`;
@@ -101,6 +103,13 @@ async function runTask(t: Task): Promise<void> {
   if (!synthetic && !modelMatches(answer.model, expectModel!)) {
     try { measured += costUsd(answer.model, answer.usage); } catch { /* unknown model: not priced */ }
     return logError(t, "model_mismatch", `expected ${expectModel}, got ${answer.model}`, retries);
+  }
+  if (!synthetic && answer.config?.docs !== docsCommit) {
+    // Every later answer would be wrong the same way, so stop before paying for them.
+    measured += costUsd(answer.model, answer.usage);
+    flush(`run ${variant} stopped: wrong docs version`);
+    console.error(`the server uses docs ${answer.config?.docs ?? "(not reported)"}, but ${dataDir()} holds ${docsCommit}. Nothing more was run.`);
+    process.exit(1);
   }
   if (!synthetic) {
     if (!firstConfig && answer.config) {

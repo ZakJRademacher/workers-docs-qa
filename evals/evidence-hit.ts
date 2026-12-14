@@ -1,10 +1,16 @@
-// npx tsx evals/evidence-hit.ts <variant>...  -> share of answerable rows where a retrieved chunk contains one of the case's supporting quotes.
-import { readFileSync } from "node:fs";
+// npx tsx evals/evidence-hit.ts <variant>... [--data <dir>]  -> share of answerable rows where a retrieved chunk contains one of the case's supporting quotes.
+import { existsSync, readFileSync } from "node:fs";
 import { loadCases } from "./cases";
+import { assertSameDocs, dataDir, loadChunks, loadManifest } from "./corpus";
 import { evidenceHit, factCoverage } from "./evidence";
-const chunks = readFileSync("data/chunks.jsonl", "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l) as { id: string; url: string; text: string });
+const dir = dataDir();
+const chunks = loadChunks(dir);
+const docs = loadManifest(dir).commit;
 const cases = new Map(loadCases().map(c => [c.id, c]));
-for (const v of process.argv.slice(2)) {
+const args = process.argv.slice(2);
+for (const v of args.filter((a, i) => a !== "--data" && args[i - 1] !== "--data")) {
+  const configPath = `evals/results/${v}/config.json`;
+  assertSameDocs(`run ${v}`, existsSync(configPath) ? JSON.parse(readFileSync(configPath, "utf8")).docs : undefined, dir, docs);
   const rows = readFileSync(`evals/results/${v}/results.jsonl`, "utf8").split("\n").filter(Boolean).map(l => JSON.parse(l));
   let n = 0, hit = 0, all = 0, noIds = false; const miss: string[] = [], allMiss: string[] = [];
   for (const r of rows) {

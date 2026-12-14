@@ -5,3 +5,5 @@ node_modules/
 data/chunks.jsonl
 
 evals/results/.paid-run.lock
+data/next/
+wrangler.next.jsonc

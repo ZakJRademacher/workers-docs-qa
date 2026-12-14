@@ -1,7 +1,8 @@
 // Free retrieval-only check: no answer model, no judge, no Anthropic calls. Needs a dev server with DEBUG_RETRIEVE=true.
-// npx tsx evals/retrieval.ts --variant <name> [--split dev|holdout|all] [--url http://localhost:8792] [--k <n>] [--mode vector|hybrid] [--dedupe true|false] [--rrf-k <1-200>]
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+// npx tsx evals/retrieval.ts --variant <name> [--split dev|holdout|all] [--url http://localhost:8792] [--k <n>] [--mode vector|hybrid] [--dedupe true|false] [--rrf-k <1-200>] [--data data/next]
+import { mkdirSync, writeFileSync } from "node:fs";
 import { loadCases, pageUrl } from "./cases";
+import { assertSameDocs, dataDir, loadChunks, loadManifest } from "./corpus";
 import { evidenceHit, factCoverage } from "./evidence";
 
 const args = process.argv.slice(2);
@@ -19,10 +20,12 @@ if (opt("mode") !== undefined) overrides.mode = opt("mode");
 if (opt("rrf-k") !== undefined) overrides.rrfK = Number(opt("rrf-k"));
 if (opt("dedupe") !== undefined) overrides.dedupe = opt("dedupe") === "true";
 
-const chunks = readFileSync("data/chunks.jsonl", "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as { id: string; url: string; text: string });
+const dir = dataDir();
+const chunks = loadChunks(dir);
+const docs = loadManifest(dir).commit;
 const cases = loadCases().filter((c) => !c.should_decline && (split === "all" || c.split === split));
 
-let config: unknown;
+let config: { docs?: string } | undefined;
 const rows: { id: string; retrieval_hit: number; evidence_hit: number; facts_covered: number; facts_checkable: number; all_facts: number; retrieved: { id?: string; url: string }[] }[] = [];
 for (const c of cases) {
   const res = await fetch(`${url}/api/retrieve`, {
@@ -30,7 +33,8 @@ for (const c of cases) {
     body: JSON.stringify({ question: c.question, ...(Object.keys(overrides).length ? { config: overrides } : {}) }),
   });
   if (!res.ok) { console.error(`${c.id}: HTTP ${res.status} (is the server running with DEBUG_RETRIEVE=true?)`); process.exit(1); }
-  const body = (await res.json()) as { config: unknown; retrieved: { id?: string; url: string }[] };
+  const body = (await res.json()) as { config: { docs?: string }; retrieved: { id?: string; url: string }[] };
+  assertSameDocs("the server", body.config.docs, dir, docs);
   const got = body.retrieved.map((r) => ({ id: r.id, url: r.url }));
   const urls = got.map((r) => r.url);
   const expected = new Set(c.expected_sources.map(pageUrl));

@@ -46,7 +46,7 @@ export function selectPending(cases: EvalCase[], reps: number, done: Set<string>
 export function configMismatch(first: RunConfig | undefined, got: RunConfig | undefined): boolean {
   if (!first) return false;
   if (!got) return true;
-  return first.k !== got.k || first.mode !== got.mode || first.dedupe !== got.dedupe || first.effort !== got.effort || (first.rrfK ?? 60) !== (got.rrfK ?? 60);
+  return first.k !== got.k || first.mode !== got.mode || first.dedupe !== got.dedupe || first.effort !== got.effort || (first.rrfK ?? 60) !== (got.rrfK ?? 60) || first.docs !== got.docs;
 }
 
 // ---- cost ----

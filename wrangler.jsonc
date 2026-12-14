@@ -24,6 +24,7 @@
   ],
   "observability": { "enabled": true },
   "vars": {
+    "DOCS_COMMIT": "ae1044c99e65fb32bd1c3d7f32dd8aacb1013ced",
     "ANSWER_MODEL": "claude-haiku-5-5",
     "ANSWER_EFFORT": "low",
     "RETRIEVAL_K": "10",

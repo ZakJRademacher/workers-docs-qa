@@ -41,13 +41,14 @@ export function parseRrfK(raw: string | undefined): number {
 }
 
 /** The run settings, read from Wrangler vars. Recorded on every answer. */
-export function parseConfig(env: Pick<Env, "RETRIEVAL_K" | "RETRIEVAL_MODE" | "RETRIEVAL_DEDUPE" | "RETRIEVAL_RRF_K" | "ANSWER_EFFORT">): RunConfig {
+export function parseConfig(env: Pick<Env, "RETRIEVAL_K" | "RETRIEVAL_MODE" | "RETRIEVAL_DEDUPE" | "RETRIEVAL_RRF_K" | "ANSWER_EFFORT" | "DOCS_COMMIT">): RunConfig {
   return {
     k: parseK(env.RETRIEVAL_K),
     mode: env.RETRIEVAL_MODE === "hybrid" ? "hybrid" : "vector",
     dedupe: env.RETRIEVAL_DEDUPE === "true",
     effort: effectiveEffort(env.ANSWER_EFFORT),
     rrfK: parseRrfK(env.RETRIEVAL_RRF_K),
+    ...(env.DOCS_COMMIT ? { docs: env.DOCS_COMMIT } : {}),
   };
 }
 
