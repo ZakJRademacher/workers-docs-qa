@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "Why isn't my response with a Set-Cookie header being stored by cache.put(), and how can I work around it?"
+  },
+  {
+    "role": "assistant",
+    "content": "Responses with `Set-Cookie` headers are never stored by `cache.put()`. This is because it sometimes indicates that the response contains unique data.\n\nThere are two documented workarounds:\n\n- **Delete the header.** To store a response with a `Set-Cookie` header, either delete that header or set `Cache-Control: private=Set-Cookie` on the response before calling `cache.put()`.\n- **Use a `Cache-Control` directive.** The Workers caching docs say that the `Set-Cookie` is stripped from the cached copy when `Cache-Control` includes `private=\"set-cookie\"` or `no-cache=\"set-cookie\"`.\n\nDeleting the header is the simpler choice if the cookie isn't needed on cached responses. If a visitor's cookie is needed, a `Cache-Control` directive keeps the header on the live response while the cached copy omits it."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/cache/#put",
+      "https://developers.cloudflare.com/workers/runtime-apis/cache/#headers",
+      "https://developers.cloudflare.com/workers/cache/configuration/#automatic-bypass-conditions",
+      "https://developers.cloudflare.com/workers/runtime-apis/headers/#set-cookie-handling",
+      "https://developers.cloudflare.com/workers/runtime-apis/cache/#errors",
+      "https://developers.cloudflare.com/workers/cache/debugging/#my-worker-runs-on-every-request",
+      "https://developers.cloudflare.com/workers/cache/cache-keys/#what-goes-into-the-cache-key",
+      "https://developers.cloudflare.com/workers/runtime-apis/cache/#invalid-parameters",
+      "https://developers.cloudflare.com/workers/cache/purge/#invalidate-cached-responses",
+      "https://developers.cloudflare.com/workers/cache/debugging/#my-cache-never-updates-after-content-changes"
+    ]
+  }
+]

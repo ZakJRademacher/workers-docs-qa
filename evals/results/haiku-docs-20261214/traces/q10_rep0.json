@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "How do I make my Worker present a client certificate when it calls a backend that requires mTLS?"
+  },
+  {
+    "role": "assistant",
+    "content": "Here's how to set this up, based on the Workers docs:\n\n1. **Upload the certificate and key.** Use the Wrangler command with separate files: `npx wrangler mtls-certificate upload --cert cert.pem --key key.pem --name my-origin-cert`. The certificate and private key must be in separate (typically `.pem`) files when uploading. Your account needs the right permissions: the `wrangler mtls-certificate upload` command requires the [SSL and Certificates Edit API token scope], which is set automatically if you are using the OAuth flow triggered by `wrangler login`.\n\n2. **Add a binding to your Wrangler config.** To create a binding to an mTLS certificate for your Worker, assign an array of objects with the following shape to the `mtls_certificates` key. For example:\n\n```jsonc\n{\n\t\"mtls_certificates\": [\n\t\t{\n\t\t\t\"binding\": \"MY_CERT\",\n\t\t\t\"certificate_id\": \"<CERTIFICATE_ID>\"\n\t\t}\n\t]\n}\n```\n\nCertificate IDs are displayed after uploading, and can also be viewed with the command `wrangler mtls-certificate list`.\n\n3. **Call the backend with the binding's `fetch()`.** Adding an mTLS certificate binding includes a variable in the Worker's environment on which the `fetch()` method is available. This `fetch()` method uses the standard [Fetch](/workers/runtime-apis/fetch/) API and has the exact same signature as the global `fetch`, but always presents the client certificate when establishing the TLS connection.\n\nSo in your handler, you would call something like `env.MY_CERT.fetch(\"https://your-origin.example.com/...\")` instead of the global `fetch`.\n\n**Important limitation:** Currently, mTLS for Workers cannot be used for requests made to a service that is a proxied zone on Cloudflare. If your Worker presents a client certificate to a service proxied by Cloudflare, Cloudflare will return a `520` error."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/mTLS/",
+      "https://developers.cloudflare.com/workers/wrangler/commands/certificates/#mtls-certificate",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#mtls-certificates",
+      "https://developers.cloudflare.com/workers/runtime-apis/bindings/mTLS/",
+      "https://developers.cloudflare.com/workers/wrangler/commands/certificates/#cert",
+      "https://developers.cloudflare.com/workers/wrangler/commands/certificates/",
+      "https://developers.cloudflare.com/workers/configuration/integrations/external-services/#authentication",
+      "https://developers.cloudflare.com/workers/configuration/integrations/apis/#authentication",
+      "https://developers.cloudflare.com/workers/local-development/#mtlsworkerswranglerconfigurationmtls-certificates",
+      "https://developers.cloudflare.com/workers/databases/connecting-to-databases/#authentication"
+    ]
+  }
+]

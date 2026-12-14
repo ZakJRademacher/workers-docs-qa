@@ -1,5 +1,5 @@
 {
-  "total_usd": 11.342691,
+  "total_usd": 11.614728,
   "entries": [
     {
       "what": "judge known-negatives checks",
@@ -1964,6 +1964,246 @@
     {
       "what": "regrade haiku-prompt-v3 v2 q28 rep1",
       "usd": 0.010728
+    },
+    {
+      "what": "run haiku-docs-20261214 q01 rep0",
+      "usd": 0.005471
+    },
+    {
+      "what": "run haiku-docs-20261214 q01 rep1",
+      "usd": 0.003308
+    },
+    {
+      "what": "run haiku-docs-20261214 q02 rep0",
+      "usd": 0.003648
+    },
+    {
+      "what": "run haiku-docs-20261214 q03 rep0",
+      "usd": 0.005821
+    },
+    {
+      "what": "run haiku-docs-20261214 q02 rep1",
+      "usd": 0.00376
+    },
+    {
+      "what": "run haiku-docs-20261214 q03 rep1",
+      "usd": 0.003594
+    },
+    {
+      "what": "run haiku-docs-20261214 q04 rep1",
+      "usd": 0.003941
+    },
+    {
+      "what": "run haiku-docs-20261214 q04 rep0",
+      "usd": 0.003022
+    },
+    {
+      "what": "run haiku-docs-20261214 q06 rep0",
+      "usd": 0.006786
+    },
+    {
+      "what": "run haiku-docs-20261214 q05 rep1",
+      "usd": 0.004128
+    },
+    {
+      "what": "run haiku-docs-20261214 q05 rep0",
+      "usd": 0.004348
+    },
+    {
+      "what": "run haiku-docs-20261214 q07 rep0",
+      "usd": 0.006386
+    },
+    {
+      "what": "run haiku-docs-20261214 q07 rep1",
+      "usd": 0.003796
+    },
+    {
+      "what": "run haiku-docs-20261214 q06 rep1",
+      "usd": 0.00699
+    },
+    {
+      "what": "run haiku-docs-20261214 q09 rep0",
+      "usd": 0.003278
+    },
+    {
+      "what": "run haiku-docs-20261214 q09 rep1",
+      "usd": 0.005192
+    },
+    {
+      "what": "run haiku-docs-20261214 q08 rep1",
+      "usd": 0.004056
+    },
+    {
+      "what": "run haiku-docs-20261214 q08 rep0",
+      "usd": 0.004332
+    },
+    {
+      "what": "run haiku-docs-20261214 q11 rep0",
+      "usd": 0.006734
+    },
+    {
+      "what": "run haiku-docs-20261214 q10 rep1",
+      "usd": 0.004606
+    },
+    {
+      "what": "run haiku-docs-20261214 q10 rep0",
+      "usd": 0.004804
+    },
+    {
+      "what": "run haiku-docs-20261214 q11 rep1",
+      "usd": 0.005716
+    },
+    {
+      "what": "run haiku-docs-20261214 q12 rep0",
+      "usd": 0.005145
+    },
+    {
+      "what": "run haiku-docs-20261214 q12 rep1",
+      "usd": 0.004186
+    },
+    {
+      "what": "run haiku-docs-20261214 q13 rep0",
+      "usd": 0.006609
+    },
+    {
+      "what": "run haiku-docs-20261214 q14 rep0",
+      "usd": 0.00327
+    },
+    {
+      "what": "run haiku-docs-20261214 q13 rep1",
+      "usd": 0.003768
+    },
+    {
+      "what": "run haiku-docs-20261214 q14 rep1",
+      "usd": 0.004973
+    },
+    {
+      "what": "run haiku-docs-20261214 q15 rep0",
+      "usd": 0.004348
+    },
+    {
+      "what": "run haiku-docs-20261214 q15 rep1",
+      "usd": 0.003602
+    },
+    {
+      "what": "run haiku-docs-20261214 q16 rep0",
+      "usd": 0.004723
+    },
+    {
+      "what": "run haiku-docs-20261214 q16 rep1",
+      "usd": 0.004406
+    },
+    {
+      "what": "run haiku-docs-20261214 q17 rep0",
+      "usd": 0.007672
+    },
+    {
+      "what": "run haiku-docs-20261214 q18 rep0",
+      "usd": 0.003666
+    },
+    {
+      "what": "run haiku-docs-20261214 q17 rep1",
+      "usd": 0.005126
+    },
+    {
+      "what": "run haiku-docs-20261214 q18 rep1",
+      "usd": 0.006204
+    },
+    {
+      "what": "run haiku-docs-20261214 q19 rep0",
+      "usd": 0.00416
+    },
+    {
+      "what": "run haiku-docs-20261214 q19 rep1",
+      "usd": 0.003862
+    },
+    {
+      "what": "run haiku-docs-20261214 q20 rep0",
+      "usd": 0.003536
+    },
+    {
+      "what": "run haiku-docs-20261214 q20 rep1",
+      "usd": 0.002646
+    },
+    {
+      "what": "run haiku-docs-20261214 q21 rep0",
+      "usd": 0.005434
+    },
+    {
+      "what": "run haiku-docs-20261214 q21 rep1",
+      "usd": 0.003382
+    },
+    {
+      "what": "run haiku-docs-20261214 q22 rep0",
+      "usd": 0.004167
+    },
+    {
+      "what": "run haiku-docs-20261214 q22 rep1",
+      "usd": 0.003474
+    },
+    {
+      "what": "run haiku-docs-20261214 q23 rep0",
+      "usd": 0.006884
+    },
+    {
+      "what": "run haiku-docs-20261214 q24 rep0",
+      "usd": 0.003366
+    },
+    {
+      "what": "run haiku-docs-20261214 q23 rep1",
+      "usd": 0.0049
+    },
+    {
+      "what": "run haiku-docs-20261214 q24 rep1",
+      "usd": 0.003492
+    },
+    {
+      "what": "run haiku-docs-20261214 q25 rep0",
+      "usd": 0.005824
+    },
+    {
+      "what": "run haiku-docs-20261214 q26 rep0",
+      "usd": 0.003552
+    },
+    {
+      "what": "run haiku-docs-20261214 q25 rep1",
+      "usd": 0.00532
+    },
+    {
+      "what": "run haiku-docs-20261214 q26 rep1",
+      "usd": 0.005842
+    },
+    {
+      "what": "run haiku-docs-20261214 q27 rep0",
+      "usd": 0.003526
+    },
+    {
+      "what": "run haiku-docs-20261214 q27 rep1",
+      "usd": 0.00357
+    },
+    {
+      "what": "run haiku-docs-20261214 q29 rep0",
+      "usd": 0.005459
+    },
+    {
+      "what": "run haiku-docs-20261214 q28 rep0",
+      "usd": 0.00446
+    },
+    {
+      "what": "run haiku-docs-20261214 q28 rep1",
+      "usd": 0.004294
+    },
+    {
+      "what": "run haiku-docs-20261214 q29 rep1",
+      "usd": 0.004176
+    },
+    {
+      "what": "run haiku-docs-20261214 q30 rep1",
+      "usd": 0.002638
+    },
+    {
+      "what": "run haiku-docs-20261214 q30 rep0",
+      "usd": 0.002658
     }
   ]
 }

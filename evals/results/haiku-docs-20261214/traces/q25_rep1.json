@@ -1,0 +1,25 @@
+[
+  {
+    "role": "user",
+    "content": "I started wrangler dev with --persist-to ./my-data. How do I seed a local KV key so my dev server sees it?"
+  },
+  {
+    "role": "assistant",
+    "content": "You need to write the key with a Wrangler KV command that targets local data and uses the same directory as your dev server. The Workers docs I searched show the pattern but not the full `put` command, so I can't give you the exact syntax.\n\n- **Use the same directory:** If you run `wrangler dev --persist-to <DIRECTORY>` to specify a custom location for local data, you must also include the same `--persist-to <DIRECTORY>` when running other Wrangler commands that modify local data (and be sure to include the `--local` flag). In your case, that means `--persist-to ./my-data` plus `--local`.\n- **Target the binding:** The docs show a KV example that sets a key in a local KV namespace, and the binding name comes from your Wrangler config. Other KV commands take the binding the same way, for example `wrangler kv key get --binding MY_KV \"my-key\"`. A `put` should follow the same pattern with `--binding`, the key, and the value.\n- **Use `--remote` only for production:** Each command now uses the `--local` flag by default, and requires an explicit `--remote` flag to query via the API. Adding `--remote` would write to your Cloudflare account instead.\n\nOnce the key is written to `./my-data`, your running dev server should see it, since newly created local resources won't contain any data — you'll need to use Wrangler commands with the `--local` flag to populate them."
+  },
+  {
+    "role": "tool_result",
+    "content": [
+      "https://developers.cloudflare.com/workers/local-development/local-data/#using-wrangler",
+      "https://developers.cloudflare.com/workers/local-development/local-data/#how-it-works",
+      "https://developers.cloudflare.com/workers/wrangler/commands/workers/#dev",
+      "https://developers.cloudflare.com/workers/wrangler/configuration/#kv-namespaces",
+      "https://developers.cloudflare.com/workers/wrangler/migration/update-v3-to-v4/#commands-default-to-local-mode",
+      "https://developers.cloudflare.com/workers/wrangler/migration/v1-to-v2/wrangler-legacy/configuration/#dev",
+      "https://developers.cloudflare.com/workers/wrangler/migration/update-v3-to-v4/#commands-default-to-local-mode",
+      "https://developers.cloudflare.com/workers/tutorials/build-a-jamstack-app/#3-write-data-to-kv",
+      "https://developers.cloudflare.com/workers/wrangler/commands/kv/#kv-key",
+      "https://developers.cloudflare.com/workers/testing/test-server/configure/#reset-the-test-server-between-tests"
+    ]
+  }
+]
