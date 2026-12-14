@@ -18,10 +18,27 @@ function walk(dir: string): string[] {
   return out.sort();
 }
 
-/** Split the docs clone at `repo` into passages and write chunks.jsonl and manifest.json to `outDir`. Refuses unless the clone is at `commit`. */
+const DOCS_PATHS = ["src/content/docs/workers", "src/content/partials"];
+
+/** Make the docs clone if it isn't there, and check out `ref`. Returns the full commit. */
+export function checkoutDocs(repo: string, ref: string): string {
+  const git = (...a: string[]) => execFileSync("git", ["-C", repo, ...a], { encoding: "utf8" }).trim();
+  if (!existsSync(repo)) {
+    execFileSync("git", ["clone", "--filter=blob:none", "--sparse", "https://github.com/cloudflare/cloudflare-docs", repo], { stdio: "inherit" });
+    git("sparse-checkout", "set", ...DOCS_PATHS);
+  }
+  git("fetch", "--quiet", "origin", "production");
+  const commit = git("rev-parse", `${ref}^{commit}`);
+  git("checkout", "--quiet", "--detach", commit);
+  return commit;
+}
+
+/** Split the docs clone at `repo` into passages and write chunks.jsonl and manifest.json to `outDir`. Refuses unless the clone is at `commit` with no local changes. */
 export function buildDocs(repo: string, outDir: string, commit: string) {
   const head = execFileSync("git", ["-C", repo, "rev-parse", "HEAD"], { encoding: "utf8" }).trim();
   if (head !== commit) throw new Error(`Refusing to run: repo is at ${head}, expected ${commit}`);
+  const dirty = execFileSync("git", ["-C", repo, "status", "--porcelain", "--untracked-files=all", "--", ...DOCS_PATHS], { encoding: "utf8" }).trim();
+  if (dirty) throw new Error(`Refusing to run: the docs clone has local changes:\n${dirty}`);
   const committed = execFileSync("git", ["-C", repo, "show", "-s", "--format=%ct", commit], { encoding: "utf8" }).trim();
 
   const docsRoot = join(repo, "src", "content", "docs", "workers");

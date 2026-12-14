@@ -71,6 +71,7 @@ if (!flag("yes")) {
 const client = new Anthropic({ apiKey: readKey(), timeout: 60_000, maxRetries: 0 }); // no in-client retries: a retry after a lost reply is a second bill the ledger never sees (same as src/ask.ts)
 let measured = 0, flushed = 0;
 let okCount = 0, errCount = 0;
+let stopped = false;
 
 // Write the spend since the last flush to the ledger. Called after every row, so a kill loses at most in-flight calls.
 const flush = (what: string) => {
@@ -105,11 +106,11 @@ async function runTask(t: Task): Promise<void> {
     return logError(t, "model_mismatch", `expected ${expectModel}, got ${answer.model}`, retries);
   }
   if (!synthetic && answer.config?.docs !== docsCommit) {
-    // Every later answer would be wrong the same way, so stop before paying for them.
+    // Every later answer would be wrong the same way, so start no more. Calls already in flight finish, so their cost is recorded.
+    stopped = true;
+    process.exitCode = 1;
     measured += costUsd(answer.model, answer.usage);
-    flush(`run ${variant} stopped: wrong docs version`);
-    console.error(`the server uses docs ${answer.config?.docs ?? "(not reported)"}, but ${dataDir()} holds ${docsCommit}. Nothing more was run.`);
-    process.exit(1);
+    return logError(t, "docs_mismatch", `the server uses docs ${answer.config?.docs ?? "(not reported)"}, but ${dataDir()} holds ${docsCommit}; stopping the run`, retries);
   }
   if (!synthetic) {
     if (!firstConfig && answer.config) {
@@ -151,7 +152,7 @@ async function runTask(t: Task): Promise<void> {
 try {
   let next = 0;
   await Promise.all(Array.from({ length: Math.max(1, concurrency) }, async () => {
-    while (next < pending.length) { const t = pending[next++]; try { await runTask(t); } finally { flush(`run ${variant} ${t.case.id} rep${t.rep}`); } }
+    while (!stopped && next < pending.length) { const t = pending[next++]; try { await runTask(t); } finally { flush(`run ${variant} ${t.case.id} rep${t.rep}`); } }
   }));
 } finally {
   flush(`run ${variant} (remainder; ${okCount} rows, ${errCount} errors)`);

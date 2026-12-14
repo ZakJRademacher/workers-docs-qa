@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { EvalCase } from "../evals/cases";
 import type { Chunk } from "../src/types";
 import {
-  checkKey, compareStored, diffDocs, longDate, nextConfig, promoteBlockers, renderReport, resourceName, setBindings, setDocsVersion, shrinkProblems,
+  checkKey, compareStored, diffDocs, freeName, longDate, nextConfig, promoteBlockers, renderReport, resourceName, runProblems, setBindings, setDocsVersion, shrinkProblems,
 } from "../ingest/refresh-lib";
 
 const B = "https://developers.cloudflare.com/workers/";
@@ -120,6 +120,13 @@ describe("bindings", () => {
     expect(next.name).toBe(NEW.name);
     expect(next.vectorize[0].index_name).toBe(NEW.name);
   });
+  it("refuses to write a test config that would keep the live Worker's name", () => {
+    expect(() => nextConfig(LIVE.replace('"name": "workers-docs-qa"', '"name" : "workers-docs-qa"'), NEW)).toThrow(/Worker name/);
+  });
+  it("never picks a name that is already in use, because an existing copy may be the live one", () => {
+    expect(freeName("x", [])).toBe("x");
+    expect(freeName("x", ["x", "x-2", "y"])).toBe("x-3");
+  });
 });
 
 describe("setDocsVersion", () => {
@@ -146,7 +153,7 @@ describe("setDocsVersion", () => {
 describe("promoteBlockers", () => {
   const ok = {
     commit: "b".repeat(40), liveCommit: "a".repeat(40), shrink: [], key: [{ id: "q01", status: "same" as const, notes: [] }],
-    staged: { commit: "b".repeat(40), chunksSha: "s1" }, chunksSha: "s1", runDocs: "b".repeat(40), runRows: 60, wantRows: 60,
+    staged: { commit: "b".repeat(40), chunksSha: "s1" }, chunksSha: "s1", run: [], rereadDone: [],
   };
   it("lets a fully checked refresh through", () => expect(promoteBlockers(ok)).toEqual([]));
   it.each([
@@ -154,11 +161,46 @@ describe("promoteBlockers", () => {
     ["staged from other passages", { chunksSha: "s2" }, /stage/],
     ["broken answer key", { key: [{ id: "q07", status: "broken" as const, notes: [] }] }, /q07/],
     ["big shrink", { shrink: ["pages fell"] }, /pages fell/],
-    ["scores from other docs", { runDocs: "a".repeat(40) }, /docs commit/],
-    ["scores with no docs record", { runDocs: undefined }, /docs commit/],
-    ["unfinished run", { runRows: 59 }, /59 of 60/],
+    ["problems in the eval run", { run: ["q01 rep1 is missing"] }, /q01 rep1 is missing/],
+    ["changed context nobody reread", { key: [{ id: "q02", status: "reread" as const, notes: [] }] }, /--reread q02/],
     ["already live", { liveCommit: "b".repeat(40) }, /already/],
   ])("blocks: %s", (_n, over, want) => expect(promoteBlockers({ ...ok, ...over }).join()).toMatch(want));
+  it("accepts changed context once a person has confirmed rereading it", () => {
+    expect(promoteBlockers({ ...ok, key: [{ id: "q02", status: "reread", notes: [] }], rereadDone: ["q02"] })).toEqual([]);
+  });
+});
+
+describe("runProblems", () => {
+  const docs = "b".repeat(40);
+  const chunks = [ch("a", 0, "CPU time is 10 ms per request")];
+  const config = { k: 10, mode: "hybrid" as const, dedupe: true, effort: "low", rrfK: 60, docs };
+  const row = (prompt_id: string, rep: number, over = {}) => ({
+    prompt_id, rep, model: "haiku",
+    answer: { config, retrieved: [{ id: chunks[0].id, url: chunks[0].url }], sources: [{ url: chunks[0].url, quotes: ["10 ms per"] }], ...over },
+  });
+  const want = { ids: ["q01", "q02"], reps: 2, model: "haiku", config, chunks };
+  const full = () => [row("q01", 0), row("q01", 1), row("q02", 0), row("q02", 1)];
+  it("accepts a complete run on these docs", () => expect(runProblems(full(), want)).toEqual([]));
+  it("is not fooled by extra repeats standing in for a missing question", () => {
+    expect(runProblems([row("q01", 0), row("q01", 1), row("q01", 2), row("q02", 0)], want).join()).toMatch(/q02 rep1/);
+  });
+  it.each([
+    ["a row from other docs", { config: { ...config, docs: "a".repeat(40) } }, /settings/],
+    ["a row with other search settings", { config: { ...config, k: 8 } }, /settings/],
+    ["a made-up (synthetic) row", { config: undefined }, /settings/],
+    ["a retrieved passage that isn't in this copy", { retrieved: [{ id: "zz", url: chunks[0].url }] }, /not in this copy/],
+    ["an id that now belongs to another page", { retrieved: [{ id: chunks[0].id, url: "https://x/" }] }, /not in this copy/],
+    ["a quote that isn't in this copy", { sources: [{ url: chunks[0].url, quotes: ["20 ms"] }] }, /not in this copy/],
+  ])("rejects %s", (_n, over, why) => {
+    const rows = full();
+    rows[3] = row("q02", 1, over) as (typeof rows)[number];
+    expect(runProblems(rows, want).join()).toMatch(why);
+  });
+  it("rejects answers from another model", () => {
+    const rows = full();
+    rows[0].model = "opus";
+    expect(runProblems(rows, want).join()).toMatch(/opus/);
+  });
 });
 
 describe("renderReport", () => {

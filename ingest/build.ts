@@ -2,12 +2,14 @@
 // Without --commit it rebuilds the live copy (the commit in data/manifest.json). To move to newer docs, use ingest/refresh.ts.
 import { resolve } from "node:path";
 import { loadManifest } from "../evals/corpus";
-import { buildDocs } from "./build-lib";
+import { buildDocs, checkoutDocs } from "./build-lib";
 
 function arg(name: string, fallback: () => string): string {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 && process.argv[i + 1] ? process.argv[i + 1] : fallback();
 }
 
-const m = buildDocs(resolve(arg("repo", () => ".cache/cloudflare-docs")), resolve(arg("out", () => "data")), arg("commit", () => loadManifest("data").commit));
+const repo = resolve(arg("repo", () => ".cache/cloudflare-docs"));
+const commit = checkoutDocs(repo, arg("commit", () => loadManifest("data").commit));
+const m = buildDocs(repo, resolve(arg("out", () => "data")), commit);
 console.log(`${m.pages} pages, ${m.chunks} chunks, longest ${m.longestChunk}, skipped ${m.drafts} drafts`);

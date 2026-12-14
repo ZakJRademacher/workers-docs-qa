@@ -1,20 +1,22 @@
 // Move the app to a newer copy of the docs, in steps. Nothing here changes the live app: going live is a commit and a deploy, done by a person.
 // npx tsx ingest/refresh.ts prepare [--commit <sha>]     build data/next, compare it with the live copy, check the answer key (local, free)
 // npx tsx ingest/refresh.ts stage                        upload data/next to its own new database and index, then read it all back
-// npx tsx ingest/refresh.ts promote --variant <run>      after scoring: point the repo's config and pages at the new copy
+// npx tsx ingest/refresh.ts promote --variant <run> [--reread q01,q02]   after scoring: point the repo's config and pages at the new copy
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { getPlatformProxy } from "wrangler";
-import { loadCases } from "../evals/cases";
+import { loadCases, pageUrl } from "../evals/cases";
 import { loadChunks, loadManifest } from "../evals/corpus";
+import { parseConfig } from "../src/ask";
 import { embed, embeddingInput } from "../src/embed";
 import { handleIngest } from "../src/ingest-route";
+import type { Chunk } from "../src/types";
 import type { Env } from "../src/worker";
-import { buildDocs } from "./build-lib";
+import { buildDocs, checkoutDocs } from "./build-lib";
 import {
-  checkKey, compareStored, diffDocs, nextConfig, promoteBlockers, renderReport, resourceName, setBindings, setDocsVersion, shrinkProblems,
+  checkKey, compareStored, diffDocs, freeName, nextConfig, promoteBlockers, renderReport, resourceName, runProblems, setBindings, setDocsVersion, shrinkProblems,
   type Resources, type StoredRow,
 } from "./refresh-lib";
 
@@ -30,26 +32,22 @@ const opt = (name: string): string | undefined => {
   const i = args.indexOf(`--${name}`);
   return i >= 0 ? args[i + 1] : undefined;
 };
-const git = (...a: string[]) => execFileSync("git", ["-C", REPO, ...a], { encoding: "utf8" }).trim();
 // Run wrangler through node: on Windows, npx is a .cmd file that execFile can't start without a shell.
 const wrangler = (...a: string[]) => execFileSync(process.execPath, ["node_modules/wrangler/bin/wrangler.js", ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"] });
-const chunksSha = () => createHash("sha256").update(readFileSync(`${NEXT}/chunks.jsonl`)).digest("hex");
+const sha = (text: string) => createHash("sha256").update(text).digest("hex");
+const parseChunks = (text: string) => text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as Chunk);
+/** Counted from the passages themselves, so a cut-off file can't hide behind its manifest. */
+const counts = (chunks: Chunk[]) => ({ chunks: chunks.length, pages: new Set(chunks.map((c) => pageUrl(c.url))).size });
 
 function checks() {
   const live = loadManifest(LIVE), next = loadManifest(NEXT);
   const before = loadChunks(LIVE), after = loadChunks(NEXT), cases = loadCases();
-  return { live, next, before, after, cases, shrink: shrinkProblems(live, next), key: checkKey(cases, before, after) };
+  return { live, next, before, after, cases, shrink: shrinkProblems(counts(before), counts(after)), key: checkKey(cases, before, after) };
 }
 
 function prepare(): void {
-  if (!existsSync(REPO)) {
-    execFileSync("git", ["clone", "--filter=blob:none", "--sparse", "https://github.com/cloudflare/cloudflare-docs", REPO], { stdio: "inherit" });
-    git("sparse-checkout", "set", "src/content/docs/workers", "src/content/partials");
-  }
   if (!existsSync(`${LIVE}/chunks.jsonl`)) throw new Error("data/chunks.jsonl is missing; rebuild the live copy first with: npx tsx ingest/build.ts");
-  git("fetch", "--quiet", "origin", "production");
-  const commit = git("rev-parse", `${opt("commit") ?? "origin/production"}^{commit}`);
-  git("checkout", "--quiet", "--detach", commit);
+  const commit = checkoutDocs(REPO, opt("commit") ?? "origin/production");
   rmSync(NEXT, { recursive: true, force: true }); // also drops the old staged.json: these passages have not been uploaded
   const m = buildDocs(REPO, NEXT, commit);
   const c = checks();
@@ -64,16 +62,20 @@ interface D1Info { name: string; uuid: string }
 async function stage(): Promise<void> {
   const next = loadManifest(NEXT);
   if (next.commit === loadManifest(LIVE).commit) throw new Error("data/next is the live docs version; nothing to stage");
-  const chunks = loadChunks(NEXT);
-  const name = resourceName(next.committedAt, next.commit);
-  const findDb = () => (JSON.parse(wrangler("d1", "list", "--json")) as D1Info[]).find((d) => d.name === name);
-  if (!findDb()) wrangler("d1", "create", name);
-  const db = findDb();
-  if (!db) throw new Error(`database ${name} was not created`);
+  rmSync(STAGED, { force: true }); // an earlier upload no longer counts once a new one starts
+  const snapshot = readFileSync(`${NEXT}/chunks.jsonl`, "utf8"); // read once: what is uploaded, checked and recorded is the same text
+  const chunks = parseChunks(snapshot);
+  const databases = () => JSON.parse(wrangler("d1", "list", "--json")) as D1Info[];
   const indexes = JSON.parse(wrangler("vectorize", "list", "--json")) as { name: string }[];
-  if (!indexes.some((i) => i.name === name)) wrangler("vectorize", "create", name, "--dimensions", "768", "--metric", "cosine");
+  const name = freeName(resourceName(next.committedAt, next.commit), [...databases(), ...indexes].map((x) => x.name));
+  wrangler("d1", "create", name);
+  wrangler("vectorize", "create", name, "--dimensions", "768", "--metric", "cosine");
+  const db = databases().find((d) => d.name === name);
+  if (!db) throw new Error(`database ${name} was not created`);
   const resources: Resources = { name, databaseId: db.uuid, commit: next.commit };
-  writeFileSync(NEXT_CONFIG, nextConfig(readFileSync("wrangler.jsonc", "utf8"), resources));
+  const live = readFileSync("wrangler.jsonc", "utf8");
+  // Until the upload is verified the config reports no real docs version, so an eval against a half-filled copy refuses to run.
+  writeFileSync(NEXT_CONFIG, nextConfig(live, { ...resources, commit: "upload not verified" }));
   wrangler("d1", "migrations", "apply", name, "--remote", "--config", NEXT_CONFIG);
 
   const proxy = await getPlatformProxy<Env>({ configPath: NEXT_CONFIG, remoteBindings: true, persist: false });
@@ -100,7 +102,8 @@ async function stage(): Promise<void> {
   } finally {
     await proxy.dispose();
   }
-  writeFileSync(STAGED, JSON.stringify({ ...resources, chunksSha: chunksSha(), verifiedAt: new Date().toISOString() }, null, 2) + "\n");
+  writeFileSync(NEXT_CONFIG, nextConfig(live, resources));
+  writeFileSync(STAGED, JSON.stringify({ ...resources, chunksSha: sha(snapshot), verifiedAt: new Date().toISOString() }, null, 2) + "\n");
   console.log(`\n${name} holds an exact copy of all ${chunks.length} passages. The live app has not changed.\nScore it against a dev server started with --config ${NEXT_CONFIG}, passing --data ${NEXT} to the eval tools.`);
 }
 
@@ -115,7 +118,7 @@ async function readAll(db: Env["DB"]): Promise<StoredRow[]> {
 }
 
 /** Vectorize applies writes a little later, so wait for the count, then check that a spread of passages find themselves. */
-async function checkVectors(env: Env, chunks: ReturnType<typeof loadChunks>): Promise<string[]> {
+async function checkVectors(env: Env, chunks: Chunk[]): Promise<string[]> {
   let count = -1;
   for (let i = 0; i < 60; i++) {
     const info = (await env.VECTORIZE.describe()) as unknown as { vectorCount?: number; vectorsCount?: number };
@@ -140,32 +143,33 @@ function promote(): void {
   const variant = opt("variant");
   if (!variant) throw new Error("--variant <eval run on the new docs> is required");
   const c = checks();
-  const readJson = (p: string) => (existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : undefined);
-  const staged = readJson(STAGED) as (Resources & { chunksSha: string }) | undefined;
+  const snapshot = readFileSync(`${NEXT}/chunks.jsonl`, "utf8");
+  const staged = existsSync(STAGED) ? (JSON.parse(readFileSync(STAGED, "utf8")) as Resources & { chunksSha: string }) : undefined;
   const resultsPath = `evals/results/${variant}/results.jsonl`;
-  const rows = existsSync(resultsPath) ? readFileSync(resultsPath, "utf8").split("\n").filter((l) => l.trim()).length : 0;
+  const rows = existsSync(resultsPath) ? readFileSync(resultsPath, "utf8").split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l)) : [];
+  const liveConfig = readFileSync("wrangler.jsonc", "utf8");
+  const vars = JSON.parse(liveConfig.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "")).vars as Env;
+  const rereadDone = opt("reread")?.split(",") ?? [];
   const blockers = promoteBlockers({
-    commit: c.next.commit, liveCommit: c.live.commit, shrink: c.shrink, key: c.key, staged, chunksSha: chunksSha(),
-    runDocs: readJson(`evals/results/${variant}/config.json`)?.docs, runRows: rows, wantRows: c.cases.length * 2,
+    commit: c.next.commit, liveCommit: c.live.commit, shrink: c.shrink, key: c.key, staged, chunksSha: sha(snapshot), rereadDone,
+    run: runProblems(rows, { ids: c.cases.map((x) => x.id), reps: 2, model: vars.ANSWER_MODEL, config: parseConfig({ ...vars, DOCS_COMMIT: c.next.commit }), chunks: parseChunks(snapshot) }),
   });
   if (blockers.length || !staged) throw new Error(`not ready to go live:\n- ${blockers.join("\n- ")}`);
-  const reread = c.key.filter((k) => k.status === "reread").map((k) => k.id);
   // Work out every edit before writing any, so a failure can't leave half of them done.
   const edits = [
-    ["wrangler.jsonc", setBindings(readFileSync("wrangler.jsonc", "utf8"), staged)],
+    ["wrangler.jsonc", setBindings(liveConfig, staged)],
     ...["README.md", "public/index.html"].map((f) => [f, setDocsVersion(readFileSync(f, "utf8"), c.live, c.next)]),
+    [`${LIVE}/chunks.jsonl`, snapshot],
+    [`${LIVE}/manifest.json`, readFileSync(`${NEXT}/manifest.json`, "utf8")],
   ];
   for (const [file, text] of edits) writeFileSync(file, text);
-  mkdirSync(LIVE, { recursive: true });
-  for (const f of ["chunks.jsonl", "manifest.json"]) copyFileSync(`${NEXT}/${f}`, `${LIVE}/${f}`);
   console.log(`The repo now points at ${staged.name}. Nothing is live until this is committed and deployed.`);
-  if (reread.length) console.log(`Entries a person should have reread: ${reread.join(", ")}`);
   console.log("To undo after deploying: revert the commit and deploy again. Keep the old database and index until the new copy has been live for a while.");
 }
 
 const steps: Record<string, () => void | Promise<void>> = { prepare, stage, promote };
 if (!steps[step]) {
-  console.error("usage: npx tsx ingest/refresh.ts prepare [--commit <sha>] | stage | promote --variant <run>");
+  console.error("usage: npx tsx ingest/refresh.ts prepare [--commit <sha>] | stage | promote --variant <run> [--reread q01,q02]");
   process.exit(2);
 }
 try {

@@ -1,6 +1,6 @@
 // Pure logic for ingest/refresh.ts: compare two copies of the docs, check the eval answer key, and edit the files that name the docs version.
 import { pageUrl, type EvalCase } from "../evals/cases";
-import type { Chunk } from "../src/types";
+import type { Chunk, RunConfig } from "../src/types";
 
 export interface DocsVersion { commit: string; committedAt: string; pages: number; chunks: number }
 export type KeyStatus = "broken" | "reread" | "decline" | "same";
@@ -89,6 +89,14 @@ export function resourceName(committedAt: string, commit: string): string {
   return `workers-docs-qa-${committedAt.slice(0, 10).replace(/-/g, "")}-${commit.slice(0, 7)}`;
 }
 
+/** Always a fresh name. An existing copy may be the live one (from an old checkout it would look new), or half-uploaded, so it is never written to again. */
+export function freeName(base: string, taken: string[]): string {
+  if (!taken.includes(base)) return base;
+  let n = 2;
+  while (taken.includes(`${base}-${n}`)) n++;
+  return `${base}-${n}`;
+}
+
 function setValue(text: string, key: string, value: string): string {
   const re = new RegExp(`("${key}":\\s*)"[^"]*"`, "g");
   const found = text.match(re)?.length ?? 0;
@@ -106,7 +114,10 @@ export function setBindings(text: string, r: Resources): string {
 
 /** The config for testing a new copy. It has its own Worker name, so deploying it by mistake can't replace the live app. */
 export function nextConfig(text: string, r: Resources): string {
-  return setBindings(text, r).replace(/^(\s*"name":\s*)"workers-docs-qa"/m, (_m, head: string) => `${head}"${r.name}"`);
+  const bound = setBindings(text, r);
+  const out = bound.replace(/^(\s*"name":\s*)"workers-docs-qa"/m, (_m, head: string) => `${head}"${r.name}"`);
+  if (out === bound) throw new Error("could not find the Worker name to change in wrangler.jsonc");
+  return out;
 }
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -130,7 +141,33 @@ export function setDocsVersion(text: string, from: Version, to: Version): string
 export interface PromoteState {
   commit: string; liveCommit: string; shrink: string[]; key: KeyResult[];
   staged: { commit: string; chunksSha: string } | undefined; chunksSha: string;
-  runDocs: string | undefined; runRows: number; wantRows: number;
+  /** From runProblems. */
+  run: string[];
+  /** Cases a person says they reread because the text around the quote changed. */
+  rereadDone: string[];
+}
+
+interface RunRow { prompt_id: string; rep: number; model: string; answer?: { config?: RunConfig; retrieved?: { id?: string; url: string }[]; sources?: { url: string; quotes: string[] }[] } }
+
+/** Does this eval run really score this copy of the docs? Every question and repeat must be there, with the live settings, and the passages it used must be in this copy. */
+export function runProblems(rows: RunRow[], want: { ids: string[]; reps: number; model: string; config: RunConfig; chunks: Chunk[] }): string[] {
+  const out: string[] = [];
+  const have = new Set(rows.map((r) => `${r.prompt_id} rep${r.rep}`));
+  const missing = want.ids.flatMap((id) => Array.from({ length: want.reps }, (_, i) => `${id} rep${i}`)).filter((k) => !have.has(k));
+  if (missing.length) out.push(`the eval run has no answer for ${missing.join(", ")}`);
+  const byId = new Map(want.chunks.map((c) => [c.id, c]));
+  const textAt = new Map<string, string[]>();
+  for (const c of want.chunks) textAt.set(c.url, [...(textAt.get(c.url) ?? []), c.text]);
+  const same = (c: RunConfig | undefined) => c !== undefined && (Object.keys(want.config) as (keyof RunConfig)[]).every((k) => c[k] === want.config[k]);
+  for (const r of rows) {
+    const name = `${r.prompt_id} rep${r.rep}`;
+    if (r.model !== want.model) out.push(`${name} was answered by ${r.model}, not ${want.model}`);
+    if (!same(r.answer?.config)) out.push(`${name} used other settings or docs: ${JSON.stringify(r.answer?.config)}`);
+    const strayPassage = (r.answer?.retrieved ?? []).some((x) => byId.get(x.id ?? "")?.url !== x.url);
+    const strayQuote = (r.answer?.sources ?? []).some((s) => s.quotes.some((q) => !(textAt.get(s.url) ?? []).some((t) => t.includes(q.trim()))));
+    if (strayPassage || strayQuote) out.push(`${name} used a passage that is not in this copy`);
+  }
+  return out;
 }
 
 /** Every reason the new docs may not go live yet. Scores are shown, not judged: a person decides whether they are good enough. */
@@ -140,9 +177,9 @@ export function promoteBlockers(s: PromoteState): string[] {
   const broken = s.key.filter((k) => k.status === "broken").map((k) => k.id);
   if (broken.length) out.push(`answer key is broken for ${broken.join(", ")}`);
   if (s.staged?.commit !== s.commit || s.staged.chunksSha !== s.chunksSha) out.push("these passages have not been uploaded and verified; run the stage step");
-  if (s.runDocs !== s.commit) out.push(`the eval run used docs commit ${s.runDocs ?? "(not recorded)"}, not ${s.commit}`);
-  if (s.runRows < s.wantRows) out.push(`the eval run has ${s.runRows} of ${s.wantRows} answers`);
-  return out;
+  const unread = s.key.filter((k) => k.status === "reread" && !s.rereadDone.includes(k.id)).map((k) => k.id);
+  if (unread.length) out.push(`the text around some quotes changed; reread those entries in the report, then pass --reread ${unread.join(",")}`);
+  return [...out, ...s.run];
 }
 
 export interface ReportInput { live: DocsVersion; next: DocsVersion; diff: DocsDiff; shrink: string[]; key: KeyResult[]; declineQuestions: Map<string, string> }

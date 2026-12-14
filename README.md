@@ -76,7 +76,7 @@ After a new run, regenerate the page data with `npx tsx evals/page-data.ts`; a t
 The app answers from a copy of the docs, so the copy needs replacing as the docs change. A refresh builds a second database and search index beside the live ones, so it can be scored before anyone sees it, and passages Cloudflare deleted can't linger.
 
 ```
-npx tsx ingest/build.ts                        # once on a new machine: rebuild the live copy locally
+npx tsx ingest/build.ts                        # once on a new machine: fetch the docs and rebuild the live copy locally
 npx tsx ingest/refresh.ts prepare              # get the newest docs, compare, check the answer key
 npx tsx ingest/refresh.ts stage                # upload to a new database and index, then read every passage back
 npx wrangler dev --config wrangler.next.jsonc --port 8798 --var DEBUG_RETRIEVE:true
@@ -85,7 +85,7 @@ npx tsx evals/run.ts --variant <name> --expect-model claude-haiku-5-5 --url http
 npx tsx ingest/refresh.ts promote --variant <name>   # edits files in this repo only; commit and deploy to go live
 ```
 
-`prepare` writes a report to `data/next/REPORT.md`: what changed, which test answers lost their supporting quote (these block the refresh), and which need rereading because the text around the quote changed. `promote` refuses if the answer key is broken, the docs shrank by more than 10%, the upload wasn't verified, or the scores came from a different copy of the docs. It shows no opinion on the scores: compare them with `evals/compare.ts` and decide.
+`prepare` writes a report to `data/next/REPORT.md`: what changed, which test answers lost their supporting quote (these block the refresh), and which need rereading because the text around the quote changed (confirm those with `--reread q01,q02`). `promote` refuses if the answer key is broken, the docs shrank by more than 10%, the upload wasn't verified, or any answer in the eval run is missing or used other settings or passages. It shows no opinion on the scores: compare them with `evals/compare.ts` and decide.
 
 To undo, revert the commit and deploy again. Old databases and indexes are never deleted automatically.
 

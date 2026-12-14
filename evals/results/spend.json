@@ -1,5 +1,5 @@
 {
-  "total_usd": 11.614728,
+  "total_usd": 11.616815,
   "entries": [
     {
       "what": "judge known-negatives checks",
@@ -2204,6 +2204,18 @@
     {
       "what": "run haiku-docs-20261214 q30 rep0",
       "usd": 0.002658
+    },
+    {
+      "what": "run tmp-mismatch q01 rep0",
+      "usd": 0.000634
+    },
+    {
+      "what": "run tmp-mismatch q01 rep1",
+      "usd": 0.000634
+    },
+    {
+      "what": "run tmp-mismatch q02 rep0",
+      "usd": 0.000819
     }
   ]
 }
