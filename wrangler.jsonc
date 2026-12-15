@@ -6,14 +6,14 @@
   "assets": { "directory": "public", "binding": "ASSETS" },
   "ai": { "binding": "AI" },
   "vectorize": [
-    { "binding": "VECTORIZE", "index_name": "workers-docs-qa", "remote": true }
+    { "binding": "VECTORIZE", "index_name": "workers-docs-qa-20261214-081940c-2", "remote": true }
   ],
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "workers-docs-qa",
+      "database_name": "workers-docs-qa-20261214-081940c-2",
       "migrations_dir": "migrations",
-      "database_id": "a9567944-a2a2-45e2-9fa1-a28066569ed0",
+      "database_id": "48b64231-dede-42b5-96b5-010a6926b993",
       "remote": true
     }
   ],
@@ -24,7 +24,7 @@
   ],
   "observability": { "enabled": true },
   "vars": {
-    "DOCS_COMMIT": "ae1044c99e65fb32bd1c3d7f32dd8aacb1013ced",
+    "DOCS_COMMIT": "081940c15457f2a47fff7a887fd58849532ac951",
     "ANSWER_MODEL": "claude-haiku-5-5",
     "ANSWER_EFFORT": "low",
     "RETRIEVAL_K": "10",

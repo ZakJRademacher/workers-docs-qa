@@ -93,6 +93,6 @@ To undo, revert the commit and deploy again. Old databases and indexes are never
 
 Unofficial demo, built on Cloudflare's open documentation. Documentation text by Cloudflare and the [docs contributors](https://github.com/cloudflare/cloudflare-docs/graphs/contributors), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The docs code is [MIT](https://opensource.org/licenses/MIT) licensed.
 
-Source: [cloudflare/cloudflare-docs](https://github.com/cloudflare/cloudflare-docs), as of 9 December 2026, pinned to commit [ae1044c99e65fb32bd1c3d7f32dd8aacb1013ced](https://github.com/cloudflare/cloudflare-docs/tree/ae1044c99e65fb32bd1c3d7f32dd8aacb1013ced). The text was split into chunks for search.
+Source: [cloudflare/cloudflare-docs](https://github.com/cloudflare/cloudflare-docs), as of 14 December 2026, pinned to commit [081940c15457f2a47fff7a887fd58849532ac951](https://github.com/cloudflare/cloudflare-docs/tree/081940c15457f2a47fff7a887fd58849532ac951). The text was split into chunks for search.
 
 The code in this repository is MIT licensed (see [LICENSE](LICENSE)). The docs text keeps its own CC BY 4.0 licence.
